@@ -1,0 +1,1 @@
+import{at as e,n as t,ot as n,yt as r}from"./chunks/framework.t6g12Htd.js";var i=JSON.parse(`{"title":"0.1.2 缺口验收","description":"","frontmatter":{},"headers":[],"relativePath":"guide/gaps.md","filePath":"guide/gaps.md"}`),a={name:`guide/gaps.md`};function o(t,i,a,o,s,c){return r(),e(`div`,null,[...i[0]||=[n("",5)]])}var s=t(a,[[`render`,o]]);export{i as __pageData,s as default};
