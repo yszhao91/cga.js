@@ -5,7 +5,7 @@ JavaScript / TypeScript 计算几何库：统一几何查询、最近点与参�
 [文档](https://yszhao91.github.io/cga.js/) · [API](docs/guide/api.md) · [模块指南](docs/guide/experimental.md) · [0.1.2 迁移](docs/guide/migration-0.1.2.md) · [缺口验收](docs/guide/gaps.md) · [贡献](CONTRIBUTING.md)
 
 <!-- release-status:start -->
-当前已发布版本为 **0.1.1**；本轮开发计划为 **0.1.2**，升级工具链，移除 Earcut / 旧 Clipper，使用自有 TypeScript 内核，并修复线上文档部署。进度见[缺口清单](docs/guide/gaps.md)与[版本状态](docs/release-status.md)。
+本轮发行版本为 **0.1.2**：升级工具链，移除 Earcut / 旧 Clipper，使用自有 TypeScript 内核，并修复线上文档部署。npm latest 与线上部署的实际回执以版本状态页为准。进度见[缺口清单](docs/guide/gaps.md)与[版本状态](docs/release-status.md)。
 <!-- release-status:end -->
 
 ## 可操作算法示例
