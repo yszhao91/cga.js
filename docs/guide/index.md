@@ -1,4 +1,4 @@
-# 快速开始（0.1.2）
+# 快速开始（0.1.3）
 
 cga.js 提供距离与最近点、求交、平面切割、多边形布尔、三角剖分和点集算法。核心计算可在 Node.js 与浏览器运行。
 
@@ -44,3 +44,5 @@ console.log(plane.signedDistanceToPoint(point)); // 1
 [打开算法交互示例](./playground.md)，按分类选择算法并修改参数。每例提供真实图形、计算结果及可复制代码；旧距离演示地址继续可用。完整目录见[示例覆盖清单](./demo-coverage.md)。
 
 多边形布尔、偏移与带孔三角剖分采用自有 TypeScript 内核，详见[内核说明](./polygon-kernels.md)。
+
+[真实演示图册](./gallery.md) · [复审与剩余能力](./review-0.1.3.md) · [方法级示例登记](./method-coverage.md)

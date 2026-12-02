@@ -41,6 +41,7 @@ export const geometryFactory = `function makeGeometry(kind, x, y, z) {
 export const geometryDemos: DemoDefinition[] = [
     {
         id: 'geometry-distance',
+        frameKey: (p) => `${p.a}/${p.b}`,
         title: '全部几何体距离与求交',
         category: '几何查询',
         description:

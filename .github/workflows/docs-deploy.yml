@@ -27,6 +27,8 @@ jobs:
             - run: npm ci
             - run: npm run build
             - run: npm run demos:check
+            - run: npm run api:check
+            - run: npm run media:check
             - run: npm run docs:typecheck
             - run: npm run docs:build
             - run: npm run docs:deploy -- --push

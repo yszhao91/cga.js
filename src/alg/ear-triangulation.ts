@@ -38,10 +38,27 @@ export function triangulateRings(input: readonly Ring[]): number[] {
         return values.filter((p, i) => !same(p, values[(i + values.length - 1) % values.length]));
     });
     if (!rings.length || rings[0].length < 3) return [];
-    const extent = Math.max(...rings.flat().flatMap((p) => [Math.abs(p.X), Math.abs(p.Y)]), 1),
-        epsilon = Number.EPSILON * extent * extent * 16;
+    let extent = 0;
+    for (const ring of rings)
+        for (const p of ring) {
+            if (!Number.isFinite(p.X) || !Number.isFinite(p.Y))
+                throw new RangeError('Triangulation coordinates must be finite');
+            extent = Math.max(extent, Math.abs(p.X), Math.abs(p.Y));
+        }
+    if (!extent) return [];
+    // Normalize a local projection so small model units do not collapse under an
+    // absolute orientation threshold. Vertex indices still refer to the originals.
+    for (const ring of rings)
+        for (const p of ring) {
+            p.X /= extent;
+            p.Y /= extent;
+        }
+    const epsilon = Number.EPSILON * 16;
     const boundaries = rings.filter((r) => r.length >= 3);
     if (!boundaries.length) return [];
+    for (const ring of boundaries)
+        if (new Set(ring.map((p) => `${p.X},${p.Y}`)).size !== ring.length)
+            throw new RangeError('Triangulation requires simple rings without repeated vertices');
     for (const ring of boundaries)
         if (ring.some((p) => !Number.isFinite(p.X) || !Number.isFinite(p.Y)))
             throw new RangeError('Triangulation coordinates must be finite');

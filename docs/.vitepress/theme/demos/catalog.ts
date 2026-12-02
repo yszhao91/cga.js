@@ -6,6 +6,7 @@ import { spatialDemos } from './spatial';
 import { domainDemos } from './domains';
 import { graphicsDemos } from './graphics';
 import { supplementDemos } from './supplement';
+import { reviewDemos } from './review';
 export const demos = [
     ...geometryDemos,
     ...planarDemos,
@@ -15,5 +16,6 @@ export const demos = [
     ...domainDemos,
     ...graphicsDemos,
     ...supplementDemos,
+    ...reviewDemos,
 ];
 export const categories = [...new Set(demos.map((d) => d.category))];

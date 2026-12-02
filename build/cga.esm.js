@@ -3780,11 +3780,17 @@ function offsetRings(input, delta, join, end, miterLimit) {
 		}
 		const points = ring.map((p) => ({ ...p }));
 		if (end === 0 || end === 6) {
-			const a = points[0], b = points[1], z = points.at(-1), y = points.at(-2), l = distance$1(a, b), k = distance$1(z, y);
-			a.X -= (b.X - a.X) / l * delta;
-			a.Y -= (b.Y - a.Y) / l * delta;
-			z.X += (z.X - y.X) / k * delta;
-			z.Y += (z.Y - y.Y) / k * delta;
+			const a = points[0], b = points[1], z = points.at(-1), y = points.at(-2), l = distance$1(a, b), k = distance$1(z, y), startDirection = {
+				X: (b.X - a.X) / l,
+				Y: (b.Y - a.Y) / l
+			}, endDirection = {
+				X: (z.X - y.X) / k,
+				Y: (z.Y - y.Y) / k
+			};
+			a.X -= startDirection.X * delta;
+			a.Y -= startDirection.Y * delta;
+			z.X += endDirection.X * delta;
+			z.Y += endDirection.Y * delta;
 		}
 		const right = offsetRing(points, delta, join, miterLimit, false), left = offsetRing([...points].reverse(), delta, join, miterLimit, false), outline = [...right];
 		const cap = (center, from, to) => {
@@ -3829,9 +3835,20 @@ function triangulateRings(input) {
 		return values.filter((p, i) => !same(p, values[(i + values.length - 1) % values.length]));
 	});
 	if (!rings.length || rings[0].length < 3) return [];
-	const extent = Math.max(...rings.flat().flatMap((p) => [Math.abs(p.X), Math.abs(p.Y)]), 1), epsilon = Number.EPSILON * extent * extent * 16;
+	let extent = 0;
+	for (const ring of rings) for (const p of ring) {
+		if (!Number.isFinite(p.X) || !Number.isFinite(p.Y)) throw new RangeError("Triangulation coordinates must be finite");
+		extent = Math.max(extent, Math.abs(p.X), Math.abs(p.Y));
+	}
+	if (!extent) return [];
+	for (const ring of rings) for (const p of ring) {
+		p.X /= extent;
+		p.Y /= extent;
+	}
+	const epsilon = Number.EPSILON * 16;
 	const boundaries = rings.filter((r) => r.length >= 3);
 	if (!boundaries.length) return [];
+	for (const ring of boundaries) if (new Set(ring.map((p) => `${p.X},${p.Y}`)).size !== ring.length) throw new RangeError("Triangulation requires simple rings without repeated vertices");
 	for (const ring of boundaries) if (ring.some((p) => !Number.isFinite(p.X) || !Number.isFinite(p.Y))) throw new RangeError("Triangulation coordinates must be finite");
 	for (let r = 0; r < boundaries.length; r++) for (let s = r + 1; s < boundaries.length; s++) {
 		const a = boundaries[r], b = boundaries[s];

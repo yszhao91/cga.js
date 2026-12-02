@@ -19,3 +19,7 @@
 - npm audit：0 个漏洞。构建产物与源码同步，版本及文档门禁通过。
 
 [0.1.2 迁移](./guide/migration-0.1.2.md) · [缺口验收](./guide/gaps.md) · [版本规则](./guide/releasing.md) · [示例覆盖](./guide/demo-coverage.md)
+
+## 下一轮计划
+
+0.1.3 已规划：README、真实截图、演示丰富与缺口复审。当前已发布版本仍为 0.1.2，实际发布完成后更新回执。

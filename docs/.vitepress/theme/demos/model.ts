@@ -44,6 +44,10 @@ export interface DemoDefinition {
     three?: boolean;
     shader?: boolean;
     browserOnly?: boolean;
+    /** A deliberate invariant, e.g. a normalized view; parameters must still change the result. */
+    visualInvariant?: string;
+    /** Reframe when the geometry type changes, while preserving the view during numeric edits. */
+    frameKey?: (parameters: Parameters) => string;
 }
 export const colors = {
     a: '#6366f1',

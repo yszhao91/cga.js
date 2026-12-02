@@ -58,13 +58,30 @@ function fit(view = 'auto') {
     controls.target.copy(center);
     const planar = view === 'top' || (view === 'auto' && props.scene.planar);
     camera.up.set(0, 1, 0);
-    camera.position
-        .copy(center)
-        .add(
-            planar
-                ? new THREE.Vector3(0, 0, size * 1.25)
-                : new THREE.Vector3(size * 0.85, size * 0.65, size * 1.05),
+    const direction = (
+        planar ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0.85, 0.65, 1.05)
+    ).normalize();
+    const right = new THREE.Vector3().crossVectors(camera.up, direction).normalize(),
+        up = new THREE.Vector3().crossVectors(direction, right).normalize();
+    const tangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    let distance = 4;
+    for (let i = 0; i < 8; i++) {
+        const offset = new THREE.Vector3(
+            i & 1 ? bounds.max.x : bounds.min.x,
+            i & 2 ? bounds.max.y : bounds.min.y,
+            i & 4 ? bounds.max.z : bounds.min.z,
+        ).sub(center);
+        distance = Math.max(
+            distance,
+            offset.dot(direction) +
+                1.25 *
+                    Math.max(
+                        Math.abs(offset.dot(up)) / tangent,
+                        Math.abs(offset.dot(right)) / (tangent * camera.aspect),
+                    ),
         );
+    }
+    camera.position.copy(center).addScaledVector(direction, distance);
     camera.near = Math.max(0.0001, size / 10000);
     camera.far = size * 100;
     camera.updateProjectionMatrix();

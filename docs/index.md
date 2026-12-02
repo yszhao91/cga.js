@@ -19,3 +19,9 @@ features:
     - title: 现代模块与文档
       details: 原生 ESM/CJS、严格 TypeScript、Vite、Vue 3 和交互演示。
 ---
+
+## 真实算法预览
+
+<DemoGallery :limit="6" />
+
+[查看完整图册与运行参数](./guide/gallery.md) · [本轮复审与路线图](./guide/review-0.1.3.md)

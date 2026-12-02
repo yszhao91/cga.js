@@ -346,11 +346,15 @@ export function offsetRings(
                 z = points.at(-1)!,
                 y = points.at(-2)!,
                 l = distance(a, b),
-                k = distance(z, y);
-            a.X -= ((b.X - a.X) / l) * delta;
-            a.Y -= ((b.Y - a.Y) / l) * delta;
-            z.X += ((z.X - y.X) / k) * delta;
-            z.Y += ((z.Y - y.Y) / k) * delta;
+                k = distance(z, y),
+                startDirection = { X: (b.X - a.X) / l, Y: (b.Y - a.Y) / l },
+                endDirection = { X: (z.X - y.X) / k, Y: (z.Y - y.Y) / k };
+            // Cache both tangents before modifying either endpoint: for a two-point
+            // path the opposite tangent refers to the same objects.
+            a.X -= startDirection.X * delta;
+            a.Y -= startDirection.Y * delta;
+            z.X += endDirection.X * delta;
+            z.Y += endDirection.Y * delta;
         }
         const right = offsetRing(points, delta, join, miterLimit, false),
             left = offsetRing([...points].reverse(), delta, join, miterLimit, false),

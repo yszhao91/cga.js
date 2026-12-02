@@ -1,0 +1,376 @@
+{
+    "version": "0.1.3",
+    "sourceFingerprint": "0d6dd2920415b78f45ceb515b9a584d24c79279cffbd494f4a566054c11f223e",
+    "capturedAt": "2026-12-02T13:44:04.306Z",
+    "browser": "158.0.4370.45",
+    "viewport": {
+        "width": 1440,
+        "height": 1100
+    },
+    "entries": [
+        {
+            "id": "geometry-distance",
+            "title": "几何体距离与最近点",
+            "caption": "独立移动胶囊体与三角形，观察真实输入和最近点。",
+            "parameters": {
+                "a": "Capsule",
+                "b": "Triangle",
+                "ax": 0.5,
+                "ay": 3,
+                "az": 1
+            },
+            "url": "/guide/playground.html#geometry-distance?a=Capsule&b=Triangle&ax=0.5&ay=3&az=1",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/geometry-distance.jpg",
+                    "sha256": "d6eea50629e2a6887e2f23b1efe6053414dbaee69b93d3e3118ffe31ae234376",
+                    "bytes": 37175,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/geometry-distance-context.jpg",
+                    "sha256": "d269c4583ebc7d4d079f130f8679d9bd91dd0a363e02af6b92e45a8a821f864b",
+                    "bytes": 78827,
+                    "width": 994,
+                    "height": 843
+                }
+            ]
+        },
+        {
+            "id": "triangulation-multiple-holes",
+            "title": "凹轮廓与多个孔洞",
+            "caption": "真实三角形索引、孔洞和桥连接。",
+            "parameters": {
+                "x": 1.5
+            },
+            "url": "/guide/playground.html#triangulation-multiple-holes?x=1.5",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/triangulation-multiple-holes.jpg",
+                    "sha256": "d29df88ca6093078e8d5940b85608a738a4b61b95e251d79184bf147a3b7dbfb",
+                    "bytes": 36618,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/triangulation-multiple-holes-context.jpg",
+                    "sha256": "2a111a1bafced412132adc8d65d850992a01c7264ca363bbc785ec61838c0deb",
+                    "bytes": 61994,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "polygon-topology",
+            "title": "多边形布尔与孔洞",
+            "caption": "交、并、差、异或以及接触和分离轮廓。",
+            "parameters": {
+                "x": 0,
+                "operation": "difference"
+            },
+            "url": "/guide/playground.html#polygon-topology?x=0&operation=difference",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/polygon-topology.jpg",
+                    "sha256": "11cbe77cefe85614f07e682c7aa99dc7d4fe245d58a9cccea84b4ff983461659",
+                    "bytes": 23520,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/polygon-topology-context.jpg",
+                    "sha256": "81fc2d13a7df9a4a4d1e05826e0a913406dd6053896708a073b2cc4ee7c80120",
+                    "bytes": 50726,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "offset-open-caps",
+            "title": "斜线描边与端盖",
+            "caption": "平、方、圆端盖对比与解析面积校验。",
+            "parameters": {
+                "angle": 53,
+                "radius": 1,
+                "cap": "Square"
+            },
+            "url": "/guide/playground.html#offset-open-caps?angle=53&radius=1&cap=Square",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/offset-open-caps.jpg",
+                    "sha256": "04dc230a0fd57314bbefbb5676dc71d3dda4a91d6496f7620b286fd0b542a2f3",
+                    "bytes": 35087,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/offset-open-caps-context.jpg",
+                    "sha256": "611f9efe9e2d48dc8aa37f4a24af5fab21cd9d512d24423a840c68a4d821f726",
+                    "bytes": 68561,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "delaunay-delaunay",
+            "title": "Delaunay 三角网",
+            "caption": "固定种子生成点集，直接绘制计算出的网格。",
+            "parameters": {
+                "count": 32
+            },
+            "url": "/guide/playground.html#delaunay-delaunay?count=32",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/delaunay-delaunay.jpg",
+                    "sha256": "c73c2b9a28b8fbeb97a440b8a0a40c2ac30cab7e26ea8a4ce0bd54f22c4097f0",
+                    "bytes": 42378,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/delaunay-delaunay-context.jpg",
+                    "sha256": "5b79f3b7d01351bc65ba3ca9e3faee7a2201ce0c420240f9b78be4e9d1eabd37",
+                    "bytes": 63007,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "voronoi",
+            "title": "Voronoi 单元与邻居",
+            "caption": "裁剪单元、最近站点及其邻接关系。",
+            "parameters": {
+                "x": 1,
+                "count": 16
+            },
+            "url": "/guide/playground.html#voronoi?x=1&count=16",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/voronoi.jpg",
+                    "sha256": "d0c9175001e719266e0f84fcb890bf2b2a23e12b7bf0ebeed03d9d81e0d659ce",
+                    "bytes": 37641,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/voronoi-context.jpg",
+                    "sha256": "750f3eee489219dfddceae1a23c3e16c1b5379b9704654e85e0e1c06a2ed5aed",
+                    "bytes": 63168,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "extrude-holes-closed",
+            "title": "带孔截面与路径扫掠",
+            "caption": "闭合路径、孔洞、截面厚度与真实网格。",
+            "parameters": {
+                "width": 0.65,
+                "closed": "是"
+            },
+            "url": "/guide/playground.html#extrude-holes-closed?width=0.65&closed=%E6%98%AF",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/extrude-holes-closed.jpg",
+                    "sha256": "7e0b83d9b61228030393a2fc1f8a7d78279456e93ce4f9ee465fb135b4c267ab",
+                    "bytes": 41598,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/extrude-holes-closed-context.jpg",
+                    "sha256": "e951d744acb94ba71a6941eae30eb4cd217c5f8534808d7acb9c529c76f74eb0",
+                    "bytes": 65143,
+                    "width": 994,
+                    "height": 694
+                }
+            ]
+        },
+        {
+            "id": "mesh-split-volume",
+            "title": "切割封口与体积守恒",
+            "caption": "分开观察两侧网格，并比较封口后的总体积。",
+            "parameters": {
+                "z": 1.5,
+                "cap": "是"
+            },
+            "url": "/guide/playground.html#mesh-split-volume?z=1.5&cap=%E6%98%AF",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/mesh-split-volume.jpg",
+                    "sha256": "1fced2e0abb4f35481a19b779f49e931ea4770b66abcb175b4131d64d934f164",
+                    "bytes": 35400,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/mesh-split-volume-context.jpg",
+                    "sha256": "5f422f89be01811647a328e2a4c0e991f6ef6afed3916dae1d3b1306bdea1262",
+                    "bytes": 60130,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "csg-subtract",
+            "title": "高精度实体差集",
+            "caption": "Decimal BSP 保留真实多边形，输入保持独立。",
+            "parameters": {
+                "x": 0.5
+            },
+            "url": "/guide/playground.html#csg-subtract?x=0.5",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/csg-subtract.jpg",
+                    "sha256": "1f3636c2405a43a059de2d7f4334011f7246e188addfa023ba01241ce93885e7",
+                    "bytes": 41415,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/csg-subtract-context.jpg",
+                    "sha256": "2dd3287c42c1b5397c592ff6d6cfe9f4c3161eb0e650d80ebcb416cbfd5b0381",
+                    "bytes": 66983,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "ik-hinge",
+            "title": "带限位铰链的逆运动学",
+            "caption": "移动目标，观察骨长、限位、误差与收敛。",
+            "parameters": {
+                "x": 1.5,
+                "y": 2
+            },
+            "url": "/guide/playground.html#ik-hinge?x=1.5&y=2",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/ik-hinge.jpg",
+                    "sha256": "9729ee7753e39f1469ccce889f82a8c387947fb594502e56fcf58d840cc196f6",
+                    "bytes": 19435,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/ik-hinge-context.jpg",
+                    "sha256": "8f8f19c117e736f85d0574b005144501fdef3526e7f4760a4ed3ba97e1e10ff0",
+                    "bytes": 45357,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "gis-globe",
+            "title": "GIS 球面瓦片",
+            "caption": "单位球上的真实地形网格加载和分层细分。",
+            "parameters": {
+                "level": 2
+            },
+            "url": "/guide/playground.html#gis-globe?level=2",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/gis-globe.jpg",
+                    "sha256": "22d43be347fe0d4b695964adcd65c6b670381ac6143d41dc01b71756e36cfa24",
+                    "bytes": 21626,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/gis-globe-context.jpg",
+                    "sha256": "9bedf6342a479a613ebe3b38ca31a20cb33e846af000f30b1c75d92d6d2f411a",
+                    "bytes": 51547,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "gis-geodesic",
+            "title": "椭球测地线",
+            "caption": "WGS84 椭球表面的路径与位置插值，可切换跨日期线和近对跖线路。",
+            "parameters": {
+                "route": "北京—伦敦",
+                "fraction": 0.5
+            },
+            "url": "/guide/playground.html#gis-geodesic?route=%E5%8C%97%E4%BA%AC%E2%80%94%E4%BC%A6%E6%95%A6&fraction=0.5",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/gis-geodesic.jpg",
+                    "sha256": "e5bdd5d3537b3e6f85fa4cb85183afdaeb168a2bddd5c0a4d5ef60de824ea88d",
+                    "bytes": 33889,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/gis-geodesic-context.jpg",
+                    "sha256": "4556d0c61209d14e9fcf727666b46e18a55e129a93d43e2debb965aba330e277",
+                    "bytes": 60497,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "shader-classicnoise3d",
+            "title": "GPU 三维噪声",
+            "caption": "在真实片元着色器中编译、调整频率与相位。",
+            "parameters": {
+                "frequency": 6,
+                "phase": 1.3
+            },
+            "url": "/guide/playground.html#shader-classicnoise3d?frequency=6&phase=1.3",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/shader-classicnoise3d.jpg",
+                    "sha256": "ce2b5e4bae309d21f0ce20df241ea354eb20738731f72040465dd149a5c5fdcd",
+                    "bytes": 29304,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/shader-classicnoise3d-context.jpg",
+                    "sha256": "fb582a4ac60ac51a1047c6992e292498f612514c716591475bf465d6c22f653f",
+                    "bytes": 53579,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        },
+        {
+            "id": "hull-degeneracy",
+            "title": "三维凸包及退化维度",
+            "caption": "从立体点云到共面、共线与重复点。",
+            "parameters": {
+                "thickness": 1,
+                "mode": "点云"
+            },
+            "url": "/guide/playground.html#hull-degeneracy?thickness=1&mode=%E7%82%B9%E4%BA%91",
+            "assets": [
+                {
+                    "path": "docs/public/images/demos/hull-degeneracy.jpg",
+                    "sha256": "ec7f9c4d715f75146f8c295e141f2e87a95b9801207ddd9033ba645338442ee9",
+                    "bytes": 37434,
+                    "width": 994,
+                    "height": 423
+                },
+                {
+                    "path": "docs/public/images/demos/hull-degeneracy-context.jpg",
+                    "sha256": "ef8d73113ae5c5790820490661971be0e8cf75351487e33fa380fe76d012da67",
+                    "bytes": 61640,
+                    "width": 994,
+                    "height": 770
+                }
+            ]
+        }
+    ]
+}

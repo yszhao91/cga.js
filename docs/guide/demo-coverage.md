@@ -1,6 +1,6 @@
-# 算法示例覆盖清单（0.1.2）
+# 算法示例覆盖清单（0.1.3）
 
-由 `npm run demos:check` 从实际包导出和示例目录生成。88 个可交互案例覆盖 183 个公开计算入口、类/命名空间及 GLSL 模块。常量、类型声明、简单属性访问和每个类的重载不单独计数；几何距离案例另覆盖全部 **15 × 15 = 225** 种有序组合。这里表示入口有示例，数值正确性仍由解析、随机与退化测试验证。
+由 `npm run demos:check` 从实际包导出和示例目录生成。94 个可交互案例覆盖 183 个公开计算入口、类/命名空间及 GLSL 模块。常量、类型声明、简单属性访问和每个类的重载不单独计数；几何距离案例另覆盖全部 **15 × 15 = 225** 种有序组合。这里表示入口有示例，数值正确性仍由解析、随机与退化测试验证。
 
 新增公开入口却没有示例时，检查会失败。浏览器检查会逐例运行、修改数值参数并重置，同时验证全部几何组合。
 
@@ -38,7 +38,7 @@
 | `Mat4` | [矩阵组合、求逆与四元数插值](./playground.html#matrix-transform) |
 | `MeshTool` | [带孔三角剖分与法线投影](./playground.html#triangulation) · [网格属性、法线与边界](./playground.html#buffer-geometry) |
 | `Path` | [路径里程、重采样与切片](./playground.html#path-mileage) |
-| `Plane` | [全部几何体距离与求交](./playground.html#geometry-distance) · [直线与平面交点](./playground.html#intersect-line-plane) · [射线与平面交点](./playground.html#intersect-ray-plane) · [线段与平面交点](./playground.html#intersect-segment-plane) · [网格平面切割与封口](./playground.html#mesh-split) · [线段、三角形与凸多边形切分](./playground.html#plane-polygon-split) |
+| `Plane` | [全部几何体距离与求交](./playground.html#geometry-distance) · [直线与平面交点](./playground.html#intersect-line-plane) · [射线与平面交点](./playground.html#intersect-ray-plane) · [线段与平面交点](./playground.html#intersect-segment-plane) · [网格平面切割与封口](./playground.html#mesh-split) · [线段、三角形与凸多边形切分](./playground.html#plane-polygon-split) · [切割封口与体积守恒](./playground.html#mesh-split-volume) |
 | `Point` | [全部几何体距离与求交](./playground.html#geometry-distance) |
 | `PolyTree` | [轮廓树、孔洞与岛](./playground.html#tree-polytree) |
 | `Polygon` | [全部几何体距离与求交](./playground.html#geometry-distance) · [多边形偏移 · Miter](./playground.html#offset-miter) · [多边形偏移 · Round](./playground.html#offset-round) · [多边形偏移 · Square](./playground.html#offset-square) · [带孔多边形包含与距离](./playground.html#polygon-containment) |
@@ -49,7 +49,7 @@
 | `Ray` | [全部几何体距离与求交](./playground.html#geometry-distance) · [射线与平面交点](./playground.html#intersect-ray-plane) |
 | `Rectangle` | [全部几何体距离与求交](./playground.html#geometry-distance) |
 | `Segment` | [全部几何体距离与求交](./playground.html#geometry-distance) · [线段与平面交点](./playground.html#intersect-segment-plane) · [线段相交与共线重叠](./playground.html#segment-intersection) |
-| `Shape` | [全部几何体距离与求交](./playground.html#geometry-distance) · [带孔多边形包含与距离](./playground.html#polygon-containment) |
+| `Shape` | [全部几何体距离与求交](./playground.html#geometry-distance) · [带孔多边形包含与距离](./playground.html#polygon-containment) · [凹多边形与多个孔洞](./playground.html#triangulation-multiple-holes) |
 | `Sphere` | [全部几何体距离与求交](./playground.html#geometry-distance) |
 | `ToDegrees` | [标量插值、缓动、舍入与幂](./playground.html#scalar-functions) |
 | `Tree` | [有序树插入、删除与查找](./playground.html#tree-btree) |
@@ -68,19 +68,19 @@
 | `approximateEqual` | [标量插值、缓动、舍入与幂](./playground.html#scalar-functions) |
 | `boundingBox` | [点集投影、镜像与平面识别](./playground.html#pointset-projection) |
 | `calcCircleFromThreePoint` | [圆弧范围、构造与最近点](./playground.html#circle-arc) · [三点圆与两种圆弧构造](./playground.html#circle-construction) |
-| `calculateVolume` | [轮廓缝合与封口](./playground.html#link-profiles) |
+| `calculateVolume` | [轮廓缝合与封口](./playground.html#link-profiles) · [切割封口与体积守恒](./playground.html#mesh-split-volume) |
 | `ceilPowerOfTwo` | [标量插值、缓动、舍入与幂](./playground.html#scalar-functions) |
 | `circle` | [全部几何体距离与求交](./playground.html#geometry-distance) · [三点圆与两种圆弧构造](./playground.html#circle-construction) |
 | `circleDistance` | [全部几何体距离与求交](./playground.html#geometry-distance) |
 | `clamp` | [标量插值、缓动、舍入与幂](./playground.html#scalar-functions) |
 | `classify` | [集合分类、去重与扁平化](./playground.html#array-utilities) |
 | `cleanPolygon` | [轮廓去噪与折线简化](./playground.html#polygon-clean) |
-| `clipPolygons` | [多边形交集](./playground.html#polygon-intersection) · [多边形并集](./playground.html#polygon-union) · [多边形差集](./playground.html#polygon-difference) · [多边形异或](./playground.html#polygon-xor) |
+| `clipPolygons` | [多边形交集](./playground.html#polygon-intersection) · [多边形并集](./playground.html#polygon-union) · [多边形差集](./playground.html#polygon-difference) · [多边形异或](./playground.html#polygon-xor) · [布尔运算的孔洞、共边和分离轮廓](./playground.html#polygon-topology) |
 | `clone` | [点集投影、镜像与平面识别](./playground.html#pointset-projection) |
 | `closestPair` | [三维最近点对](./playground.html#closest-pair) |
 | `compose` | [无序线段链拼接](./playground.html#segment-compose) |
 | `convexHull` | [共面点集凸包](./playground.html#convex-hull) |
-| `convexHull3D` | [三维凸包与朝外面](./playground.html#convex-hull-3d) |
+| `convexHull3D` | [三维凸包与朝外面](./playground.html#convex-hull-3d) · [凸包维度与退化输入](./playground.html#hull-degeneracy) |
 | `disk` | [全部几何体距离与求交](./playground.html#geometry-distance) |
 | `diskDistance` | [全部几何体距离与求交](./playground.html#geometry-distance) |
 | `distance` | [全部几何体距离与求交](./playground.html#geometry-distance) |
@@ -104,7 +104,7 @@
 | `linksToGeometry` | [轮廓缝合与封口](./playground.html#link-profiles) |
 | `m3` | [矩阵组合、求逆与四元数插值](./playground.html#matrix-transform) |
 | `m4` | [矩阵组合、求逆与四元数插值](./playground.html#matrix-transform) |
-| `offsetPaths` | [多边形偏移 · Miter](./playground.html#offset-miter) · [多边形偏移 · Round](./playground.html#offset-round) · [多边形偏移 · Square](./playground.html#offset-square) |
+| `offsetPaths` | [多边形偏移 · Miter](./playground.html#offset-miter) · [多边形偏移 · Round](./playground.html#offset-round) · [多边形偏移 · Square](./playground.html#offset-square) · [斜线描边与端盖对比](./playground.html#offset-open-caps) |
 | `pointsCollinear` | [点集投影、镜像与平面识别](./playground.html#pointset-projection) |
 | `projectOnPlane` | [点集投影、镜像与平面识别](./playground.html#pointset-projection) |
 | `quat` | [矩阵组合、求逆与四元数插值](./playground.html#matrix-transform) |
@@ -127,7 +127,7 @@
 | `toGeometryBuffer` | [轮廓缝合与封口](./playground.html#link-profiles) |
 | `toRadians` | [标量插值、缓动、舍入与幂](./playground.html#scalar-functions) |
 | `translate` | [矩阵组合、求逆与四元数插值](./playground.html#matrix-transform) |
-| `triangulation` | [带孔三角剖分与法线投影](./playground.html#triangulation) |
+| `triangulation` | [带孔三角剖分与法线投影](./playground.html#triangulation) · [微小模型单位下的带孔剖分](./playground.html#triangulation-scale) · [凹多边形与多个孔洞](./playground.html#triangulation-multiple-holes) |
 | `unique` | [集合分类、去重与扁平化](./playground.html#array-utilities) |
 | `v2` | [向量点积、叉积、投影与反射](./playground.html#vector-operations) |
 | `v3` | [向量点积、叉积、投影与反射](./playground.html#vector-operations) |

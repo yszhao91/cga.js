@@ -4,6 +4,7 @@ import SceneView from './SceneView.vue';
 import { demos, categories } from './demos/catalog';
 import { defaults, serializable, type DemoScene, type Parameters } from './demos/model';
 import { execute, exampleCode, releaseUnusedState } from './demos/runtime';
+import { demoHash, readDemoState } from './demos/state';
 const props = withDefaults(
     defineProps<{ initial?: string; geo0?: string; geo1?: string; compact?: boolean }>(),
     { initial: 'geometry-distance' },
@@ -31,6 +32,8 @@ const scene = shallowRef<DemoScene>({ drawings: [] }),
     revision = ref(0),
     rendered = ref(0),
     copied = ref(false);
+const notice = ref(''),
+    shareUrl = ref('');
 const code = computed(() => exampleCode(definition.value, parameters.value));
 const labels = computed(() =>
     [
@@ -72,6 +75,8 @@ async function run() {
             unknown
         >;
         revision.value++;
+        if (!props.compact)
+            history.replaceState(null, '', demoHash(definition.value.id, parameters.value));
     } catch (e) {
         if (current === ticket) {
             error.value = String(e);
@@ -84,16 +89,20 @@ async function run() {
 }
 function choose() {
     stop();
+    notice.value = '';
+    shareUrl.value = '';
     reset();
-    if (!props.compact) history.replaceState(null, '', '#' + id.value);
 }
 function fromHash() {
     if (props.compact) return;
-    const hash = decodeURIComponent(location.hash.slice(1));
-    if (demos.some((d) => d.id === hash)) {
-        id.value = hash;
-        reset();
-    }
+    const state = readDemoState(location.hash, demos);
+    if (!state) return;
+    stop();
+    search.value = '';
+    category.value = '全部';
+    id.value = state.definition.id;
+    parameters.value = state.parameters;
+    notice.value = state.invalid ? '部分链接参数无效，已使用对应默认值。' : '';
 }
 function stop() {
     if (timer) clearInterval(timer);
@@ -129,9 +138,26 @@ async function copy() {
         copied.value = true;
         setTimeout(() => (copied.value = false), 1800);
     } catch {
-        error.value = '浏览器未允许剪贴板访问，请直接选中下方代码复制。';
+        notice.value = '浏览器未允许剪贴板访问，请直接选中下方代码复制。';
     }
 }
+async function share() {
+    const url = new URL(location.href);
+    url.hash = demoHash(definition.value.id, parameters.value);
+    shareUrl.value = url.href;
+    try {
+        await navigator.clipboard.writeText(url.href);
+        notice.value = '已复制包含当前参数的链接。';
+    } catch {
+        notice.value = '请选中下方链接复制。';
+    }
+}
+watch(filtered, (list) => {
+    if (list.length && !list.some((d) => d.id === id.value)) {
+        id.value = list[0].id;
+        choose();
+    }
+});
 watch(
     parameters,
     () => {
@@ -144,12 +170,14 @@ onMounted(() => {
     reset();
     fromHash();
     window.addEventListener('hashchange', fromHash);
+    window.addEventListener('popstate', fromHash);
 });
 onBeforeUnmount(() => {
     mounted = false;
     ticket++;
     stop();
     window.removeEventListener('hashchange', fromHash);
+    window.removeEventListener('popstate', fromHash);
 });
 defineExpose({ run });
 </script>
@@ -161,6 +189,7 @@ defineExpose({ run });
         :data-rendered="rendered"
         :data-busy="busy"
         :data-error="error"
+        :data-visual-invariant="definition.visualInvariant ?? ''"
     >
         <div v-if="!compact" class="gallery-filter">
             <label
@@ -175,7 +204,18 @@ defineExpose({ run });
                 </select></label
             ><span>{{ filtered.length }} / {{ demos.length }} 个示例</span>
         </div>
-        <label v-if="!compact" class="case-picker"
+        <p v-if="!compact && !filtered.length" class="empty-filter">
+            没有匹配的示例。<button
+                type="button"
+                @click="
+                    search = '';
+                    category = '全部';
+                "
+            >
+                清空筛选
+            </button>
+        </p>
+        <label v-if="!compact && filtered.length" class="case-picker"
             >选择示例<select v-model="id" data-testid="case-select" @change="choose">
                 <optgroup v-for="group in categories" :key="group" :label="group">
                     <option
@@ -188,81 +228,100 @@ defineExpose({ run });
                 </optgroup>
             </select></label
         >
-        <h3 class="demo-title">{{ definition.title }}</h3>
-        <p class="demo-description">{{ definition.description }}</p>
-        <div class="parameter-grid">
-            <label v-for="control in definition.controls" :key="control.key" class="parameter"
-                ><span>{{ control.label }}</span
-                ><select
-                    v-if="control.options"
-                    v-model="parameters[control.key]"
-                    :data-control="control.key"
-                >
-                    <option
-                        v-for="option in control.options"
-                        :key="option.value"
-                        :value="option.value"
+        <div class="demo-stage">
+            <h3 class="demo-title">{{ definition.title }}</h3>
+            <p class="demo-description">{{ definition.description }}</p>
+            <div class="parameter-grid">
+                <label v-for="control in definition.controls" :key="control.key" class="parameter"
+                    ><span>{{ control.label }}</span
+                    ><select
+                        v-if="control.options"
+                        v-model="parameters[control.key]"
+                        :data-control="control.key"
                     >
-                        {{ option.label }}
-                    </option></select
-                ><template v-else
-                    ><input
-                        v-model.number="parameters[control.key]"
-                        type="range"
-                        :min="control.min"
-                        :max="control.max"
-                        :step="control.step"
-                        :data-control="control.key" /><input
-                        v-model.number="parameters[control.key]"
-                        class="number-input"
-                        type="number"
-                        :aria-label="control.label"
-                        :min="control.min"
-                        :max="control.max"
-                        :step="control.step"
-                        @change="
-                            parameters[control.key] = Math.min(
-                                control.max!,
-                                Math.max(control.min!, Number(parameters[control.key])),
-                            )
-                        " /></template
-            ></label>
+                        <option
+                            v-for="option in control.options"
+                            :key="option.value"
+                            :value="option.value"
+                        >
+                            {{ option.label }}
+                        </option></select
+                    ><template v-else
+                        ><input
+                            v-model.number="parameters[control.key]"
+                            type="range"
+                            :min="control.min"
+                            :max="control.max"
+                            :step="control.step"
+                            :data-control="control.key" /><input
+                            v-model.number="parameters[control.key]"
+                            class="number-input"
+                            type="number"
+                            :aria-label="control.label"
+                            :min="control.min"
+                            :max="control.max"
+                            :step="control.step"
+                            @change="
+                                parameters[control.key] = Math.min(
+                                    control.max!,
+                                    Math.max(control.min!, Number(parameters[control.key])),
+                                )
+                            " /></template
+                ></label>
+            </div>
+            <div class="demo-actions">
+                <button
+                    type="button"
+                    data-testid="reset"
+                    @click="
+                        stop();
+                        playing = false;
+                        reset();
+                    "
+                >
+                    重置参数</button
+                ><button type="button" @click="animate">
+                    {{ playing ? '停止变化' : '自动变化' }}</button
+                ><button v-if="!compact" type="button" data-testid="share" @click="share">
+                    分享当前参数</button
+                ><span aria-live="polite">{{
+                    busy ? '计算中…' : error ? '运行失败' : '已计算'
+                }}</span>
+            </div>
+            <p v-if="notice" role="status" class="demo-notice">{{ notice }}</p>
+            <input
+                v-if="shareUrl"
+                class="share-url"
+                data-testid="share-url"
+                :value="shareUrl"
+                readonly
+                aria-label="当前参数链接"
+                @focus="($event.target as HTMLInputElement).select()"
+            />
+            <p v-if="error" role="alert" class="demo-error">{{ error }}</p>
+            <SceneView
+                :scene="scene"
+                :revision="revision"
+                :case-id="definition.id + ':' + (definition.frameKey?.(parameters) ?? '')"
+                @rendered="rendered = $event"
+                @error="error = $event"
+            />
+            <div class="demo-legend">
+                <span v-for="label in labels" :key="String(label.color) + label.label"
+                    ><i :style="{ background: label.color }" />{{ label.label }}</span
+                >
+            </div>
+            <dl v-if="Object.keys(metrics).length" class="demo-metrics">
+                <template v-for="(value, key) in metrics" :key="key"
+                    ><div>
+                        <dt>{{ key }}</dt>
+                        <dd>
+                            {{ typeof value === 'number' ? Number(value.toPrecision(7)) : value }}
+                        </dd>
+                    </div></template
+                >
+            </dl>
         </div>
-        <div class="demo-actions">
-            <button
-                type="button"
-                data-testid="reset"
-                @click="
-                    stop();
-                    playing = false;
-                    reset();
-                "
-            >
-                重置参数</button
-            ><button type="button" @click="animate">{{ playing ? '停止变化' : '自动变化' }}</button
-            ><span aria-live="polite">{{ busy ? '计算中…' : error ? '运行失败' : '已计算' }}</span>
-        </div>
-        <p v-if="error" role="alert" class="demo-error">{{ error }}</p>
-        <SceneView
-            :scene="scene"
-            :revision="revision"
-            :case-id="definition.id"
-            @rendered="rendered = $event"
-            @error="error = $event"
-        />
-        <div class="demo-legend">
-            <span v-for="label in labels" :key="String(label.color) + label.label"
-                ><i :style="{ background: label.color }" />{{ label.label }}</span
-            >
-        </div>
-        <dl v-if="Object.keys(metrics).length" class="demo-metrics">
-            <template v-for="(value, key) in metrics" :key="key"
-                ><div>
-                    <dt>{{ key }}</dt>
-                    <dd>{{ typeof value === 'number' ? Number(value.toPrecision(7)) : value }}</dd>
-                </div></template
-            >
-        </dl>
         <details class="demo-output">
             <summary>查看完整计算结果</summary>
             <pre data-testid="result">{{ result }}</pre>
@@ -284,6 +343,23 @@ defineExpose({ run });
     border: 1px solid var(--vp-c-divider);
     border-radius: 16px;
     background: var(--vp-c-bg-soft);
+}
+.demo-stage {
+    display: flow-root;
+}
+.demo-notice,
+.empty-filter {
+    font-size: 12px;
+    color: var(--vp-c-text-2);
+}
+.empty-filter button {
+    color: var(--vp-c-brand-1);
+    text-decoration: underline;
+}
+.share-url {
+    width: 100%;
+    font-size: 12px;
+    margin-bottom: 12px;
 }
 .gallery-filter {
     display: flex;
@@ -359,6 +435,7 @@ defineExpose({ run });
 }
 .demo-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     margin: 18px 0;

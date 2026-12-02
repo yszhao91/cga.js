@@ -1,0 +1,5833 @@
+{
+    "version": "0.1.3",
+    "scope": "Own declared public methods; excludes constructors, accessors, private/protected methods and inherited duplication. An absent dedicated demo is not proof of a missing implementation or test.",
+    "classCount": 91,
+    "methodCount": 864,
+    "explicit": 68,
+    "sharedQuery": 110,
+    "noSeparateDemo": 686,
+    "classes": [
+        {
+            "name": "ArrayObject",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "get",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "forall",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "classify",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "unique",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "BSP",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "partition",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["tree-bsp"]
+                },
+                {
+                    "name": "fromPoints",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["tree-bsp"]
+                },
+                {
+                    "name": "queryPoint",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["tree-bsp"]
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "find",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "BTree",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "find",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Box",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "setFromPoints",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "expand",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeEmpty",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromCenterAndSize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromBufferAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "expandByPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isEmpty",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getCenter",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "containsPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceBox",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "BreathLight",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "update",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dispose",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "onUpload",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setUsage",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copyAt",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copyArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copyColorsArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copyVec2sArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copyVec3sArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copyVec4sArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat3",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat4",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyNormalMat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "transformDirection",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getX",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setX",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getZ",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setZ",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getW",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setW",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setXY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setXYZ",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setXYZW",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "BufferGeometry",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "setFromGeometry",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getIndex",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setIndex",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "deleteAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addGroup",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clearGroups",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setDrawRange",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat4",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "rotateX",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "rotateY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "rotateZ",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "translate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "scale",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lookAt",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "center",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromObject",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromPoints",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "updateFromObject",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "computeBoundingBox",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "computeBoundingSphere",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "computeFaceNormals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "computeVertexNormals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "merge",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalizeNormals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toFlat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toNonIndexed",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "CSG.BSP",
+            "aliases": ["CSG.CSG"],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "toPolygons",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "inverse",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subtract",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "union",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "intersect",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "CSG.Node",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "invert",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clipPolygons",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clipTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "allPolygons",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "build",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "CSG.Polygon",
+            "aliases": ["CSG.CSGPolygon"],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "calcPlane",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "flip",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "classifyVertex",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "classifySide",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "splitPolygon",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Capsule",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "containsPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceBox",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Circle",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryCurved",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "basis",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "pointAt",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc"]
+                },
+                {
+                    "name": "containsAngle",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc"]
+                },
+                {
+                    "name": "closestPoint",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc"]
+                },
+                {
+                    "name": "area",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc"]
+                },
+                {
+                    "name": "arc1",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc", "circle-construction"]
+                },
+                {
+                    "name": "arc2",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc", "circle-construction"]
+                },
+                {
+                    "name": "setFrom3Points",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc", "circle-construction"]
+                },
+                {
+                    "name": "toVecs",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["circle-arc"]
+                },
+                {
+                    "name": "PAdBdtoVecs",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "PApBptoVecs",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Color",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setHex",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setHexCssString",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setRGB",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getHex",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getHexCssString",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "ConvexHull",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Curve",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "catmullRom",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["curve-catmull"]
+                },
+                {
+                    "name": "cutmull",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["curve-catmull"]
+                },
+                {
+                    "name": "sample",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["curve-catmull"]
+                }
+            ]
+        },
+        {
+            "name": "Delaunator",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "from",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["delaunay-delaunator"]
+                },
+                {
+                    "name": "fromVecs",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["delaunay-delaunator"]
+                },
+                {
+                    "name": "update",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Delaunay",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "from",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["delaunay-delaunay"]
+                },
+                {
+                    "name": "update",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "voronoi",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["voronoi"]
+                },
+                {
+                    "name": "neighbors",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["voronoi"]
+                },
+                {
+                    "name": "find",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["voronoi"]
+                }
+            ]
+        },
+        {
+            "name": "DelaunaySlow",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "supertriangle",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "triangulation",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["delaunay-delaunayslow"]
+                },
+                {
+                    "name": "circumcircle",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dedup",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "contains",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Disk",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryCurved",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "area",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Distance",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "Point2Point_Number",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["numeric-distance"]
+                },
+                {
+                    "name": "Point2Line_Number",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["numeric-distance"]
+                },
+                {
+                    "name": "Point2Line_Vec3",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["numeric-distance"]
+                }
+            ]
+        },
+        {
+            "name": "Euler",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromRotationMat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromQuat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromVec3",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "reorder",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toVec3",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "EventHandler",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "on",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "off",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "once",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fire",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "removeAllListeners",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Extrude",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "toGeometry",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toBufferGeometry",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["legacy-extrusion"]
+                }
+            ]
+        },
+        {
+            "name": "Float32BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Float64BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Frustum",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "setFromProjectionMatrix",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["frustum"]
+                },
+                {
+                    "name": "fromProjectionMatrix",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromPerspective",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["frustum"]
+                },
+                {
+                    "name": "intersectsObject",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "intersectsSphere",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["frustum"]
+                },
+                {
+                    "name": "intersectsSphereComponents",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "containsPoint",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["frustum"]
+                },
+                {
+                    "name": "intersectSegment",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["frustum"]
+                },
+                {
+                    "name": "simpleIntersectVS",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["frustum"]
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.Cartographic",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "validate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromRadians",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromDegrees",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromGVec3",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.DcImageryProvider",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "requestImage",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.DcTerrainProvider",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "getTileDataAvailable",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "requestTileGeometry",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.Ellipsoid",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "geodeticSurfaceNormal",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cartographicToCartesian",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "scaleToGeodeticSurface",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cartesianToCartographic",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.EllipsoidGeodesic",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "setEndPoints",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "computeProperties",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "interpolateUsingSurfaceDistance",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "interpolateUsingFraction",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.EllipsoidTerrainProvider",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "requestTileGeometry",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.GVec3",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "fromDegrees",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromRadians",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toCartographic",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toCartographic",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.GeographicTilingScheme",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "getNumberOfXTilesAtLevel",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getNumberOfYTilesAtLevel",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "tileXYToRectangle",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "positionToTileXY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.Globe",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "update",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getHeight",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "pick",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "destroy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.GlobeSurfaceShaderSet",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "getShader",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clear",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "destroy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.GlobeSurfaceTileProvider",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "invalidate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "loadTile",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "trimCache",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "destroy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.HeightmapTerrainData",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "interpolateHeight",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "createMesh",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.ImageryLayer",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "destroy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.ImageryLayerCollection",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "get",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addImageryProvider",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "removeAll",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "contains",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "indexOf",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "move",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "raise",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lower",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "show",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.ImageryProvider",
+            "aliases": [],
+            "abstract": true,
+            "methods": [
+                {
+                    "name": "requestImage",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "loadImage",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.QuadtreePrimitive",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "reset",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "selectTilesForRendering",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "update",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "destroy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.QuadtreeTile",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "createLevelZeroTiles",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.Rectangle",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "validate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "contains",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromDegrees",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromRadians",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "northeast",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "southeast",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.TaskProcessor",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "scheduleTask",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isDestroyed",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "destroy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.TerrainProvider",
+            "aliases": [],
+            "abstract": true,
+            "methods": [
+                {
+                    "name": "requestTileGeometry",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getTileDataAvailable",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GIS.UrlTemplateImageryProvider",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "buildImageUrl",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "requestImage",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "GLView",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "setTransformMode",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setTransfromMode",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "attach",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "detach",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "pmrenvMap",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addPass",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addPassEx",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "size",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "onResize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addUpdates",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "removeUpdates",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "onMousedown",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "project",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "unproject",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getScreenPosition",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getSelect",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getSelect",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getSelect",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "selectMD",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "selectModels",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "select",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "unselect",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "inRendererArea",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "render",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "run",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "stop",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "hide",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "hideOther",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "showAll",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dispose",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "IK.Bone",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "updateMatrix",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "IK.CCDSolver",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "updateTarget",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "projectPlane",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "calcAngle",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "solveTranslate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "solveRotation",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "solveIK",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "solve",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "IK.HingeConstraint",
+            "aliases": ["IK.HingeContraint"],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "clampDelta",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "IK.Joint",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "IK.Skeleton",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "fromPoints",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "IK.SliderConstraint",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "clampDelta",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "IK.TypedConstraint",
+            "aliases": [],
+            "abstract": true,
+            "methods": [
+                {
+                    "name": "worldAxis",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Int16BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Int32BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Int8BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "KdTree",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "find",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "nearest",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "range",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Line",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePolyline",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "intersectPlane",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["intersect-line-plane"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceBox",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Mat3",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "identity",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromMat4",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyToBufferAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "premultiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyMatrices",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "determinant",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getInverse",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "transpose",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getNormalMat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "transposeIntoArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setUvTransform",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "scale",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "rotate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "translate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Mat4",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "identity",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copyPosition",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "extractBasis",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeBasis",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "extractRotation",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeRotationFromEuler",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeRotationFromQuat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lookAt",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "premultiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyMats",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyToBufferAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "determinant",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "transpose",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setPosition",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "invert",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getInverse",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "scale",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getMaxScaleOnAxis",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeTranslation",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeRotationX",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeRotationY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeRotationZ",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeRotationAxis",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeScale",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeShear",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "compose",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "decompose",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makePerspective",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "makeOrthographic",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "MeshTool",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "indexable",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "triangListToBuffer",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toGeoBuffer",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "trianglutionToGeometryBuffer",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["triangulation"]
+                }
+            ]
+        },
+        {
+            "name": "Path",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "init",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat4",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "scale",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getPointByDistance",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["path-mileage"]
+                },
+                {
+                    "name": "getPointByDistancePure",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["path-mileage"]
+                },
+                {
+                    "name": "splitByFromToDistance",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["path-mileage"]
+                },
+                {
+                    "name": "splitAverage",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["path-mileage"]
+                },
+                {
+                    "name": "splitAverageLength",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["path-mileage"]
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "push",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "pop",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "unshift",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "insertAt",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "splice",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "reverse",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "totalMileages",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["path-mileage"]
+                },
+                {
+                    "name": "getPerMileages",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["path-mileage"]
+                }
+            ]
+        },
+        {
+            "name": "Plane",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "setFromPointNormal",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromPointNormal",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setComponents",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromThreePoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "negate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "signedDistanceToPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "frontback",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "intersectSegmentLw",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": [
+                        "intersect-line-plane",
+                        "intersect-ray-plane",
+                        "intersect-segment-plane"
+                    ]
+                },
+                {
+                    "name": "intersectLine",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": [
+                        "intersect-line-plane",
+                        "intersect-ray-plane",
+                        "intersect-segment-plane"
+                    ]
+                },
+                {
+                    "name": "intersectRay",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": [
+                        "intersect-line-plane",
+                        "intersect-ray-plane",
+                        "intersect-segment-plane"
+                    ]
+                },
+                {
+                    "name": "splitSegment",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["plane-polygon-split"]
+                },
+                {
+                    "name": "splitTriangle",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["plane-polygon-split"]
+                },
+                {
+                    "name": "splitConvexPolygon",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["plane-polygon-split"]
+                },
+                {
+                    "name": "orientationPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "splitGeometry",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["mesh-split", "mesh-split-volume"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Point",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "PolyTree",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "buildContours",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["tree-polytree"]
+                },
+                {
+                    "name": "containsPoint",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["tree-polytree"]
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "find",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Polygon",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryCompound",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "offset",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["offset-miter", "offset-round", "offset-square"]
+                },
+                {
+                    "name": "containPoint",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["polygon-containment"]
+                },
+                {
+                    "name": "containsPoint",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["polygon-containment"]
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                }
+            ]
+        },
+        {
+            "name": "Polyline",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryCompound",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "CleanPolygon",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["polygon-clean"]
+                },
+                {
+                    "name": "OffsetPaths",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["offset-miter", "offset-round", "offset-square"]
+                },
+                {
+                    "name": "SimplifyPolygon",
+                    "static": true,
+                    "coverage": "explicit",
+                    "examples": ["polygon-simplify"]
+                },
+                {
+                    "name": "offset",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["polyline-offset"]
+                },
+                {
+                    "name": "corner",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["polyline-offset"]
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "QuadTree",
+            "aliases": ["QuatTree"],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "find",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "range",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "nearest",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Quat",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "slerp",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "slerpFlat",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyQuatsFlat",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromEuler",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromAxisAngle",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromRotationMat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromUnitVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "angleTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "rotateTowards",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "inverse",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "invert",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "conjugate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dot",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lengthSq",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "length",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "premultiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyQuats",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "slerp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Ray",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePloyline",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePolyline",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "intersectPlane",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["intersect-ray-plane"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceBox",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Rectangle",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Robust.HVec3",
+            "aliases": ["HVec3"],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "isVec3",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "divideScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cross",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "crossVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dot",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lengthSq",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "length",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Robust.Plane",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "signedDistanceTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "projectPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "flip",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Robust.Vec",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "check",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cross",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dot",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Segment",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "offset",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "intersectSegment",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["segment-intersection"]
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "intersectPlane",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["intersect-segment-plane"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceBox",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Shape",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "triangulate",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["polygon-containment", "triangulation-multiple-holes"]
+                },
+                {
+                    "name": "toGeometry",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["polygon-containment"]
+                },
+                {
+                    "name": "toBufferGeometry",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["polygon-containment"]
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "containPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "queryCompound",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Sphere",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "applyMat4",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setComponents",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "containsPoint",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceBox",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "ThreeBSP",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "subtract",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "union",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "intersect",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toGeometry",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toMesh",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Tree",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "remove",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "find",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Triangle",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Uint16BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Uint32BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Uint8BufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Uint8ClampedBufferAttribute",
+            "aliases": [],
+            "abstract": false,
+            "methods": []
+        },
+        {
+            "name": "Vec2",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "isVec2",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setX",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addScaledVec",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "divide",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "divideScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat3",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "min",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "max",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clamp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clampScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clampLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "floor",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "ceil",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "round",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "roundToZero",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "negate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dot",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cross",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lengthSq",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "length",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "manhattanLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "angle",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceToSquared",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "manhattanDistanceTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerpVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromBufferAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "rotateAround",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Vec3",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "queryDistance",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "isVec3",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addScaledVec",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiply",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyEuler",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyAxisAngle",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyNormalMat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat3",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat4",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyQuat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "project",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "unproject",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "transformDirection",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "divide",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "divideScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "min",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "max",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clamp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clampScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clampLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "floor",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "ceil",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "round",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "roundToZero",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "negate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dot",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lengthSq",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "length",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "manhattanLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerpVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "slerp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "slerpVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cross",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "crossVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "projectOnVec",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "projectOnPlaneNormal",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "projectOnPlaneNormalDis",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "projectOnPlane",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "projectDirectionOnPlane",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "reflect",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "angleTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "angleToEx",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceToSquared",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "manhattanDistanceTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromSpherical",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromSphericalCoords",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromCylindrical",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromCylindricalCoords",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromMatPosition",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromMatScale",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setFromMatColumn",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromBufferAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toFixed",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distancePoint",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceVec3",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceLine",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRay",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSegment",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePlane",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCircle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceDisk",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distancePolyline",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceTriangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceRectangle",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceCapsule",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceSphere",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "distanceBox",
+                    "static": false,
+                    "coverage": "shared-query",
+                    "examples": ["geometry-distance"]
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Vec4",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "isVec4",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "set",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setX",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setY",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setZ",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setW",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getComponent",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clone",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "copy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "addScaledVec",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "subVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "multiplyScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat4",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "divideScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setAxisAngleFromQuat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setAxisAngleFromRotationMat",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "min",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "max",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clamp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clampScalar",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "clampLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "floor",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "ceil",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "round",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "roundToZero",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "negate",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dot",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lengthSq",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "length",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "manhattanLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "normalize",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "setLength",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lerpVecs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toArray",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "fromBufferAttribute",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        },
+        {
+            "name": "Voronoi",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "update",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cellPolygons",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["voronoi"]
+                },
+                {
+                    "name": "cellPolygon",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["voronoi"]
+                },
+                {
+                    "name": "contains",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["voronoi"]
+                },
+                {
+                    "name": "neighbors",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["voronoi"]
+                }
+            ]
+        },
+        {
+            "name": "vecs",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "uniqueNeighborVecs",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "max",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "min",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "uniqueNeighbor",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "unique",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "reverse",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "dot",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distanceSq",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "distance",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "mul",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "getVecAt",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "insertAt",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isCCW",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "verctorToNumbers",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "vec",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "numbersToVecs",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyQuat",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "applyMat4",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "translate",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "rotate",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "scale",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                }
+            ]
+        }
+    ]
+}

@@ -59,13 +59,21 @@ export async function checkGallery(page, base, { matrix = true, changes = true }
                     error = await root.getAttribute('data-error');
                     assert.equal(error, '', id + ' changed input: ' + error);
                     // Image resources finish after the calculation; require the rendered image to change.
-                    await page.waitForFunction(
-                        (before) =>
-                            document.querySelector('.algorithm-playground canvas').toDataURL() !==
-                            before,
-                        beforeImage,
-                        { timeout: 10000 },
-                    );
+                    if (await root.getAttribute('data-visual-invariant'))
+                        assert.notEqual(
+                            await root.locator('[data-testid=result]').textContent(),
+                            output,
+                            id + ' invariant result did not change',
+                        );
+                    else
+                        await page.waitForFunction(
+                            (before) =>
+                                document
+                                    .querySelector('.algorithm-playground canvas')
+                                    .toDataURL() !== before,
+                            beforeImage,
+                            { timeout: 10000 },
+                        );
                     await root.locator('[data-testid=reset]').click();
                     await page.waitForFunction(
                         () =>
