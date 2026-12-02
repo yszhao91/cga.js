@@ -3,13 +3,7 @@
 })(this, function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// \0rolldown/runtime.js
-	var __create = Object.create;
 	var __defProp = Object.defineProperty;
-	var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-	var __getOwnPropNames = Object.getOwnPropertyNames;
-	var __getProtoOf = Object.getPrototypeOf;
-	var __hasOwnProp = Object.prototype.hasOwnProperty;
-	var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 	var __exportAll = (all, flags) => {
 		let target = Object.setPrototypeOf({}, null);
 		for (var name in all) __defProp(target, name, {
@@ -19,22 +13,6 @@
 		if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 		return flags & 2 ? target : Object.preventExtensions(target);
 	};
-	var __copyProps = (to, from, except, desc) => {
-		if (from && typeof from === "object" || typeof from === "function") {
-			for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
-				desc = __getOwnPropDesc(from, key);
-				__defProp(to, key, {
-					get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
-					enumerable: !desc || desc.enumerable
-				});
-			}
-		}
-		return to;
-	};
-	var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
-		value: mod,
-		enumerable: true
-	}) : target, mod));
 	// src/alg/queries.ts
 	/** Squared distances are always measured from the returned witnesses. */
 	function distanceResult(a, b, parameters = [0, 0]) {
@@ -6444,7 +6422,7 @@
 		}
 	};
 	// src/alg/delaunay.ts
-	var pow$1 = Math.pow;
+	var pow = Math.pow;
 	function collinear(d) {
 		const { triangles, coords } = d;
 		for (let i = 0; i < triangles.length; i += 3) {
@@ -6555,12 +6533,12 @@
 			const { inedges, hull, _hullIndex, halfedges, triangles, points } = this;
 			if (inedges[i] === -1 || !points.length) return (i + 1) % (points.length >> 1);
 			let c = i;
-			let dc = pow$1(x - points[i * 2], 2) + pow$1(y - points[i * 2 + 1], 2);
+			let dc = pow(x - points[i * 2], 2) + pow(y - points[i * 2 + 1], 2);
 			const e0 = inedges[i];
 			let e = e0;
 			do {
 				let t = triangles[e];
-				const dt = pow$1(x - points[t * 2], 2) + pow$1(y - points[t * 2 + 1], 2);
+				const dt = pow(x - points[t * 2], 2) + pow(y - points[t * 2 + 1], 2);
 				if (dt < dc) dc = dt, c = t;
 				e = e % 3 === 2 ? e - 2 : e + 1;
 				if (triangles[e] !== i) break;
@@ -6568,7 +6546,7 @@
 				if (e === -1) {
 					e = hull[(_hullIndex[i] + 1) % hull.length];
 					if (e !== t) {
-						if (pow$1(x - points[e * 2], 2) + pow$1(y - points[e * 2 + 1], 2) < dc) return e;
+						if (pow(x - points[e * 2], 2) + pow(y - points[e * 2 + 1], 2) < dc) return e;
 					}
 					break;
 				}
@@ -9515,1999 +9493,246 @@
 			default: throw new RangeError("Unknown geometry kind");
 		}
 	}
-	// node_modules/decimal.js/decimal.mjs
-	/*!
-	*  decimal.js v10.6.0
-	*  An arbitrary-precision Decimal type for JavaScript.
-	*  https://github.com/MikeMcl/decimal.js
-	*  Copyright (c) 2025 Michael Mclaughlin <M8ch88l@gmail.com>
-	*  MIT Licence
+	// src/math/Decimal.ts
+	var MAX_EXPONENT = 1e6;
+	var MAX_INPUT_DIGITS = 2e4;
+	var abs = (n) => n < 0n ? -n : n;
+	var digits$1 = (n) => abs(n).toString().length;
+	function power(n) {
+		if (!Number.isSafeInteger(n) || n < 0 || n > 202e4) throw new RangeError("Decimal exponent exceeds the supported range");
+		return 10n ** BigInt(n);
+	}
+	function increment(q, remainder, divisor, sign, mode, sticky = false) {
+		if (remainder === 0n && !sticky) return false;
+		if (mode === 0) return true;
+		if (mode === 1) return false;
+		if (mode === 2) return sign > 0n;
+		if (mode === 3) return sign < 0n;
+		const compare = 2n * remainder - divisor;
+		if (compare !== 0n) return compare > 0n;
+		if (sticky) return true;
+		return mode === 4 || mode === 6 && abs(q) % 2n === 1n || mode === 7 && sign > 0n || mode === 8 && sign < 0n;
+	}
+	function integerSqrt(n) {
+		if (n < 2n) return n;
+		let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+		for (;;) {
+			const next = (x + n / x) / 2n;
+			if (next >= x) return x;
+			x = next;
+		}
+	}
+	/** Finite decimal subset used by HVec3, Robust and CSG.
+	* Constructors preserve input digits; arithmetic rounds to configured significant digits.
+	* Instances are immutable. Unsupported/non-finite inputs and division by zero throw.
 	*/
-	var EXP_LIMIT = 9e15;
-	var MAX_DIGITS = 1e9;
-	var NUMERALS = "0123456789abcdef";
-	var LN10 = "2.3025850929940456840179914546843642076011014886287729760333279009675726096773524802359972050895982983419677840422862486334095254650828067566662873690987816894829072083255546808437998948262331985283935053089653777326288461633662222876982198867465436674744042432743651550489343149393914796194044002221051017141748003688084012647080685567743216228355220114804663715659121373450747856947683463616792101806445070648000277502684916746550586856935673420670581136429224554405758925724208241314695689016758940256776311356919292033376587141660230105703089634572075440370847469940168269282808481184289314848524948644871927809676271275775397027668605952496716674183485704422507197965004714951050492214776567636938662976979522110718264549734772662425709429322582798502585509785265383207606726317164309505995087807523710333101197857547331541421808427543863591778117054309827482385045648019095610299291824318237525357709750539565187697510374970888692180205189339507238539205144634197265287286965110862571492198849978748873771345686209167058";
-	var PI$1 = "3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819644288109756659334461284756482337867831652712019091456485669234603486104543266482133936072602491412737245870066063155881748815209209628292540917153643678925903600113305305488204665213841469519415116094330572703657595919530921861173819326117931051185480744623799627495673518857527248912279381830119491298336733624406566430860213949463952247371907021798609437027705392171762931767523846748184676694051320005681271452635608277857713427577896091736371787214684409012249534301465495853710507922796892589235420199561121290219608640344181598136297747713099605187072113499999983729780499510597317328160963185950244594553469083026425223082533446850352619311881710100031378387528865875332083814206171776691473035982534904287554687311595628638823537875937519577818577805321712268066130019278766111959092164201989380952572010654858632789";
-	var DEFAULTS = {
-		precision: 20,
-		rounding: 4,
-		modulo: 1,
-		toExpNeg: -7,
-		toExpPos: 21,
-		minE: -EXP_LIMIT,
-		maxE: EXP_LIMIT,
-		crypto: false
-	};
-	var inexact;
-	var quadrant;
-	var external = true;
-	var decimalError = "[DecimalError] ";
-	var invalidArgument = decimalError + "Invalid argument: ";
-	var precisionLimitExceeded = decimalError + "Precision limit exceeded";
-	var cryptoUnavailable = decimalError + "crypto unavailable";
-	var tag = "[object Decimal]";
-	var mathfloor = Math.floor;
-	var mathpow = Math.pow;
-	var isBinary = /^0b([01]+(\.[01]*)?|\.[01]+)(p[+-]?\d+)?$/i;
-	var isHex = /^0x([0-9a-f]+(\.[0-9a-f]*)?|\.[0-9a-f]+)(p[+-]?\d+)?$/i;
-	var isOctal = /^0o([0-7]+(\.[0-7]*)?|\.[0-7]+)(p[+-]?\d+)?$/i;
-	var isDecimal = /^(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
-	var BASE = 1e7;
-	var LOG_BASE = 7;
-	var MAX_SAFE_INTEGER = 0x1fffffffffffff;
-	var LN10_PRECISION = LN10.length - 1;
-	var PI_PRECISION = PI$1.length - 1;
-	var P = { toStringTag: tag };
-	P.absoluteValue = P.abs = function() {
-		var x = new this.constructor(this);
-		if (x.s < 0) x.s = 1;
-		return finalise(x);
-	};
-	P.ceil = function() {
-		return finalise(new this.constructor(this), this.e + 1, 2);
-	};
-	P.clampedTo = P.clamp = function(min, max) {
-		var k, x = this, Ctor = x.constructor;
-		min = new Ctor(min);
-		max = new Ctor(max);
-		if (!min.s || !max.s) return new Ctor(NaN);
-		if (min.gt(max)) throw Error(invalidArgument + max);
-		k = x.cmp(min);
-		return k < 0 ? min : x.cmp(max) > 0 ? max : new Ctor(x);
-	};
-	P.comparedTo = P.cmp = function(y) {
-		var i, j, xdL, ydL, x = this, xd = x.d, yd = (y = new x.constructor(y)).d, xs = x.s, ys = y.s;
-		if (!xd || !yd) return !xs || !ys ? NaN : xs !== ys ? xs : xd === yd ? 0 : !xd ^ xs < 0 ? 1 : -1;
-		if (!xd[0] || !yd[0]) return xd[0] ? xs : yd[0] ? -ys : 0;
-		if (xs !== ys) return xs;
-		if (x.e !== y.e) return x.e > y.e ^ xs < 0 ? 1 : -1;
-		xdL = xd.length;
-		ydL = yd.length;
-		for (i = 0, j = xdL < ydL ? xdL : ydL; i < j; ++i) if (xd[i] !== yd[i]) return xd[i] > yd[i] ^ xs < 0 ? 1 : -1;
-		return xdL === ydL ? 0 : xdL > ydL ^ xs < 0 ? 1 : -1;
-	};
-	P.cosine = P.cos = function() {
-		var pr, rm, x = this, Ctor = x.constructor;
-		if (!x.d) return new Ctor(NaN);
-		if (!x.d[0]) return new Ctor(1);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + Math.max(x.e, x.sd()) + LOG_BASE;
-		Ctor.rounding = 1;
-		x = cosine(Ctor, toLessThanHalfPi(Ctor, x));
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return finalise(quadrant == 2 || quadrant == 3 ? x.neg() : x, pr, rm, true);
-	};
-	P.cubeRoot = P.cbrt = function() {
-		var e, m, n, r, rep, s, sd, t, t3, t3plusx, x = this, Ctor = x.constructor;
-		if (!x.isFinite() || x.isZero()) return new Ctor(x);
-		external = false;
-		s = x.s * mathpow(x.s * x, 1 / 3);
-		if (!s || Math.abs(s) == 1 / 0) {
-			n = digitsToString(x.d);
-			e = x.e;
-			if (s = (e - n.length + 1) % 3) n += s == 1 || s == -2 ? "0" : "00";
-			s = mathpow(n, 1 / 3);
-			e = mathfloor((e + 1) / 3) - (e % 3 == (e < 0 ? -1 : 2));
-			if (s == 1 / 0) n = "5e" + e;
-			else {
-				n = s.toExponential();
-				n = n.slice(0, n.indexOf("e") + 1) + e;
-			}
-			r = new Ctor(n);
-			r.s = x.s;
-		} else r = new Ctor(s.toString());
-		sd = (e = Ctor.precision) + 3;
-		for (;;) {
-			t = r;
-			t3 = t.times(t).times(t);
-			t3plusx = t3.plus(x);
-			r = divide(t3plusx.plus(x).times(t), t3plusx.plus(t3), sd + 2, 1);
-			if (digitsToString(t.d).slice(0, sd) === (n = digitsToString(r.d)).slice(0, sd)) {
-				n = n.slice(sd - 3, sd + 1);
-				if (n == "9999" || !rep && n == "4999") {
-					if (!rep) {
-						finalise(t, e + 1, 0);
-						if (t.times(t).times(t).eq(x)) {
-							r = t;
-							break;
-						}
-					}
-					sd += 4;
-					rep = 1;
-				} else {
-					if (!+n || !+n.slice(1) && n.charAt(0) == "5") {
-						finalise(r, e + 1, 1);
-						m = !r.times(r).times(r).eq(x);
-					}
-					break;
-				}
-			}
-		}
-		external = true;
-		return finalise(r, e, Ctor.rounding, m);
-	};
-	P.decimalPlaces = P.dp = function() {
-		var w, d = this.d, n = NaN;
-		if (d) {
-			w = d.length - 1;
-			n = (w - mathfloor(this.e / LOG_BASE)) * LOG_BASE;
-			w = d[w];
-			if (w) for (; w % 10 == 0; w /= 10) n--;
-			if (n < 0) n = 0;
-		}
-		return n;
-	};
-	P.dividedBy = P.div = function(y) {
-		return divide(this, new this.constructor(y));
-	};
-	P.dividedToIntegerBy = P.divToInt = function(y) {
-		var x = this, Ctor = x.constructor;
-		return finalise(divide(x, new Ctor(y), 0, 1, 1), Ctor.precision, Ctor.rounding);
-	};
-	P.equals = P.eq = function(y) {
-		return this.cmp(y) === 0;
-	};
-	P.floor = function() {
-		return finalise(new this.constructor(this), this.e + 1, 3);
-	};
-	P.greaterThan = P.gt = function(y) {
-		return this.cmp(y) > 0;
-	};
-	P.greaterThanOrEqualTo = P.gte = function(y) {
-		var k = this.cmp(y);
-		return k == 1 || k === 0;
-	};
-	P.hyperbolicCosine = P.cosh = function() {
-		var k, n, pr, rm, len, x = this, Ctor = x.constructor, one = new Ctor(1);
-		if (!x.isFinite()) return new Ctor(x.s ? 1 / 0 : NaN);
-		if (x.isZero()) return one;
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + Math.max(x.e, x.sd()) + 4;
-		Ctor.rounding = 1;
-		len = x.d.length;
-		if (len < 32) {
-			k = Math.ceil(len / 3);
-			n = (1 / tinyPow(4, k)).toString();
-		} else {
-			k = 16;
-			n = "2.3283064365386962890625e-10";
-		}
-		x = taylorSeries(Ctor, 1, x.times(n), new Ctor(1), true);
-		var cosh2_x, i = k, d8 = new Ctor(8);
-		for (; i--;) {
-			cosh2_x = x.times(x);
-			x = one.minus(cosh2_x.times(d8.minus(cosh2_x.times(d8))));
-		}
-		return finalise(x, Ctor.precision = pr, Ctor.rounding = rm, true);
-	};
-	P.hyperbolicSine = P.sinh = function() {
-		var k, pr, rm, len, x = this, Ctor = x.constructor;
-		if (!x.isFinite() || x.isZero()) return new Ctor(x);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + Math.max(x.e, x.sd()) + 4;
-		Ctor.rounding = 1;
-		len = x.d.length;
-		if (len < 3) x = taylorSeries(Ctor, 2, x, x, true);
-		else {
-			k = 1.4 * Math.sqrt(len);
-			k = k > 16 ? 16 : k | 0;
-			x = x.times(1 / tinyPow(5, k));
-			x = taylorSeries(Ctor, 2, x, x, true);
-			var sinh2_x, d5 = new Ctor(5), d16 = new Ctor(16), d20 = new Ctor(20);
-			for (; k--;) {
-				sinh2_x = x.times(x);
-				x = x.times(d5.plus(sinh2_x.times(d16.times(sinh2_x).plus(d20))));
-			}
-		}
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return finalise(x, pr, rm, true);
-	};
-	P.hyperbolicTangent = P.tanh = function() {
-		var pr, rm, x = this, Ctor = x.constructor;
-		if (!x.isFinite()) return new Ctor(x.s);
-		if (x.isZero()) return new Ctor(x);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + 7;
-		Ctor.rounding = 1;
-		return divide(x.sinh(), x.cosh(), Ctor.precision = pr, Ctor.rounding = rm);
-	};
-	P.inverseCosine = P.acos = function() {
-		var x = this, Ctor = x.constructor, k = x.abs().cmp(1), pr = Ctor.precision, rm = Ctor.rounding;
-		if (k !== -1) return k === 0 ? x.isNeg() ? getPi(Ctor, pr, rm) : new Ctor(0) : new Ctor(NaN);
-		if (x.isZero()) return getPi(Ctor, pr + 4, rm).times(.5);
-		Ctor.precision = pr + 6;
-		Ctor.rounding = 1;
-		x = new Ctor(1).minus(x).div(x.plus(1)).sqrt().atan();
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return x.times(2);
-	};
-	P.inverseHyperbolicCosine = P.acosh = function() {
-		var pr, rm, x = this, Ctor = x.constructor;
-		if (x.lte(1)) return new Ctor(x.eq(1) ? 0 : NaN);
-		if (!x.isFinite()) return new Ctor(x);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + Math.max(Math.abs(x.e), x.sd()) + 4;
-		Ctor.rounding = 1;
-		external = false;
-		x = x.times(x).minus(1).sqrt().plus(x);
-		external = true;
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return x.ln();
-	};
-	P.inverseHyperbolicSine = P.asinh = function() {
-		var pr, rm, x = this, Ctor = x.constructor;
-		if (!x.isFinite() || x.isZero()) return new Ctor(x);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + 2 * Math.max(Math.abs(x.e), x.sd()) + 6;
-		Ctor.rounding = 1;
-		external = false;
-		x = x.times(x).plus(1).sqrt().plus(x);
-		external = true;
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return x.ln();
-	};
-	P.inverseHyperbolicTangent = P.atanh = function() {
-		var pr, rm, wpr, xsd, x = this, Ctor = x.constructor;
-		if (!x.isFinite()) return new Ctor(NaN);
-		if (x.e >= 0) return new Ctor(x.abs().eq(1) ? x.s / 0 : x.isZero() ? x : NaN);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		xsd = x.sd();
-		if (Math.max(xsd, pr) < 2 * -x.e - 1) return finalise(new Ctor(x), pr, rm, true);
-		Ctor.precision = wpr = xsd - x.e;
-		x = divide(x.plus(1), new Ctor(1).minus(x), wpr + pr, 1);
-		Ctor.precision = pr + 4;
-		Ctor.rounding = 1;
-		x = x.ln();
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return x.times(.5);
-	};
-	P.inverseSine = P.asin = function() {
-		var halfPi, k, pr, rm, x = this, Ctor = x.constructor;
-		if (x.isZero()) return new Ctor(x);
-		k = x.abs().cmp(1);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		if (k !== -1) {
-			if (k === 0) {
-				halfPi = getPi(Ctor, pr + 4, rm).times(.5);
-				halfPi.s = x.s;
-				return halfPi;
-			}
-			return new Ctor(NaN);
-		}
-		Ctor.precision = pr + 6;
-		Ctor.rounding = 1;
-		x = x.div(new Ctor(1).minus(x.times(x)).sqrt().plus(1)).atan();
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return x.times(2);
-	};
-	P.inverseTangent = P.atan = function() {
-		var i, j, k, n, px, t, r, wpr, x2, x = this, Ctor = x.constructor, pr = Ctor.precision, rm = Ctor.rounding;
-		if (!x.isFinite()) {
-			if (!x.s) return new Ctor(NaN);
-			if (pr + 4 <= PI_PRECISION) {
-				r = getPi(Ctor, pr + 4, rm).times(.5);
-				r.s = x.s;
-				return r;
-			}
-		} else if (x.isZero()) return new Ctor(x);
-		else if (x.abs().eq(1) && pr + 4 <= PI_PRECISION) {
-			r = getPi(Ctor, pr + 4, rm).times(.25);
-			r.s = x.s;
-			return r;
-		}
-		Ctor.precision = wpr = pr + 10;
-		Ctor.rounding = 1;
-		k = Math.min(28, wpr / LOG_BASE + 2 | 0);
-		for (i = k; i; --i) x = x.div(x.times(x).plus(1).sqrt().plus(1));
-		external = false;
-		j = Math.ceil(wpr / LOG_BASE);
-		n = 1;
-		x2 = x.times(x);
-		r = new Ctor(x);
-		px = x;
-		for (; i !== -1;) {
-			px = px.times(x2);
-			t = r.minus(px.div(n += 2));
-			px = px.times(x2);
-			r = t.plus(px.div(n += 2));
-			if (r.d[j] !== void 0) for (i = j; r.d[i] === t.d[i] && i--;);
-		}
-		if (k) r = r.times(2 << k - 1);
-		external = true;
-		return finalise(r, Ctor.precision = pr, Ctor.rounding = rm, true);
-	};
-	P.isFinite = function() {
-		return !!this.d;
-	};
-	P.isInteger = P.isInt = function() {
-		return !!this.d && mathfloor(this.e / LOG_BASE) > this.d.length - 2;
-	};
-	P.isNaN = function() {
-		return !this.s;
-	};
-	P.isNegative = P.isNeg = function() {
-		return this.s < 0;
-	};
-	P.isPositive = P.isPos = function() {
-		return this.s > 0;
-	};
-	P.isZero = function() {
-		return !!this.d && this.d[0] === 0;
-	};
-	P.lessThan = P.lt = function(y) {
-		return this.cmp(y) < 0;
-	};
-	P.lessThanOrEqualTo = P.lte = function(y) {
-		return this.cmp(y) < 1;
-	};
-	P.logarithm = P.log = function(base) {
-		var isBase10, d, denominator, k, inf, num, sd, r, arg = this, Ctor = arg.constructor, pr = Ctor.precision, rm = Ctor.rounding, guard = 5;
-		if (base == null) {
-			base = new Ctor(10);
-			isBase10 = true;
-		} else {
-			base = new Ctor(base);
-			d = base.d;
-			if (base.s < 0 || !d || !d[0] || base.eq(1)) return new Ctor(NaN);
-			isBase10 = base.eq(10);
-		}
-		d = arg.d;
-		if (arg.s < 0 || !d || !d[0] || arg.eq(1)) return new Ctor(d && !d[0] ? -1 / 0 : arg.s != 1 ? NaN : d ? 0 : 1 / 0);
-		if (isBase10) {
-			if (d.length > 1) inf = true;
-			else {
-				for (k = d[0]; k % 10 === 0;) k /= 10;
-				inf = k !== 1;
-			}
-		}
-		external = false;
-		sd = pr + guard;
-		num = naturalLogarithm(arg, sd);
-		denominator = isBase10 ? getLn10(Ctor, sd + 10) : naturalLogarithm(base, sd);
-		r = divide(num, denominator, sd, 1);
-		if (checkRoundingDigits(r.d, k = pr, rm)) do {
-			sd += 10;
-			num = naturalLogarithm(arg, sd);
-			denominator = isBase10 ? getLn10(Ctor, sd + 10) : naturalLogarithm(base, sd);
-			r = divide(num, denominator, sd, 1);
-			if (!inf) {
-				if (+digitsToString(r.d).slice(k + 1, k + 15) + 1 == 1e14) r = finalise(r, pr + 1, 0);
-				break;
-			}
-		} while (checkRoundingDigits(r.d, k += 10, rm));
-		external = true;
-		return finalise(r, pr, rm);
-	};
-	P.minus = P.sub = function(y) {
-		var d, e, i, j, k, len, pr, rm, xd, xe, xLTy, yd, x = this, Ctor = x.constructor;
-		y = new Ctor(y);
-		if (!x.d || !y.d) {
-			if (!x.s || !y.s) y = new Ctor(NaN);
-			else if (x.d) y.s = -y.s;
-			else y = new Ctor(y.d || x.s !== y.s ? x : NaN);
-			return y;
-		}
-		if (x.s != y.s) {
-			y.s = -y.s;
-			return x.plus(y);
-		}
-		xd = x.d;
-		yd = y.d;
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		if (!xd[0] || !yd[0]) {
-			if (yd[0]) y.s = -y.s;
-			else if (xd[0]) y = new Ctor(x);
-			else return new Ctor(rm === 3 ? -0 : 0);
-			return external ? finalise(y, pr, rm) : y;
-		}
-		e = mathfloor(y.e / LOG_BASE);
-		xe = mathfloor(x.e / LOG_BASE);
-		xd = xd.slice();
-		k = xe - e;
-		if (k) {
-			xLTy = k < 0;
-			if (xLTy) {
-				d = xd;
-				k = -k;
-				len = yd.length;
-			} else {
-				d = yd;
-				e = xe;
-				len = xd.length;
-			}
-			i = Math.max(Math.ceil(pr / LOG_BASE), len) + 2;
-			if (k > i) {
-				k = i;
-				d.length = 1;
-			}
-			d.reverse();
-			for (i = k; i--;) d.push(0);
-			d.reverse();
-		} else {
-			i = xd.length;
-			len = yd.length;
-			xLTy = i < len;
-			if (xLTy) len = i;
-			for (i = 0; i < len; i++) if (xd[i] != yd[i]) {
-				xLTy = xd[i] < yd[i];
-				break;
-			}
-			k = 0;
-		}
-		if (xLTy) {
-			d = xd;
-			xd = yd;
-			yd = d;
-			y.s = -y.s;
-		}
-		len = xd.length;
-		for (i = yd.length - len; i > 0; --i) xd[len++] = 0;
-		for (i = yd.length; i > k;) {
-			if (xd[--i] < yd[i]) {
-				for (j = i; j && xd[--j] === 0;) xd[j] = BASE - 1;
-				--xd[j];
-				xd[i] += BASE;
-			}
-			xd[i] -= yd[i];
-		}
-		for (; xd[--len] === 0;) xd.pop();
-		for (; xd[0] === 0; xd.shift()) --e;
-		if (!xd[0]) return new Ctor(rm === 3 ? -0 : 0);
-		y.d = xd;
-		y.e = getBase10Exponent(xd, e);
-		return external ? finalise(y, pr, rm) : y;
-	};
-	P.modulo = P.mod = function(y) {
-		var q, x = this, Ctor = x.constructor;
-		y = new Ctor(y);
-		if (!x.d || !y.s || y.d && !y.d[0]) return new Ctor(NaN);
-		if (!y.d || x.d && !x.d[0]) return finalise(new Ctor(x), Ctor.precision, Ctor.rounding);
-		external = false;
-		if (Ctor.modulo == 9) {
-			q = divide(x, y.abs(), 0, 3, 1);
-			q.s *= y.s;
-		} else q = divide(x, y, 0, Ctor.modulo, 1);
-		q = q.times(y);
-		external = true;
-		return x.minus(q);
-	};
-	P.naturalExponential = P.exp = function() {
-		return naturalExponential(this);
-	};
-	P.naturalLogarithm = P.ln = function() {
-		return naturalLogarithm(this);
-	};
-	P.negated = P.neg = function() {
-		var x = new this.constructor(this);
-		x.s = -x.s;
-		return finalise(x);
-	};
-	P.plus = P.add = function(y) {
-		var carry, d, e, i, k, len, pr, rm, xd, yd, x = this, Ctor = x.constructor;
-		y = new Ctor(y);
-		if (!x.d || !y.d) {
-			if (!x.s || !y.s) y = new Ctor(NaN);
-			else if (!x.d) y = new Ctor(y.d || x.s === y.s ? x : NaN);
-			return y;
-		}
-		if (x.s != y.s) {
-			y.s = -y.s;
-			return x.minus(y);
-		}
-		xd = x.d;
-		yd = y.d;
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		if (!xd[0] || !yd[0]) {
-			if (!yd[0]) y = new Ctor(x);
-			return external ? finalise(y, pr, rm) : y;
-		}
-		k = mathfloor(x.e / LOG_BASE);
-		e = mathfloor(y.e / LOG_BASE);
-		xd = xd.slice();
-		i = k - e;
-		if (i) {
-			if (i < 0) {
-				d = xd;
-				i = -i;
-				len = yd.length;
-			} else {
-				d = yd;
-				e = k;
-				len = xd.length;
-			}
-			k = Math.ceil(pr / LOG_BASE);
-			len = k > len ? k + 1 : len + 1;
-			if (i > len) {
-				i = len;
-				d.length = 1;
-			}
-			d.reverse();
-			for (; i--;) d.push(0);
-			d.reverse();
-		}
-		len = xd.length;
-		i = yd.length;
-		if (len - i < 0) {
-			i = len;
-			d = yd;
-			yd = xd;
-			xd = d;
-		}
-		for (carry = 0; i;) {
-			carry = (xd[--i] = xd[i] + yd[i] + carry) / BASE | 0;
-			xd[i] %= BASE;
-		}
-		if (carry) {
-			xd.unshift(carry);
-			++e;
-		}
-		for (len = xd.length; xd[--len] == 0;) xd.pop();
-		y.d = xd;
-		y.e = getBase10Exponent(xd, e);
-		return external ? finalise(y, pr, rm) : y;
-	};
-	P.precision = P.sd = function(z) {
-		var k, x = this;
-		if (z !== void 0 && z !== !!z && z !== 1 && z !== 0) throw Error(invalidArgument + z);
-		if (x.d) {
-			k = getPrecision(x.d);
-			if (z && x.e + 1 > k) k = x.e + 1;
-		} else k = NaN;
-		return k;
-	};
-	P.round = function() {
-		var x = this, Ctor = x.constructor;
-		return finalise(new Ctor(x), x.e + 1, Ctor.rounding);
-	};
-	P.sine = P.sin = function() {
-		var pr, rm, x = this, Ctor = x.constructor;
-		if (!x.isFinite()) return new Ctor(NaN);
-		if (x.isZero()) return new Ctor(x);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + Math.max(x.e, x.sd()) + LOG_BASE;
-		Ctor.rounding = 1;
-		x = sine(Ctor, toLessThanHalfPi(Ctor, x));
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return finalise(quadrant > 2 ? x.neg() : x, pr, rm, true);
-	};
-	P.squareRoot = P.sqrt = function() {
-		var m, n, sd, r, rep, t, x = this, d = x.d, e = x.e, s = x.s, Ctor = x.constructor;
-		if (s !== 1 || !d || !d[0]) return new Ctor(!s || s < 0 && (!d || d[0]) ? NaN : d ? x : 1 / 0);
-		external = false;
-		s = Math.sqrt(+x);
-		if (s == 0 || s == 1 / 0) {
-			n = digitsToString(d);
-			if ((n.length + e) % 2 == 0) n += "0";
-			s = Math.sqrt(n);
-			e = mathfloor((e + 1) / 2) - (e < 0 || e % 2);
-			if (s == 1 / 0) n = "5e" + e;
-			else {
-				n = s.toExponential();
-				n = n.slice(0, n.indexOf("e") + 1) + e;
-			}
-			r = new Ctor(n);
-		} else r = new Ctor(s.toString());
-		sd = (e = Ctor.precision) + 3;
-		for (;;) {
-			t = r;
-			r = t.plus(divide(x, t, sd + 2, 1)).times(.5);
-			if (digitsToString(t.d).slice(0, sd) === (n = digitsToString(r.d)).slice(0, sd)) {
-				n = n.slice(sd - 3, sd + 1);
-				if (n == "9999" || !rep && n == "4999") {
-					if (!rep) {
-						finalise(t, e + 1, 0);
-						if (t.times(t).eq(x)) {
-							r = t;
-							break;
-						}
-					}
-					sd += 4;
-					rep = 1;
-				} else {
-					if (!+n || !+n.slice(1) && n.charAt(0) == "5") {
-						finalise(r, e + 1, 1);
-						m = !r.times(r).eq(x);
-					}
-					break;
-				}
-			}
-		}
-		external = true;
-		return finalise(r, e, Ctor.rounding, m);
-	};
-	P.tangent = P.tan = function() {
-		var pr, rm, x = this, Ctor = x.constructor;
-		if (!x.isFinite()) return new Ctor(NaN);
-		if (x.isZero()) return new Ctor(x);
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		Ctor.precision = pr + 10;
-		Ctor.rounding = 1;
-		x = x.sin();
-		x.s = 1;
-		x = divide(x, new Ctor(1).minus(x.times(x)).sqrt(), pr + 10, 0);
-		Ctor.precision = pr;
-		Ctor.rounding = rm;
-		return finalise(quadrant == 2 || quadrant == 4 ? x.neg() : x, pr, rm, true);
-	};
-	P.times = P.mul = function(y) {
-		var carry, e, i, k, r, rL, t, xdL, ydL, x = this, Ctor = x.constructor, xd = x.d, yd = (y = new Ctor(y)).d;
-		y.s *= x.s;
-		if (!xd || !xd[0] || !yd || !yd[0]) return new Ctor(!y.s || xd && !xd[0] && !yd || yd && !yd[0] && !xd ? NaN : !xd || !yd ? y.s / 0 : y.s * 0);
-		e = mathfloor(x.e / LOG_BASE) + mathfloor(y.e / LOG_BASE);
-		xdL = xd.length;
-		ydL = yd.length;
-		if (xdL < ydL) {
-			r = xd;
-			xd = yd;
-			yd = r;
-			rL = xdL;
-			xdL = ydL;
-			ydL = rL;
-		}
-		r = [];
-		rL = xdL + ydL;
-		for (i = rL; i--;) r.push(0);
-		for (i = ydL; --i >= 0;) {
-			carry = 0;
-			for (k = xdL + i; k > i;) {
-				t = r[k] + yd[i] * xd[k - i - 1] + carry;
-				r[k--] = t % BASE | 0;
-				carry = t / BASE | 0;
-			}
-			r[k] = (r[k] + carry) % BASE | 0;
-		}
-		for (; !r[--rL];) r.pop();
-		if (carry) ++e;
-		else r.shift();
-		y.d = r;
-		y.e = getBase10Exponent(r, e);
-		return external ? finalise(y, Ctor.precision, Ctor.rounding) : y;
-	};
-	P.toBinary = function(sd, rm) {
-		return toStringBinary(this, 2, sd, rm);
-	};
-	P.toDecimalPlaces = P.toDP = function(dp, rm) {
-		var x = this, Ctor = x.constructor;
-		x = new Ctor(x);
-		if (dp === void 0) return x;
-		checkInt32(dp, 0, MAX_DIGITS);
-		if (rm === void 0) rm = Ctor.rounding;
-		else checkInt32(rm, 0, 8);
-		return finalise(x, dp + x.e + 1, rm);
-	};
-	P.toExponential = function(dp, rm) {
-		var str, x = this, Ctor = x.constructor;
-		if (dp === void 0) str = finiteToString(x, true);
-		else {
-			checkInt32(dp, 0, MAX_DIGITS);
-			if (rm === void 0) rm = Ctor.rounding;
-			else checkInt32(rm, 0, 8);
-			x = finalise(new Ctor(x), dp + 1, rm);
-			str = finiteToString(x, true, dp + 1);
-		}
-		return x.isNeg() && !x.isZero() ? "-" + str : str;
-	};
-	P.toFixed = function(dp, rm) {
-		var str, y, x = this, Ctor = x.constructor;
-		if (dp === void 0) str = finiteToString(x);
-		else {
-			checkInt32(dp, 0, MAX_DIGITS);
-			if (rm === void 0) rm = Ctor.rounding;
-			else checkInt32(rm, 0, 8);
-			y = finalise(new Ctor(x), dp + x.e + 1, rm);
-			str = finiteToString(y, false, dp + y.e + 1);
-		}
-		return x.isNeg() && !x.isZero() ? "-" + str : str;
-	};
-	P.toFraction = function(maxD) {
-		var d, d0, d1, d2, e, k, n, n0, n1, pr, q, r, x = this, xd = x.d, Ctor = x.constructor;
-		if (!xd) return new Ctor(x);
-		n1 = d0 = new Ctor(1);
-		d1 = n0 = new Ctor(0);
-		d = new Ctor(d1);
-		e = d.e = getPrecision(xd) - x.e - 1;
-		k = e % LOG_BASE;
-		d.d[0] = mathpow(10, k < 0 ? LOG_BASE + k : k);
-		if (maxD == null) maxD = e > 0 ? d : n1;
-		else {
-			n = new Ctor(maxD);
-			if (!n.isInt() || n.lt(n1)) throw Error(invalidArgument + n);
-			maxD = n.gt(d) ? e > 0 ? d : n1 : n;
-		}
-		external = false;
-		n = new Ctor(digitsToString(xd));
-		pr = Ctor.precision;
-		Ctor.precision = e = xd.length * LOG_BASE * 2;
-		for (;;) {
-			q = divide(n, d, 0, 1, 1);
-			d2 = d0.plus(q.times(d1));
-			if (d2.cmp(maxD) == 1) break;
-			d0 = d1;
-			d1 = d2;
-			d2 = n1;
-			n1 = n0.plus(q.times(d2));
-			n0 = d2;
-			d2 = d;
-			d = n.minus(q.times(d2));
-			n = d2;
-		}
-		d2 = divide(maxD.minus(d0), d1, 0, 1, 1);
-		n0 = n0.plus(d2.times(n1));
-		d0 = d0.plus(d2.times(d1));
-		n0.s = n1.s = x.s;
-		r = divide(n1, d1, e, 1).minus(x).abs().cmp(divide(n0, d0, e, 1).minus(x).abs()) < 1 ? [n1, d1] : [n0, d0];
-		Ctor.precision = pr;
-		external = true;
-		return r;
-	};
-	P.toHexadecimal = P.toHex = function(sd, rm) {
-		return toStringBinary(this, 16, sd, rm);
-	};
-	P.toNearest = function(y, rm) {
-		var x = this, Ctor = x.constructor;
-		x = new Ctor(x);
-		if (y == null) {
-			if (!x.d) return x;
-			y = new Ctor(1);
-			rm = Ctor.rounding;
-		} else {
-			y = new Ctor(y);
-			if (rm === void 0) rm = Ctor.rounding;
-			else checkInt32(rm, 0, 8);
-			if (!x.d) return y.s ? x : y;
-			if (!y.d) {
-				if (y.s) y.s = x.s;
-				return y;
-			}
-		}
-		if (y.d[0]) {
-			external = false;
-			x = divide(x, y, 0, rm, 1).times(y);
-			external = true;
-			finalise(x);
-		} else {
-			y.s = x.s;
-			x = y;
-		}
-		return x;
-	};
-	P.toNumber = function() {
-		return +this;
-	};
-	P.toOctal = function(sd, rm) {
-		return toStringBinary(this, 8, sd, rm);
-	};
-	P.toPower = P.pow = function(y) {
-		var e, k, pr, r, rm, s, x = this, Ctor = x.constructor, yn = +(y = new Ctor(y));
-		if (!x.d || !y.d || !x.d[0] || !y.d[0]) return new Ctor(mathpow(+x, yn));
-		x = new Ctor(x);
-		if (x.eq(1)) return x;
-		pr = Ctor.precision;
-		rm = Ctor.rounding;
-		if (y.eq(1)) return finalise(x, pr, rm);
-		e = mathfloor(y.e / LOG_BASE);
-		if (e >= y.d.length - 1 && (k = yn < 0 ? -yn : yn) <= MAX_SAFE_INTEGER) {
-			r = intPow(Ctor, x, k, pr);
-			return y.s < 0 ? new Ctor(1).div(r) : finalise(r, pr, rm);
-		}
-		s = x.s;
-		if (s < 0) {
-			if (e < y.d.length - 1) return new Ctor(NaN);
-			if ((y.d[e] & 1) == 0) s = 1;
-			if (x.e == 0 && x.d[0] == 1 && x.d.length == 1) {
-				x.s = s;
-				return x;
-			}
-		}
-		k = mathpow(+x, yn);
-		e = k == 0 || !isFinite(k) ? mathfloor(yn * (Math.log("0." + digitsToString(x.d)) / Math.LN10 + x.e + 1)) : new Ctor(k + "").e;
-		if (e > Ctor.maxE + 1 || e < Ctor.minE - 1) return new Ctor(e > 0 ? s / 0 : 0);
-		external = false;
-		Ctor.rounding = x.s = 1;
-		k = Math.min(12, (e + "").length);
-		r = naturalExponential(y.times(naturalLogarithm(x, pr + k)), pr);
-		if (r.d) {
-			r = finalise(r, pr + 5, 1);
-			if (checkRoundingDigits(r.d, pr, rm)) {
-				e = pr + 10;
-				r = finalise(naturalExponential(y.times(naturalLogarithm(x, e + k)), e), e + 5, 1);
-				if (+digitsToString(r.d).slice(pr + 1, pr + 15) + 1 == 1e14) r = finalise(r, pr + 1, 0);
-			}
-		}
-		r.s = s;
-		external = true;
-		Ctor.rounding = rm;
-		return finalise(r, pr, rm);
-	};
-	P.toPrecision = function(sd, rm) {
-		var str, x = this, Ctor = x.constructor;
-		if (sd === void 0) str = finiteToString(x, x.e <= Ctor.toExpNeg || x.e >= Ctor.toExpPos);
-		else {
-			checkInt32(sd, 1, MAX_DIGITS);
-			if (rm === void 0) rm = Ctor.rounding;
-			else checkInt32(rm, 0, 8);
-			x = finalise(new Ctor(x), sd, rm);
-			str = finiteToString(x, sd <= x.e || x.e <= Ctor.toExpNeg, sd);
-		}
-		return x.isNeg() && !x.isZero() ? "-" + str : str;
-	};
-	P.toSignificantDigits = P.toSD = function(sd, rm) {
-		var x = this, Ctor = x.constructor;
-		if (sd === void 0) {
-			sd = Ctor.precision;
-			rm = Ctor.rounding;
-		} else {
-			checkInt32(sd, 1, MAX_DIGITS);
-			if (rm === void 0) rm = Ctor.rounding;
-			else checkInt32(rm, 0, 8);
-		}
-		return finalise(new Ctor(x), sd, rm);
-	};
-	P.toString = function() {
-		var x = this, Ctor = x.constructor, str = finiteToString(x, x.e <= Ctor.toExpNeg || x.e >= Ctor.toExpPos);
-		return x.isNeg() && !x.isZero() ? "-" + str : str;
-	};
-	P.truncated = P.trunc = function() {
-		return finalise(new this.constructor(this), this.e + 1, 1);
-	};
-	P.valueOf = P.toJSON = function() {
-		var x = this, Ctor = x.constructor, str = finiteToString(x, x.e <= Ctor.toExpNeg || x.e >= Ctor.toExpPos);
-		return x.isNeg() ? "-" + str : str;
-	};
-	function digitsToString(d) {
-		var i, k, ws, indexOfLastWord = d.length - 1, str = "", w = d[0];
-		if (indexOfLastWord > 0) {
-			str += w;
-			for (i = 1; i < indexOfLastWord; i++) {
-				ws = d[i] + "";
-				k = LOG_BASE - ws.length;
-				if (k) str += getZeroString(k);
-				str += ws;
-			}
-			w = d[i];
-			ws = w + "";
-			k = LOG_BASE - ws.length;
-			if (k) str += getZeroString(k);
-		} else if (w === 0) return "0";
-		for (; w % 10 === 0;) w /= 10;
-		return str + w;
-	}
-	function checkInt32(i, min, max) {
-		if (i !== ~~i || i < min || i > max) throw Error(invalidArgument + i);
-	}
-	function checkRoundingDigits(d, i, rm, repeating) {
-		var di, k = d[0], r, rd;
-		for (; k >= 10; k /= 10) --i;
-		if (--i < 0) {
-			i += LOG_BASE;
-			di = 0;
-		} else {
-			di = Math.ceil((i + 1) / LOG_BASE);
-			i %= LOG_BASE;
-		}
-		k = mathpow(10, LOG_BASE - i);
-		rd = d[di] % k | 0;
-		if (repeating == null) {
-			if (i < 3) {
-				if (i == 0) rd = rd / 100 | 0;
-				else if (i == 1) rd = rd / 10 | 0;
-				r = rm < 4 && rd == 99999 || rm > 3 && rd == 49999 || rd == 5e4 || rd == 0;
-			} else r = (rm < 4 && rd + 1 == k || rm > 3 && rd + 1 == k / 2) && (d[di + 1] / k / 100 | 0) == mathpow(10, i - 2) - 1 || (rd == k / 2 || rd == 0) && (d[di + 1] / k / 100 | 0) == 0;
-		} else if (i < 4) {
-			if (i == 0) rd = rd / 1e3 | 0;
-			else if (i == 1) rd = rd / 100 | 0;
-			else if (i == 2) rd = rd / 10 | 0;
-			r = (repeating || rm < 4) && rd == 9999 || !repeating && rm > 3 && rd == 4999;
-		} else r = ((repeating || rm < 4) && rd + 1 == k || !repeating && rm > 3 && rd + 1 == k / 2) && (d[di + 1] / k / 1e3 | 0) == mathpow(10, i - 3) - 1;
-		return r;
-	}
-	function convertBase(str, baseIn, baseOut) {
-		var j, arr = [0], arrL, i = 0, strL = str.length;
-		for (; i < strL;) {
-			for (arrL = arr.length; arrL--;) arr[arrL] *= baseIn;
-			arr[0] += NUMERALS.indexOf(str.charAt(i++));
-			for (j = 0; j < arr.length; j++) if (arr[j] > baseOut - 1) {
-				if (arr[j + 1] === void 0) arr[j + 1] = 0;
-				arr[j + 1] += arr[j] / baseOut | 0;
-				arr[j] %= baseOut;
-			}
-		}
-		return arr.reverse();
-	}
-	function cosine(Ctor, x) {
-		var k, len, y;
-		if (x.isZero()) return x;
-		len = x.d.length;
-		if (len < 32) {
-			k = Math.ceil(len / 3);
-			y = (1 / tinyPow(4, k)).toString();
-		} else {
-			k = 16;
-			y = "2.3283064365386962890625e-10";
-		}
-		Ctor.precision += k;
-		x = taylorSeries(Ctor, 1, x.times(y), new Ctor(1));
-		for (var i = k; i--;) {
-			var cos2x = x.times(x);
-			x = cos2x.times(cos2x).minus(cos2x).times(8).plus(1);
-		}
-		Ctor.precision -= k;
-		return x;
-	}
-	var divide = (function() {
-		function multiplyInteger(x, k, base) {
-			var temp, carry = 0, i = x.length;
-			for (x = x.slice(); i--;) {
-				temp = x[i] * k + carry;
-				x[i] = temp % base | 0;
-				carry = temp / base | 0;
-			}
-			if (carry) x.unshift(carry);
-			return x;
-		}
-		function compare(a, b, aL, bL) {
-			var i, r;
-			if (aL != bL) r = aL > bL ? 1 : -1;
-			else for (i = r = 0; i < aL; i++) if (a[i] != b[i]) {
-				r = a[i] > b[i] ? 1 : -1;
-				break;
-			}
-			return r;
-		}
-		function subtract(a, b, aL, base) {
-			var i = 0;
-			for (; aL--;) {
-				a[aL] -= i;
-				i = a[aL] < b[aL] ? 1 : 0;
-				a[aL] = i * base + a[aL] - b[aL];
-			}
-			for (; !a[0] && a.length > 1;) a.shift();
-		}
-		return function(x, y, pr, rm, dp, base) {
-			var cmp, e, i, k, logBase, more, prod, prodL, q, qd, rem, remL, rem0, sd, t, xi, xL, yd0, yL, yz, Ctor = x.constructor, sign = x.s == y.s ? 1 : -1, xd = x.d, yd = y.d;
-			if (!xd || !xd[0] || !yd || !yd[0]) return new Ctor(!x.s || !y.s || (xd ? yd && xd[0] == yd[0] : !yd) ? NaN : xd && xd[0] == 0 || !yd ? sign * 0 : sign / 0);
-			if (base) {
-				logBase = 1;
-				e = x.e - y.e;
-			} else {
-				base = BASE;
-				logBase = LOG_BASE;
-				e = mathfloor(x.e / logBase) - mathfloor(y.e / logBase);
-			}
-			yL = yd.length;
-			xL = xd.length;
-			q = new Ctor(sign);
-			qd = q.d = [];
-			for (i = 0; yd[i] == (xd[i] || 0); i++);
-			if (yd[i] > (xd[i] || 0)) e--;
-			if (pr == null) {
-				sd = pr = Ctor.precision;
-				rm = Ctor.rounding;
-			} else if (dp) sd = pr + (x.e - y.e) + 1;
-			else sd = pr;
-			if (sd < 0) {
-				qd.push(1);
-				more = true;
-			} else {
-				sd = sd / logBase + 2 | 0;
-				i = 0;
-				if (yL == 1) {
-					k = 0;
-					yd = yd[0];
-					sd++;
-					for (; (i < xL || k) && sd--; i++) {
-						t = k * base + (xd[i] || 0);
-						qd[i] = t / yd | 0;
-						k = t % yd | 0;
-					}
-					more = k || i < xL;
-				} else {
-					k = base / (yd[0] + 1) | 0;
-					if (k > 1) {
-						yd = multiplyInteger(yd, k, base);
-						xd = multiplyInteger(xd, k, base);
-						yL = yd.length;
-						xL = xd.length;
-					}
-					xi = yL;
-					rem = xd.slice(0, yL);
-					remL = rem.length;
-					for (; remL < yL;) rem[remL++] = 0;
-					yz = yd.slice();
-					yz.unshift(0);
-					yd0 = yd[0];
-					if (yd[1] >= base / 2) ++yd0;
-					do {
-						k = 0;
-						cmp = compare(yd, rem, yL, remL);
-						if (cmp < 0) {
-							rem0 = rem[0];
-							if (yL != remL) rem0 = rem0 * base + (rem[1] || 0);
-							k = rem0 / yd0 | 0;
-							if (k > 1) {
-								if (k >= base) k = base - 1;
-								prod = multiplyInteger(yd, k, base);
-								prodL = prod.length;
-								remL = rem.length;
-								cmp = compare(prod, rem, prodL, remL);
-								if (cmp == 1) {
-									k--;
-									subtract(prod, yL < prodL ? yz : yd, prodL, base);
-								}
-							} else {
-								if (k == 0) cmp = k = 1;
-								prod = yd.slice();
-							}
-							prodL = prod.length;
-							if (prodL < remL) prod.unshift(0);
-							subtract(rem, prod, remL, base);
-							if (cmp == -1) {
-								remL = rem.length;
-								cmp = compare(yd, rem, yL, remL);
-								if (cmp < 1) {
-									k++;
-									subtract(rem, yL < remL ? yz : yd, remL, base);
-								}
-							}
-							remL = rem.length;
-						} else if (cmp === 0) {
-							k++;
-							rem = [0];
-						}
-						qd[i++] = k;
-						if (cmp && rem[0]) rem[remL++] = xd[xi] || 0;
-						else {
-							rem = [xd[xi]];
-							remL = 1;
-						}
-					} while ((xi++ < xL || rem[0] !== void 0) && sd--);
-					more = rem[0] !== void 0;
-				}
-				if (!qd[0]) qd.shift();
-			}
-			if (logBase == 1) {
-				q.e = e;
-				inexact = more;
-			} else {
-				for (i = 1, k = qd[0]; k >= 10; k /= 10) i++;
-				q.e = i + e * logBase - 1;
-				finalise(q, dp ? pr + q.e + 1 : pr, rm, more);
-			}
-			return q;
-		};
-	})();
-	function finalise(x, sd, rm, isTruncated) {
-		var digits, i, j, k, rd, roundUp, w, xd, xdi, Ctor = x.constructor;
-		out: if (sd != null) {
-			xd = x.d;
-			if (!xd) return x;
-			for (digits = 1, k = xd[0]; k >= 10; k /= 10) digits++;
-			i = sd - digits;
-			if (i < 0) {
-				i += LOG_BASE;
-				j = sd;
-				w = xd[xdi = 0];
-				rd = w / mathpow(10, digits - j - 1) % 10 | 0;
-			} else {
-				xdi = Math.ceil((i + 1) / LOG_BASE);
-				k = xd.length;
-				if (xdi >= k) {
-					if (isTruncated) {
-						for (; k++ <= xdi;) xd.push(0);
-						w = rd = 0;
-						digits = 1;
-						i %= LOG_BASE;
-						j = i - LOG_BASE + 1;
-					} else break out;
-				} else {
-					w = k = xd[xdi];
-					for (digits = 1; k >= 10; k /= 10) digits++;
-					i %= LOG_BASE;
-					j = i - LOG_BASE + digits;
-					rd = j < 0 ? 0 : w / mathpow(10, digits - j - 1) % 10 | 0;
-				}
-			}
-			isTruncated = isTruncated || sd < 0 || xd[xdi + 1] !== void 0 || (j < 0 ? w : w % mathpow(10, digits - j - 1));
-			roundUp = rm < 4 ? (rd || isTruncated) && (rm == 0 || rm == (x.s < 0 ? 3 : 2)) : rd > 5 || rd == 5 && (rm == 4 || isTruncated || rm == 6 && (i > 0 ? j > 0 ? w / mathpow(10, digits - j) : 0 : xd[xdi - 1]) % 10 & 1 || rm == (x.s < 0 ? 8 : 7));
-			if (sd < 1 || !xd[0]) {
-				xd.length = 0;
-				if (roundUp) {
-					sd -= x.e + 1;
-					xd[0] = mathpow(10, (LOG_BASE - sd % LOG_BASE) % LOG_BASE);
-					x.e = -sd || 0;
-				} else xd[0] = x.e = 0;
-				return x;
-			}
-			if (i == 0) {
-				xd.length = xdi;
-				k = 1;
-				xdi--;
-			} else {
-				xd.length = xdi + 1;
-				k = mathpow(10, LOG_BASE - i);
-				xd[xdi] = j > 0 ? (w / mathpow(10, digits - j) % mathpow(10, j) | 0) * k : 0;
-			}
-			if (roundUp) for (;;) if (xdi == 0) {
-				for (i = 1, j = xd[0]; j >= 10; j /= 10) i++;
-				j = xd[0] += k;
-				for (k = 1; j >= 10; j /= 10) k++;
-				if (i != k) {
-					x.e++;
-					if (xd[0] == BASE) xd[0] = 1;
-				}
-				break;
-			} else {
-				xd[xdi] += k;
-				if (xd[xdi] != BASE) break;
-				xd[xdi--] = 0;
-				k = 1;
-			}
-			for (i = xd.length; xd[--i] === 0;) xd.pop();
-		}
-		if (external) {
-			if (x.e > Ctor.maxE) {
-				x.d = null;
-				x.e = NaN;
-			} else if (x.e < Ctor.minE) {
-				x.e = 0;
-				x.d = [0];
-			}
-		}
-		return x;
-	}
-	function finiteToString(x, isExp, sd) {
-		if (!x.isFinite()) return nonFiniteToString(x);
-		var k, e = x.e, str = digitsToString(x.d), len = str.length;
-		if (isExp) {
-			if (sd && (k = sd - len) > 0) str = str.charAt(0) + "." + str.slice(1) + getZeroString(k);
-			else if (len > 1) str = str.charAt(0) + "." + str.slice(1);
-			str = str + (x.e < 0 ? "e" : "e+") + x.e;
-		} else if (e < 0) {
-			str = "0." + getZeroString(-e - 1) + str;
-			if (sd && (k = sd - len) > 0) str += getZeroString(k);
-		} else if (e >= len) {
-			str += getZeroString(e + 1 - len);
-			if (sd && (k = sd - e - 1) > 0) str = str + "." + getZeroString(k);
-		} else {
-			if ((k = e + 1) < len) str = str.slice(0, k) + "." + str.slice(k);
-			if (sd && (k = sd - len) > 0) {
-				if (e + 1 === len) str += ".";
-				str += getZeroString(k);
-			}
-		}
-		return str;
-	}
-	function getBase10Exponent(digits, e) {
-		var w = digits[0];
-		for (e *= LOG_BASE; w >= 10; w /= 10) e++;
-		return e;
-	}
-	function getLn10(Ctor, sd, pr) {
-		if (sd > LN10_PRECISION) {
-			external = true;
-			if (pr) Ctor.precision = pr;
-			throw Error(precisionLimitExceeded);
-		}
-		return finalise(new Ctor(LN10), sd, 1, true);
-	}
-	function getPi(Ctor, sd, rm) {
-		if (sd > PI_PRECISION) throw Error(precisionLimitExceeded);
-		return finalise(new Ctor(PI$1), sd, rm, true);
-	}
-	function getPrecision(digits) {
-		var w = digits.length - 1, len = w * LOG_BASE + 1;
-		w = digits[w];
-		if (w) {
-			for (; w % 10 == 0; w /= 10) len--;
-			for (w = digits[0]; w >= 10; w /= 10) len++;
-		}
-		return len;
-	}
-	function getZeroString(k) {
-		var zs = "";
-		for (; k--;) zs += "0";
-		return zs;
-	}
-	function intPow(Ctor, x, n, pr) {
-		var isTruncated, r = new Ctor(1), k = Math.ceil(pr / LOG_BASE + 4);
-		external = false;
-		for (;;) {
-			if (n % 2) {
-				r = r.times(x);
-				if (truncate(r.d, k)) isTruncated = true;
-			}
-			n = mathfloor(n / 2);
-			if (n === 0) {
-				n = r.d.length - 1;
-				if (isTruncated && r.d[n] === 0) ++r.d[n];
-				break;
-			}
-			x = x.times(x);
-			truncate(x.d, k);
-		}
-		external = true;
-		return r;
-	}
-	function isOdd(n) {
-		return n.d[n.d.length - 1] & 1;
-	}
-	function maxOrMin(Ctor, args, n) {
-		var k, y, x = new Ctor(args[0]), i = 0;
-		for (; ++i < args.length;) {
-			y = new Ctor(args[i]);
-			if (!y.s) {
-				x = y;
-				break;
-			}
-			k = x.cmp(y);
-			if (k === n || k === 0 && x.s === n) x = y;
-		}
-		return x;
-	}
-	function naturalExponential(x, sd) {
-		var denominator, guard, j, pow, sum, t, wpr, rep = 0, i = 0, k = 0, Ctor = x.constructor, rm = Ctor.rounding, pr = Ctor.precision;
-		if (!x.d || !x.d[0] || x.e > 17) return new Ctor(x.d ? !x.d[0] ? 1 : x.s < 0 ? 0 : 1 / 0 : x.s ? x.s < 0 ? 0 : x : NaN);
-		if (sd == null) {
-			external = false;
-			wpr = pr;
-		} else wpr = sd;
-		t = new Ctor(.03125);
-		while (x.e > -2) {
-			x = x.times(t);
-			k += 5;
-		}
-		guard = Math.log(mathpow(2, k)) / Math.LN10 * 2 + 5 | 0;
-		wpr += guard;
-		denominator = pow = sum = new Ctor(1);
-		Ctor.precision = wpr;
-		for (;;) {
-			pow = finalise(pow.times(x), wpr, 1);
-			denominator = denominator.times(++i);
-			t = sum.plus(divide(pow, denominator, wpr, 1));
-			if (digitsToString(t.d).slice(0, wpr) === digitsToString(sum.d).slice(0, wpr)) {
-				j = k;
-				while (j--) sum = finalise(sum.times(sum), wpr, 1);
-				if (sd == null) {
-					if (rep < 3 && checkRoundingDigits(sum.d, wpr - guard, rm, rep)) {
-						Ctor.precision = wpr += 10;
-						denominator = pow = t = new Ctor(1);
-						i = 0;
-						rep++;
-					} else return finalise(sum, Ctor.precision = pr, rm, external = true);
-				} else {
-					Ctor.precision = pr;
-					return sum;
-				}
-			}
-			sum = t;
-		}
-	}
-	function naturalLogarithm(y, sd) {
-		var c, c0, denominator, e, numerator, rep, sum, t, wpr, x1, x2, n = 1, guard = 10, x = y, xd = x.d, Ctor = x.constructor, rm = Ctor.rounding, pr = Ctor.precision;
-		if (x.s < 0 || !xd || !xd[0] || !x.e && xd[0] == 1 && xd.length == 1) return new Ctor(xd && !xd[0] ? -1 / 0 : x.s != 1 ? NaN : xd ? 0 : x);
-		if (sd == null) {
-			external = false;
-			wpr = pr;
-		} else wpr = sd;
-		Ctor.precision = wpr += guard;
-		c = digitsToString(xd);
-		c0 = c.charAt(0);
-		if (Math.abs(e = x.e) < 15e14) {
-			while (c0 < 7 && c0 != 1 || c0 == 1 && c.charAt(1) > 3) {
-				x = x.times(y);
-				c = digitsToString(x.d);
-				c0 = c.charAt(0);
-				n++;
-			}
-			e = x.e;
-			if (c0 > 1) {
-				x = new Ctor("0." + c);
-				e++;
-			} else x = new Ctor(c0 + "." + c.slice(1));
-		} else {
-			t = getLn10(Ctor, wpr + 2, pr).times(e + "");
-			x = naturalLogarithm(new Ctor(c0 + "." + c.slice(1)), wpr - guard).plus(t);
-			Ctor.precision = pr;
-			return sd == null ? finalise(x, pr, rm, external = true) : x;
-		}
-		x1 = x;
-		sum = numerator = x = divide(x.minus(1), x.plus(1), wpr, 1);
-		x2 = finalise(x.times(x), wpr, 1);
-		denominator = 3;
-		for (;;) {
-			numerator = finalise(numerator.times(x2), wpr, 1);
-			t = sum.plus(divide(numerator, new Ctor(denominator), wpr, 1));
-			if (digitsToString(t.d).slice(0, wpr) === digitsToString(sum.d).slice(0, wpr)) {
-				sum = sum.times(2);
-				if (e !== 0) sum = sum.plus(getLn10(Ctor, wpr + 2, pr).times(e + ""));
-				sum = divide(sum, new Ctor(n), wpr, 1);
-				if (sd == null) {
-					if (checkRoundingDigits(sum.d, wpr - guard, rm, rep)) {
-						Ctor.precision = wpr += guard;
-						t = numerator = x = divide(x1.minus(1), x1.plus(1), wpr, 1);
-						x2 = finalise(x.times(x), wpr, 1);
-						denominator = rep = 1;
-					} else return finalise(sum, Ctor.precision = pr, rm, external = true);
-				} else {
-					Ctor.precision = pr;
-					return sum;
-				}
-			}
-			sum = t;
-			denominator += 2;
-		}
-	}
-	function nonFiniteToString(x) {
-		return String(x.s * x.s / 0);
-	}
-	function parseDecimal(x, str) {
-		var e, i, len;
-		if ((e = str.indexOf(".")) > -1) str = str.replace(".", "");
-		if ((i = str.search(/e/i)) > 0) {
-			if (e < 0) e = i;
-			e += +str.slice(i + 1);
-			str = str.substring(0, i);
-		} else if (e < 0) e = str.length;
-		for (i = 0; str.charCodeAt(i) === 48; i++);
-		for (len = str.length; str.charCodeAt(len - 1) === 48; --len);
-		str = str.slice(i, len);
-		if (str) {
-			len -= i;
-			x.e = e = e - i - 1;
-			x.d = [];
-			i = (e + 1) % LOG_BASE;
-			if (e < 0) i += LOG_BASE;
-			if (i < len) {
-				if (i) x.d.push(+str.slice(0, i));
-				for (len -= LOG_BASE; i < len;) x.d.push(+str.slice(i, i += LOG_BASE));
-				str = str.slice(i);
-				i = LOG_BASE - str.length;
-			} else i -= len;
-			for (; i--;) str += "0";
-			x.d.push(+str);
-			if (external) {
-				if (x.e > x.constructor.maxE) {
-					x.d = null;
-					x.e = NaN;
-				} else if (x.e < x.constructor.minE) {
-					x.e = 0;
-					x.d = [0];
-				}
-			}
-		} else {
-			x.e = 0;
-			x.d = [0];
-		}
-		return x;
-	}
-	function parseOther(x, str) {
-		var base, Ctor, divisor, i, isFloat, len, p, xd, xe;
-		if (str.indexOf("_") > -1) {
-			str = str.replace(/(\d)_(?=\d)/g, "$1");
-			if (isDecimal.test(str)) return parseDecimal(x, str);
-		} else if (str === "Infinity" || str === "NaN") {
-			if (!+str) x.s = NaN;
-			x.e = NaN;
-			x.d = null;
-			return x;
-		}
-		if (isHex.test(str)) {
-			base = 16;
-			str = str.toLowerCase();
-		} else if (isBinary.test(str)) base = 2;
-		else if (isOctal.test(str)) base = 8;
-		else throw Error(invalidArgument + str);
-		i = str.search(/p/i);
-		if (i > 0) {
-			p = +str.slice(i + 1);
-			str = str.substring(2, i);
-		} else str = str.slice(2);
-		i = str.indexOf(".");
-		isFloat = i >= 0;
-		Ctor = x.constructor;
-		if (isFloat) {
-			str = str.replace(".", "");
-			len = str.length;
-			i = len - i;
-			divisor = intPow(Ctor, new Ctor(base), i, i * 2);
-		}
-		xd = convertBase(str, base, BASE);
-		xe = xd.length - 1;
-		for (i = xe; xd[i] === 0; --i) xd.pop();
-		if (i < 0) return new Ctor(x.s * 0);
-		x.e = getBase10Exponent(xd, xe);
-		x.d = xd;
-		external = false;
-		if (isFloat) x = divide(x, divisor, len * 4);
-		if (p) x = x.times(Math.abs(p) < 54 ? mathpow(2, p) : Decimal.pow(2, p));
-		external = true;
-		return x;
-	}
-	function sine(Ctor, x) {
-		var k, len = x.d.length;
-		if (len < 3) return x.isZero() ? x : taylorSeries(Ctor, 2, x, x);
-		k = 1.4 * Math.sqrt(len);
-		k = k > 16 ? 16 : k | 0;
-		x = x.times(1 / tinyPow(5, k));
-		x = taylorSeries(Ctor, 2, x, x);
-		var sin2_x, d5 = new Ctor(5), d16 = new Ctor(16), d20 = new Ctor(20);
-		for (; k--;) {
-			sin2_x = x.times(x);
-			x = x.times(d5.plus(sin2_x.times(d16.times(sin2_x).minus(d20))));
-		}
-		return x;
-	}
-	function taylorSeries(Ctor, n, x, y, isHyperbolic) {
-		var j, t, u, x2, i = 1, pr = Ctor.precision, k = Math.ceil(pr / LOG_BASE);
-		external = false;
-		x2 = x.times(x);
-		u = new Ctor(y);
-		for (;;) {
-			t = divide(u.times(x2), new Ctor(n++ * n++), pr, 1);
-			u = isHyperbolic ? y.plus(t) : y.minus(t);
-			y = divide(t.times(x2), new Ctor(n++ * n++), pr, 1);
-			t = u.plus(y);
-			if (t.d[k] !== void 0) {
-				for (j = k; t.d[j] === u.d[j] && j--;);
-				if (j == -1) break;
-			}
-			j = u;
-			u = y;
-			y = t;
-			t = j;
-			i++;
-		}
-		external = true;
-		t.d.length = k + 1;
-		return t;
-	}
-	function tinyPow(b, e) {
-		var n = b;
-		while (--e) n *= b;
-		return n;
-	}
-	function toLessThanHalfPi(Ctor, x) {
-		var t, isNeg = x.s < 0, pi = getPi(Ctor, Ctor.precision, 1), halfPi = pi.times(.5);
-		x = x.abs();
-		if (x.lte(halfPi)) {
-			quadrant = isNeg ? 4 : 1;
-			return x;
-		}
-		t = x.divToInt(pi);
-		if (t.isZero()) quadrant = isNeg ? 3 : 2;
-		else {
-			x = x.minus(t.times(pi));
-			if (x.lte(halfPi)) {
-				quadrant = isOdd(t) ? isNeg ? 2 : 3 : isNeg ? 4 : 1;
-				return x;
-			}
-			quadrant = isOdd(t) ? isNeg ? 1 : 4 : isNeg ? 3 : 2;
-		}
-		return x.minus(pi).abs();
-	}
-	function toStringBinary(x, baseOut, sd, rm) {
-		var base, e, i, k, len, roundUp, str, xd, y, Ctor = x.constructor, isExp = sd !== void 0;
-		if (isExp) {
-			checkInt32(sd, 1, MAX_DIGITS);
-			if (rm === void 0) rm = Ctor.rounding;
-			else checkInt32(rm, 0, 8);
-		} else {
-			sd = Ctor.precision;
-			rm = Ctor.rounding;
-		}
-		if (!x.isFinite()) str = nonFiniteToString(x);
-		else {
-			str = finiteToString(x);
-			i = str.indexOf(".");
-			if (isExp) {
-				base = 2;
-				if (baseOut == 16) sd = sd * 4 - 3;
-				else if (baseOut == 8) sd = sd * 3 - 2;
-			} else base = baseOut;
-			if (i >= 0) {
-				str = str.replace(".", "");
-				y = new Ctor(1);
-				y.e = str.length - i;
-				y.d = convertBase(finiteToString(y), 10, base);
-				y.e = y.d.length;
-			}
-			xd = convertBase(str, 10, base);
-			e = len = xd.length;
-			for (; xd[--len] == 0;) xd.pop();
-			if (!xd[0]) str = isExp ? "0p+0" : "0";
-			else {
-				if (i < 0) e--;
-				else {
-					x = new Ctor(x);
-					x.d = xd;
-					x.e = e;
-					x = divide(x, y, sd, rm, 0, base);
-					xd = x.d;
-					e = x.e;
-					roundUp = inexact;
-				}
-				i = xd[sd];
-				k = base / 2;
-				roundUp = roundUp || xd[sd + 1] !== void 0;
-				roundUp = rm < 4 ? (i !== void 0 || roundUp) && (rm === 0 || rm === (x.s < 0 ? 3 : 2)) : i > k || i === k && (rm === 4 || roundUp || rm === 6 && xd[sd - 1] & 1 || rm === (x.s < 0 ? 8 : 7));
-				xd.length = sd;
-				if (roundUp) for (; ++xd[--sd] > base - 1;) {
-					xd[sd] = 0;
-					if (!sd) {
-						++e;
-						xd.unshift(1);
-					}
-				}
-				for (len = xd.length; !xd[len - 1]; --len);
-				for (i = 0, str = ""; i < len; i++) str += NUMERALS.charAt(xd[i]);
-				if (isExp) {
-					if (len > 1) {
-						if (baseOut == 16 || baseOut == 8) {
-							i = baseOut == 16 ? 4 : 3;
-							for (--len; len % i; len++) str += "0";
-							xd = convertBase(str, base, baseOut);
-							for (len = xd.length; !xd[len - 1]; --len);
-							for (i = 1, str = "1."; i < len; i++) str += NUMERALS.charAt(xd[i]);
-						} else str = str.charAt(0) + "." + str.slice(1);
-					}
-					str = str + (e < 0 ? "p" : "p+") + e;
-				} else if (e < 0) {
-					for (; ++e;) str = "0" + str;
-					str = "0." + str;
-				} else if (++e > len) for (e -= len; e--;) str += "0";
-				else if (e < len) str = str.slice(0, e) + "." + str.slice(e);
-			}
-			str = (baseOut == 16 ? "0x" : baseOut == 2 ? "0b" : baseOut == 8 ? "0o" : "") + str;
-		}
-		return x.s < 0 ? "-" + str : str;
-	}
-	function truncate(arr, len) {
-		if (arr.length > len) {
-			arr.length = len;
-			return true;
-		}
-	}
-	function abs(x) {
-		return new this(x).abs();
-	}
-	function acos(x) {
-		return new this(x).acos();
-	}
-	function acosh(x) {
-		return new this(x).acosh();
-	}
-	function add(x, y) {
-		return new this(x).plus(y);
-	}
-	function asin(x) {
-		return new this(x).asin();
-	}
-	function asinh(x) {
-		return new this(x).asinh();
-	}
-	function atan(x) {
-		return new this(x).atan();
-	}
-	function atanh(x) {
-		return new this(x).atanh();
-	}
-	function atan2(y, x) {
-		y = new this(y);
-		x = new this(x);
-		var r, pr = this.precision, rm = this.rounding, wpr = pr + 4;
-		if (!y.s || !x.s) r = new this(NaN);
-		else if (!y.d && !x.d) {
-			r = getPi(this, wpr, 1).times(x.s > 0 ? .25 : .75);
-			r.s = y.s;
-		} else if (!x.d || y.isZero()) {
-			r = x.s < 0 ? getPi(this, pr, rm) : new this(0);
-			r.s = y.s;
-		} else if (!y.d || x.isZero()) {
-			r = getPi(this, wpr, 1).times(.5);
-			r.s = y.s;
-		} else if (x.s < 0) {
-			this.precision = wpr;
-			this.rounding = 1;
-			r = this.atan(divide(y, x, wpr, 1));
-			x = getPi(this, wpr, 1);
-			this.precision = pr;
-			this.rounding = rm;
-			r = y.s < 0 ? r.minus(x) : r.plus(x);
-		} else r = this.atan(divide(y, x, wpr, 1));
-		return r;
-	}
-	function cbrt(x) {
-		return new this(x).cbrt();
-	}
-	function ceil(x) {
-		return finalise(x = new this(x), x.e + 1, 2);
-	}
-	function clamp$1(x, min, max) {
-		return new this(x).clamp(min, max);
-	}
-	function config(obj) {
-		if (!obj || typeof obj !== "object") throw Error(decimalError + "Object expected");
-		var i, p, v, useDefaults = obj.defaults === true, ps = [
-			"precision",
-			1,
-			MAX_DIGITS,
-			"rounding",
-			0,
-			8,
-			"toExpNeg",
-			-EXP_LIMIT,
-			0,
-			"toExpPos",
-			0,
-			EXP_LIMIT,
-			"maxE",
-			0,
-			EXP_LIMIT,
-			"minE",
-			-EXP_LIMIT,
-			0,
-			"modulo",
-			0,
-			9
-		];
-		for (i = 0; i < ps.length; i += 3) {
-			if (p = ps[i], useDefaults) this[p] = DEFAULTS[p];
-			if ((v = obj[p]) !== void 0) {
-				if (mathfloor(v) === v && v >= ps[i + 1] && v <= ps[i + 2]) this[p] = v;
-				else throw Error(invalidArgument + p + ": " + v);
-			}
-		}
-		if (p = "crypto", useDefaults) this[p] = DEFAULTS[p];
-		if ((v = obj[p]) !== void 0) {
-			if (v === true || v === false || v === 0 || v === 1) {
-				if (v) {
-					if (typeof crypto != "undefined" && crypto && (crypto.getRandomValues || crypto.randomBytes)) this[p] = true;
-					else throw Error(cryptoUnavailable);
-				} else this[p] = false;
-			} else throw Error(invalidArgument + p + ": " + v);
-		}
-		return this;
-	}
-	function cos(x) {
-		return new this(x).cos();
-	}
-	function cosh(x) {
-		return new this(x).cosh();
-	}
-	function clone$1(obj) {
-		var i, p, ps;
-		function Decimal(v) {
-			var e, i, t, x = this;
-			if (!(x instanceof Decimal)) return new Decimal(v);
-			x.constructor = Decimal;
-			if (isDecimalInstance(v)) {
-				x.s = v.s;
-				if (external) {
-					if (!v.d || v.e > Decimal.maxE) {
-						x.e = NaN;
-						x.d = null;
-					} else if (v.e < Decimal.minE) {
-						x.e = 0;
-						x.d = [0];
-					} else {
-						x.e = v.e;
-						x.d = v.d.slice();
-					}
-				} else {
-					x.e = v.e;
-					x.d = v.d ? v.d.slice() : v.d;
-				}
+	var Decimal = class Decimal {
+		static precision = 20;
+		static rounding = 4;
+		static ROUND_UP = 0;
+		static ROUND_DOWN = 1;
+		static ROUND_CEIL = 2;
+		static ROUND_FLOOR = 3;
+		static ROUND_HALF_UP = 4;
+		static ROUND_HALF_DOWN = 5;
+		static ROUND_HALF_EVEN = 6;
+		static ROUND_HALF_CEIL = 7;
+		static ROUND_HALF_FLOOR = 8;
+		coefficient;
+		exponent;
+		constructor(value = 0) {
+			if (value instanceof Decimal) {
+				this.coefficient = value.coefficient;
+				this.exponent = value.exponent;
 				return;
 			}
-			t = typeof v;
-			if (t === "number") {
-				if (v === 0) {
-					x.s = 1 / v < 0 ? -1 : 1;
-					x.e = 0;
-					x.d = [0];
-					return;
-				}
-				if (v < 0) {
-					v = -v;
-					x.s = -1;
-				} else x.s = 1;
-				if (v === ~~v && v < 1e7) {
-					for (e = 0, i = v; i >= 10; i /= 10) e++;
-					if (external) {
-						if (e > Decimal.maxE) {
-							x.e = NaN;
-							x.d = null;
-						} else if (e < Decimal.minE) {
-							x.e = 0;
-							x.d = [0];
-						} else {
-							x.e = e;
-							x.d = [v];
-						}
-					} else {
-						x.e = e;
-						x.d = [v];
-					}
-					return;
-				}
-				if (v * 0 !== 0) {
-					if (!v) x.s = NaN;
-					x.e = NaN;
-					x.d = null;
-					return;
-				}
-				return parseDecimal(x, v.toString());
-			}
-			if (t === "string") {
-				if ((i = v.charCodeAt(0)) === 45) {
-					v = v.slice(1);
-					x.s = -1;
-				} else {
-					if (i === 43) v = v.slice(1);
-					x.s = 1;
-				}
-				return isDecimal.test(v) ? parseDecimal(x, v) : parseOther(x, v);
-			}
-			if (t === "bigint") {
-				if (v < 0) {
-					v = -v;
-					x.s = -1;
-				} else x.s = 1;
-				return parseDecimal(x, v.toString());
-			}
-			throw Error(invalidArgument + v);
+			const text = String(value).trim();
+			const match = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:e([+-]?\d+))?$/i.exec(text);
+			if (!match) throw new RangeError("Expected a finite decimal value");
+			const fraction = match[3] ?? match[4] ?? "";
+			const raw = ((match[2] ?? "") + fraction).replace(/^0+/, "") || "0";
+			const exponent = Number(match[5] ?? 0) - fraction.length;
+			if (raw.length > MAX_INPUT_DIGITS || !Number.isSafeInteger(exponent) || Math.abs(exponent) > MAX_EXPONENT) throw new RangeError("Decimal input exceeds the supported range");
+			this.coefficient = BigInt((match[1] === "-" ? "-" : "") + raw);
+			this.exponent = exponent;
+			this.normalize();
 		}
-		Decimal.prototype = P;
-		Decimal.ROUND_UP = 0;
-		Decimal.ROUND_DOWN = 1;
-		Decimal.ROUND_CEIL = 2;
-		Decimal.ROUND_FLOOR = 3;
-		Decimal.ROUND_HALF_UP = 4;
-		Decimal.ROUND_HALF_DOWN = 5;
-		Decimal.ROUND_HALF_EVEN = 6;
-		Decimal.ROUND_HALF_CEIL = 7;
-		Decimal.ROUND_HALF_FLOOR = 8;
-		Decimal.EUCLID = 9;
-		Decimal.config = Decimal.set = config;
-		Decimal.clone = clone$1;
-		Decimal.isDecimal = isDecimalInstance;
-		Decimal.abs = abs;
-		Decimal.acos = acos;
-		Decimal.acosh = acosh;
-		Decimal.add = add;
-		Decimal.asin = asin;
-		Decimal.asinh = asinh;
-		Decimal.atan = atan;
-		Decimal.atanh = atanh;
-		Decimal.atan2 = atan2;
-		Decimal.cbrt = cbrt;
-		Decimal.ceil = ceil;
-		Decimal.clamp = clamp$1;
-		Decimal.cos = cos;
-		Decimal.cosh = cosh;
-		Decimal.div = div;
-		Decimal.exp = exp;
-		Decimal.floor = floor;
-		Decimal.hypot = hypot;
-		Decimal.ln = ln;
-		Decimal.log = log;
-		Decimal.log10 = log10;
-		Decimal.log2 = log2;
-		Decimal.max = max;
-		Decimal.min = min;
-		Decimal.mod = mod;
-		Decimal.mul = mul;
-		Decimal.pow = pow;
-		Decimal.random = random;
-		Decimal.round = round;
-		Decimal.sign = sign$1;
-		Decimal.sin = sin;
-		Decimal.sinh = sinh;
-		Decimal.sqrt = sqrt;
-		Decimal.sub = sub;
-		Decimal.sum = sum;
-		Decimal.tan = tan;
-		Decimal.tanh = tanh;
-		Decimal.trunc = trunc;
-		if (obj === void 0) obj = {};
-		if (obj) {
-			if (obj.defaults !== true) {
-				ps = [
-					"precision",
-					"rounding",
-					"toExpNeg",
-					"toExpPos",
-					"maxE",
-					"minE",
-					"modulo",
-					"crypto"
-				];
-				for (i = 0; i < ps.length;) if (!obj.hasOwnProperty(p = ps[i++])) obj[p] = this[p];
-			}
+		static set(config) {
+			const p = config.precision ?? this.precision, r = config.rounding ?? this.rounding;
+			if (!Number.isInteger(p) || p < 1 || p > 1e3) throw new RangeError("Decimal precision must be an integer from 1 to 1000");
+			if (!Number.isInteger(r) || r < 0 || r > 8) throw new RangeError("Decimal rounding must be an integer from 0 to 8");
+			this.precision = p;
+			this.rounding = r;
+			return this;
 		}
-		Decimal.config(obj);
-		return Decimal;
-	}
-	function div(x, y) {
-		return new this(x).div(y);
-	}
-	function exp(x) {
-		return new this(x).exp();
-	}
-	function floor(x) {
-		return finalise(x = new this(x), x.e + 1, 3);
-	}
-	function hypot() {
-		var i, n, t = new this(0);
-		external = false;
-		for (i = 0; i < arguments.length;) {
-			n = new this(arguments[i++]);
-			if (!n.d) {
-				if (n.s) {
-					external = true;
-					return new this(1 / 0);
-				}
-				t = n;
-			} else if (t.d) t = t.plus(n.times(n));
+		static config(config) {
+			return this.set(config);
 		}
-		external = true;
-		return t.sqrt();
-	}
-	function isDecimalInstance(obj) {
-		return obj instanceof Decimal || obj && obj.toStringTag === tag || false;
-	}
-	function ln(x) {
-		return new this(x).ln();
-	}
-	function log(x, y) {
-		return new this(x).log(y);
-	}
-	function log2(x) {
-		return new this(x).log(2);
-	}
-	function log10(x) {
-		return new this(x).log(10);
-	}
-	function max() {
-		return maxOrMin(this, arguments, -1);
-	}
-	function min() {
-		return maxOrMin(this, arguments, 1);
-	}
-	function mod(x, y) {
-		return new this(x).mod(y);
-	}
-	function mul(x, y) {
-		return new this(x).mul(y);
-	}
-	function pow(x, y) {
-		return new this(x).pow(y);
-	}
-	function random(sd) {
-		var d, e, k, n, i = 0, r = new this(1), rd = [];
-		if (sd === void 0) sd = this.precision;
-		else checkInt32(sd, 1, MAX_DIGITS);
-		k = Math.ceil(sd / LOG_BASE);
-		if (!this.crypto) for (; i < k;) rd[i++] = Math.random() * 1e7 | 0;
-		else if (crypto.getRandomValues) {
-			d = crypto.getRandomValues(new Uint32Array(k));
-			for (; i < k;) {
-				n = d[i];
-				if (n >= 429e7) d[i] = crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(1))[0];
-				else rd[i++] = n % 1e7;
+		static isDecimal(value) {
+			return value instanceof Decimal;
+		}
+		normalize() {
+			if (this.coefficient === 0n) {
+				this.exponent = 0;
+				return;
 			}
-		} else if (crypto.randomBytes) {
-			d = crypto.randomBytes(k *= 4);
-			for (; i < k;) {
-				n = d[i] + (d[i + 1] << 8) + (d[i + 2] << 16) + ((d[i + 3] & 127) << 24);
-				if (n >= 214e7) crypto.randomBytes(4).copy(d, i);
-				else {
-					rd.push(n % 1e7);
-					i += 4;
+			const text = abs(this.coefficient).toString();
+			const trimmed = text.replace(/0+$/, "");
+			this.exponent += text.length - trimmed.length;
+			this.coefficient = BigInt(trimmed) * (this.coefficient < 0n ? -1n : 1n);
+			if (Math.abs(this.exponent) > MAX_EXPONENT) throw new RangeError("Decimal result exceeds the supported exponent range");
+		}
+		static make(coefficient, exponent, round = true, sticky = false) {
+			const result = Object.create(Decimal.prototype);
+			if (round && coefficient !== 0n) {
+				const excess = digits$1(coefficient) - Decimal.precision;
+				if (excess > 0) {
+					const divisor = power(excess), sign = coefficient < 0n ? -1n : 1n;
+					const remainder = abs(coefficient % divisor);
+					let q = coefficient / divisor;
+					if (increment(q, remainder, divisor, sign, Decimal.rounding, sticky)) q += sign;
+					coefficient = q;
+					exponent += excess;
 				}
 			}
-			i = k / 4;
-		} else throw Error(cryptoUnavailable);
-		k = rd[--i];
-		sd %= LOG_BASE;
-		if (k && sd) {
-			n = mathpow(10, LOG_BASE - sd);
-			rd[i] = (k / n | 0) * n;
+			result.coefficient = coefficient;
+			result.exponent = exponent;
+			result.normalize();
+			return result;
 		}
-		for (; rd[i] === 0; i--) rd.pop();
-		if (i < 0) {
-			e = 0;
-			rd = [0];
-		} else {
-			e = -1;
-			for (; rd[0] === 0; e -= LOG_BASE) rd.shift();
-			for (k = 1, n = rd[0]; n >= 10; n /= 10) k++;
-			if (k < LOG_BASE) e -= LOG_BASE - k;
+		add(value) {
+			const b = new Decimal(value), e = Math.min(this.exponent, b.exponent);
+			return Decimal.make(this.coefficient * power(this.exponent - e) + b.coefficient * power(b.exponent - e), e);
 		}
-		r.e = e;
-		r.d = rd;
-		return r;
-	}
-	function round(x) {
-		return finalise(x = new this(x), x.e + 1, this.rounding);
-	}
-	function sign$1(x) {
-		x = new this(x);
-		return x.d ? x.d[0] ? x.s : 0 * x.s : x.s || NaN;
-	}
-	function sin(x) {
-		return new this(x).sin();
-	}
-	function sinh(x) {
-		return new this(x).sinh();
-	}
-	function sqrt(x) {
-		return new this(x).sqrt();
-	}
-	function sub(x, y) {
-		return new this(x).sub(y);
-	}
-	function sum() {
-		var i = 0, args = arguments, x = new this(args[i]);
-		external = false;
-		for (; x.s && ++i < args.length;) x = x.plus(args[i]);
-		external = true;
-		return finalise(x, this.precision, this.rounding);
-	}
-	function tan(x) {
-		return new this(x).tan();
-	}
-	function tanh(x) {
-		return new this(x).tanh();
-	}
-	function trunc(x) {
-		return finalise(x = new this(x), x.e + 1, 1);
-	}
-	P[Symbol.for("nodejs.util.inspect.custom")] = P.toString;
-	P[Symbol.toStringTag] = "Decimal";
-	var Decimal = P.constructor = clone$1(DEFAULTS);
-	LN10 = new Decimal(LN10);
-	PI$1 = new Decimal(PI$1);
+		plus(value) {
+			return this.add(value);
+		}
+		sub(value) {
+			return this.add(new Decimal(value).negated());
+		}
+		minus(value) {
+			return this.sub(value);
+		}
+		mul(value) {
+			const b = new Decimal(value);
+			return Decimal.make(this.coefficient * b.coefficient, this.exponent + b.exponent);
+		}
+		times(value) {
+			return this.mul(value);
+		}
+		div(value) {
+			const b = new Decimal(value);
+			if (b.isZero()) throw new RangeError("Division by zero");
+			if (this.isZero()) return new Decimal(0);
+			const scale = Decimal.precision + 2 + digits$1(b.coefficient) - digits$1(this.coefficient);
+			const numerator = this.coefficient * power(Math.max(0, scale));
+			const denominator = b.coefficient * power(Math.max(0, -scale));
+			return Decimal.make(numerator / denominator, this.exponent - b.exponent - scale, true, numerator % denominator !== 0n);
+		}
+		dividedBy(value) {
+			return this.div(value);
+		}
+		sqrt() {
+			if (this.coefficient < 0n) throw new RangeError("Square root requires a nonnegative value");
+			if (this.isZero()) return new Decimal(0);
+			let c = this.coefficient, e = this.exponent;
+			if (e % 2 !== 0) {
+				c *= 10n;
+				e--;
+			}
+			const scale = Math.max(0, Decimal.precision + 2 - Math.ceil(digits$1(c) / 2));
+			const radicand = c * power(2 * scale), root = integerSqrt(radicand);
+			return Decimal.make(root, e / 2 - scale, true, root * root !== radicand);
+		}
+		negated() {
+			return Decimal.make(-this.coefficient, this.exponent, false);
+		}
+		neg() {
+			return this.negated();
+		}
+		abs() {
+			return Decimal.make(abs(this.coefficient), this.exponent, false);
+		}
+		comparedTo(value) {
+			const b = new Decimal(value);
+			if (this.coefficient === b.coefficient && this.exponent === b.exponent) return 0;
+			if (this.coefficient < 0n && b.coefficient >= 0n) return -1;
+			if (this.coefficient >= 0n && b.coefficient < 0n) return 1;
+			if (this.isZero()) return b.isNegative() ? 1 : -1;
+			if (b.isZero()) return this.isNegative() ? -1 : 1;
+			const order = digits$1(this.coefficient) + this.exponent;
+			const otherOrder = digits$1(b.coefficient) + b.exponent;
+			if (order !== otherOrder) return (order < otherOrder ? -1 : 1) * (this.isNegative() ? -1 : 1);
+			const e = Math.min(this.exponent, b.exponent);
+			return this.coefficient * power(this.exponent - e) < b.coefficient * power(b.exponent - e) ? -1 : 1;
+		}
+		cmp(value) {
+			return this.comparedTo(value);
+		}
+		eq(value) {
+			return this.comparedTo(value) === 0;
+		}
+		equals(value) {
+			return this.eq(value);
+		}
+		lt(value) {
+			return this.comparedTo(value) < 0;
+		}
+		lte(value) {
+			return this.comparedTo(value) <= 0;
+		}
+		gt(value) {
+			return this.comparedTo(value) > 0;
+		}
+		gte(value) {
+			return this.comparedTo(value) >= 0;
+		}
+		isZero() {
+			return this.coefficient === 0n;
+		}
+		isNegative() {
+			return this.coefficient < 0n;
+		}
+		isPositive() {
+			return this.coefficient > 0n;
+		}
+		isFinite() {
+			return true;
+		}
+		isNaN() {
+			return false;
+		}
+		toNumber() {
+			return Number(this.toString());
+		}
+		toString() {
+			const c = abs(this.coefficient).toString(), sign = this.isNegative() ? "-" : "";
+			const order = c.length + this.exponent - 1;
+			if (this.isZero()) return "0";
+			if (order <= -7 || order >= 21) return sign + c[0] + (c.length > 1 ? "." + c.slice(1) : "") + "e" + (order >= 0 ? "+" : "") + order;
+			const point = c.length + this.exponent;
+			return sign + (point <= 0 ? "0." + "0".repeat(-point) + c : point >= c.length ? c + "0".repeat(point - c.length) : c.slice(0, point) + "." + c.slice(point));
+		}
+		toFixed(decimalPlaces = 0, rounding = Decimal.rounding) {
+			if (!Number.isInteger(decimalPlaces) || decimalPlaces < 0 || decimalPlaces > 1e3 || !Number.isInteger(rounding) || rounding < 0 || rounding > 8) throw new RangeError("Invalid decimal places or rounding");
+			const shift = this.exponent + decimalPlaces;
+			let q = this.coefficient;
+			if (shift >= 0) q *= power(shift);
+			else {
+				const divisor = power(-shift), sign = q < 0n ? -1n : 1n, remainder = abs(q % divisor);
+				q /= divisor;
+				if (increment(q, remainder, divisor, sign, rounding)) q += sign;
+			}
+			const text = abs(q).toString().padStart(decimalPlaces + 1, "0");
+			return (q < 0n ? "-" : "") + (decimalPlaces === 0 ? text : text.slice(0, -decimalPlaces) + "." + text.slice(-decimalPlaces));
+		}
+		toJSON() {
+			return this.toString();
+		}
+		valueOf() {
+			return this.toString();
+		}
+	};
 	// src/math/HVec3.ts
 	/** Mutable decimal vector. Pass strings to preserve more precision than a JS number. */
 	var HVec3 = class HVec3 {
@@ -12398,1401 +10623,1274 @@
 			return result;
 		}
 	};
-	// src-gis/core/EllipsoidGeodesic.ts
-	var import_geographiclib_geodesic_min = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
-		var define;
-		(function(cb) {
-			var geodesic = {};
-			geodesic.Constants = {};
-			geodesic.Math = {};
-			geodesic.Accumulator = {};
-			(function(c) {
-				"use strict";
-				c.WGS84 = {
-					a: 6378137,
-					f: 1 / 298.257223563
-				};
-				c.version = {
-					major: 2,
-					minor: 2,
-					patch: 0
-				};
-				c.version_string = "2.2.0";
-			})(geodesic.Constants);
-			(function(m) {
-				"use strict";
-				m.digits = 53;
-				m.epsilon = Math.pow(.5, m.digits - 1);
-				m.degree = Math.PI / 180;
-				m.sq = function(x) {
-					return x * x;
-				};
-				m.hypot = function(x, y) {
-					return Math.sqrt(x * x + y * y);
-				};
-				m.cbrt = Math.cbrt || function(x) {
-					var y = Math.pow(Math.abs(x), 1 / 3);
-					return x > 0 ? y : x < 0 ? -y : x;
-				};
-				m.log1p = Math.log1p || function(x) {
-					var y = 1 + x, z = y - 1;
-					return z === 0 ? x : x * Math.log(y) / z;
-				};
-				m.atanh = Math.atanh || function(x) {
-					var y = Math.abs(x);
-					y = m.log1p(2 * y / (1 - y)) / 2;
-					return x > 0 ? y : x < 0 ? -y : x;
-				};
-				m.copysign = function(x, y) {
-					return Math.abs(x) * (y < 0 || y === 0 && 1 / y < 0 ? -1 : 1);
-				};
-				m.sum = function(u, v) {
-					var s = u + v, up = s - v, vpp = s - up, t;
-					up -= u;
-					vpp -= v;
-					t = s ? 0 - (up + vpp) : s;
-					return {
-						s,
-						t
-					};
-				};
-				m.polyval = function(N, p, s, x) {
-					var y = N < 0 ? 0 : p[s++];
-					while (--N >= 0) y = y * x + p[s++];
-					return y;
-				};
-				m.AngRound = function(x) {
-					var z = 1 / 16, y = Math.abs(x);
-					y = y < z ? z - (z - y) : y;
-					return m.copysign(y, x);
-				};
-				m.remainder = function(x, y) {
-					x %= y;
-					return x < -y / 2 ? x + y : x < y / 2 ? x : x - y;
-				};
-				m.AngNormalize = function(x) {
-					var y = m.remainder(x, 360);
-					return Math.abs(y) === 180 ? m.copysign(180, x) : y;
-				};
-				m.LatFix = function(x) {
-					return Math.abs(x) > 90 ? NaN : x;
-				};
-				m.AngDiff = function(x, y) {
-					var r = m.sum(m.remainder(-x, 360), m.remainder(y, 360)), d, e;
-					r = m.sum(m.remainder(r.s, 360), r.t);
-					d = r.s;
-					e = r.t;
-					if (d === 0 || Math.abs(d) === 180) d = m.copysign(d, e === 0 ? y - x : -e);
-					return {
-						d,
-						e
-					};
-				};
-				m.sincosd = function(x) {
-					var d = x % 360, r, q = Math.round(d / 90), s, c, sinx, cosx;
-					d -= 90 * q;
-					r = d * this.degree;
-					s = Math.sin(r);
-					c = Math.cos(r);
-					if (Math.abs(d) === 45) {
-						c = Math.sqrt(.5);
-						s = m.copysign(c, r);
-					} else if (Math.abs(d) === 30) {
-						c = Math.sqrt(.75);
-						s = m.copysign(.5, r);
-					}
-					switch (q & 3) {
-						case 0:
-							sinx = s;
-							cosx = c;
-							break;
-						case 1:
-							sinx = c;
-							cosx = -s;
-							break;
-						case 2:
-							sinx = -s;
-							cosx = -c;
-							break;
-						default:
-							sinx = -c;
-							cosx = s;
-					}
-					cosx += 0;
-					if (sinx === 0) sinx = m.copysign(sinx, x);
-					return {
-						s: sinx,
-						c: cosx
-					};
-				};
-				m.sincosde = function(x, t) {
-					var d = x % 360, r, q = Math.round(d / 90), s, c, sinx, cosx;
-					d = m.AngRound(d - 90 * q + t);
-					r = d * this.degree;
-					s = Math.sin(r);
-					c = Math.cos(r);
-					if (Math.abs(d) === 45) {
-						c = Math.sqrt(.5);
-						s = m.copysign(c, r);
-					} else if (Math.abs(d) === 30) {
-						c = Math.sqrt(.75);
-						s = m.copysign(.5, r);
-					}
-					switch (q & 3) {
-						case 0:
-							sinx = s;
-							cosx = c;
-							break;
-						case 1:
-							sinx = c;
-							cosx = -s;
-							break;
-						case 2:
-							sinx = -s;
-							cosx = -c;
-							break;
-						default:
-							sinx = -c;
-							cosx = s;
-					}
-					cosx += 0;
-					if (sinx === 0) sinx = m.copysign(sinx, x + t);
-					return {
-						s: sinx,
-						c: cosx
-					};
-				};
-				m.atan2d = function(y, x) {
-					var q = 0, ang;
-					if (Math.abs(y) > Math.abs(x)) {
-						[y, x] = [x, y];
-						q = 2;
-					}
-					if (m.copysign(1, x) < 0) {
-						x = -x;
-						++q;
-					}
-					ang = Math.atan2(y, x) / this.degree;
-					switch (q) {
-						case 1:
-							ang = m.copysign(180, y) - ang;
-							break;
-						case 2:
-							ang = 90 - ang;
-							break;
-						case 3: ang = -90 + ang;
-					}
-					return ang;
-				};
-			})(geodesic.Math);
-			(function(a, m) {
-				"use strict";
-				a.Accumulator = function(y) {
-					this.Set(y);
-				};
-				a.Accumulator.prototype.Set = function(y) {
-					if (!y) y = 0;
-					if (y.constructor === a.Accumulator) {
-						this._s = y._s;
-						this._t = y._t;
+	var epsilon = Math.pow(.5, 52);
+	var degree = Math.PI / 180;
+	function sq(x) {
+		return x * x;
+	}
+	function hypot(x, y) {
+		return Math.sqrt(x * x + y * y);
+	}
+	var cbrt = Math.cbrt;
+	var atanh = Math.atanh;
+	function copysign(x, y) {
+		return Math.abs(x) * (y < 0 || y === 0 && 1 / y < 0 ? -1 : 1);
+	}
+	function sum(u, v) {
+		var s = u + v, up = s - v, vpp = s - up, t;
+		up -= u;
+		vpp -= v;
+		t = s ? 0 - (up + vpp) : s;
+		return {
+			s,
+			t
+		};
+	}
+	function polyval(N, p, s, x) {
+		var y = N < 0 ? 0 : p[s++];
+		while (--N >= 0) y = y * x + p[s++];
+		return y;
+	}
+	function AngRound(x) {
+		var z = 1 / 16, y = Math.abs(x);
+		y = y < z ? z - (z - y) : y;
+		return copysign(y, x);
+	}
+	function remainder(x, y) {
+		x %= y;
+		return x < -y / 2 ? x + y : x < y / 2 ? x : x - y;
+	}
+	function AngNormalize(x) {
+		var y = remainder(x, 360);
+		return Math.abs(y) === 180 ? copysign(180, x) : y;
+	}
+	function LatFix(x) {
+		return Math.abs(x) > 90 ? NaN : x;
+	}
+	function AngDiff(x, y) {
+		var r = sum(remainder(-x, 360), remainder(y, 360)), d, e;
+		r = sum(remainder(r.s, 360), r.t);
+		d = r.s;
+		e = r.t;
+		if (d === 0 || Math.abs(d) === 180) d = copysign(d, e === 0 ? y - x : -e);
+		return {
+			d,
+			e
+		};
+	}
+	function sincosd(x) {
+		var d = x % 360, r, q = Math.round(d / 90), s, c, sinx, cosx;
+		d -= 90 * q;
+		r = d * degree;
+		s = Math.sin(r);
+		c = Math.cos(r);
+		if (Math.abs(d) === 45) {
+			c = Math.sqrt(.5);
+			s = copysign(c, r);
+		} else if (Math.abs(d) === 30) {
+			c = Math.sqrt(.75);
+			s = copysign(.5, r);
+		}
+		switch (q & 3) {
+			case 0:
+				sinx = s;
+				cosx = c;
+				break;
+			case 1:
+				sinx = c;
+				cosx = -s;
+				break;
+			case 2:
+				sinx = -s;
+				cosx = -c;
+				break;
+			default:
+				sinx = -c;
+				cosx = s;
+		}
+		cosx += 0;
+		if (sinx === 0) sinx = copysign(sinx, x);
+		return {
+			s: sinx,
+			c: cosx
+		};
+	}
+	function sincosde(x, t) {
+		var d = x % 360, r, q = Math.round(d / 90), s, c, sinx, cosx;
+		d = AngRound(d - 90 * q + t);
+		r = d * degree;
+		s = Math.sin(r);
+		c = Math.cos(r);
+		if (Math.abs(d) === 45) {
+			c = Math.sqrt(.5);
+			s = copysign(c, r);
+		} else if (Math.abs(d) === 30) {
+			c = Math.sqrt(.75);
+			s = copysign(.5, r);
+		}
+		switch (q & 3) {
+			case 0:
+				sinx = s;
+				cosx = c;
+				break;
+			case 1:
+				sinx = c;
+				cosx = -s;
+				break;
+			case 2:
+				sinx = -s;
+				cosx = -c;
+				break;
+			default:
+				sinx = -c;
+				cosx = s;
+		}
+		cosx += 0;
+		if (sinx === 0) sinx = copysign(sinx, x + t);
+		return {
+			s: sinx,
+			c: cosx
+		};
+	}
+	function atan2d(y, x) {
+		var q = 0, ang;
+		if (Math.abs(y) > Math.abs(x)) {
+			[y, x] = [x, y];
+			q = 2;
+		}
+		if (copysign(1, x) < 0) {
+			x = -x;
+			++q;
+		}
+		ang = Math.atan2(y, x) / degree;
+		switch (q) {
+			case 1:
+				ang = copysign(180, y) - ang;
+				break;
+			case 2:
+				ang = 90 - ang;
+				break;
+			case 3: ang = -90 + ang;
+		}
+		return ang;
+	}
+	// src-gis/math/geodesic/kernel.ts
+	/**
+	* Internal TypeScript port of Karney's order-6 geodesic solver.
+	* Derived from GeographicLib geodesic 2.2.0 (2011–2022, Charles Karney), MIT.
+	* Algorithm: https://doi.org/10.1007/s00190-012-0578-z
+	* See THIRD_PARTY_NOTICES.md. No runtime package or global namespace is used.
+	*/
+	var GEOGRAPHICLIB_GEODESIC_ORDER = 6;
+	var nA1_ = GEOGRAPHICLIB_GEODESIC_ORDER;
+	var nA2_ = GEOGRAPHICLIB_GEODESIC_ORDER;
+	var nA3_ = GEOGRAPHICLIB_GEODESIC_ORDER;
+	var nA3x_ = nA3_;
+	var nC3x_;
+	var nC4x_;
+	var maxit1_ = 20;
+	var maxit2_ = maxit1_ + 53 + 10;
+	var tol0_ = epsilon;
+	var tol1_ = 200 * tol0_;
+	var tol2_ = Math.sqrt(tol0_);
+	var tolb_ = tol0_;
+	var xthresh_ = 1e3 * tol2_;
+	var A1m1f_coeff;
+	var C1f_coeff;
+	var C1pf_coeff;
+	var A2m1f_coeff;
+	var C2f_coeff;
+	var A3_coeff;
+	var C3_coeff;
+	var C4_coeff;
+	var tiny_ = Math.sqrt(Number.MIN_VALUE / Number.EPSILON);
+	nC3x_ = 15;
+	nC4x_ = 21;
+	var DISTANCE = 1025;
+	var STANDARD = 1929;
+	var DISTANCE_IN = 2051;
+	var REDUCEDLENGTH = 4101;
+	var OUT_MASK = 65408;
+	function SinCosSeries(sinp, sinx, cosx, c) {
+		let k = c.length, n = k - (sinp ? 1 : 0), ar = 2 * (cosx - sinx) * (cosx + sinx), y0 = n & 1 ? c[--k] : 0, y1 = 0;
+		n = Math.floor(n / 2);
+		while (n--) {
+			y1 = ar * y0 - y1 + c[--k];
+			y0 = ar * y1 - y0 + c[--k];
+		}
+		return sinp ? 2 * sinx * cosx * y0 : cosx * (y0 - y1);
+	}
+	function astroid(x, y) {
+		let k, p = sq(x), q = sq(y), r = (p + q - 1) / 6, S, r2, r3, disc, u, T3, T, ang, v, uv, w;
+		if (!(q === 0 && r <= 0)) {
+			S = p * q / 4;
+			r2 = sq(r);
+			r3 = r * r2;
+			disc = S * (S + 2 * r3);
+			u = r;
+			if (disc >= 0) {
+				T3 = S + r3;
+				T3 += T3 < 0 ? -Math.sqrt(disc) : Math.sqrt(disc);
+				T = cbrt(T3);
+				u += T + (T !== 0 ? r2 / T : 0);
+			} else {
+				ang = Math.atan2(Math.sqrt(-disc), -(S + r3));
+				u += 2 * r * Math.cos(ang / 3);
+			}
+			v = Math.sqrt(sq(u) + q);
+			uv = u < 0 ? q / (v - u) : u + v;
+			w = (uv - q) / (2 * v);
+			k = uv / (Math.sqrt(uv + sq(w)) + w);
+		} else k = 0;
+		return k;
+	}
+	A1m1f_coeff = [
+		1,
+		4,
+		64,
+		0,
+		256
+	];
+	function A1m1f(eps) {
+		return (polyval(Math.floor(nA1_ / 2), A1m1f_coeff, 0, sq(eps)) / A1m1f_coeff[4] + eps) / (1 - eps);
+	}
+	C1f_coeff = [
+		-1,
+		6,
+		-16,
+		32,
+		-9,
+		64,
+		-128,
+		2048,
+		9,
+		-16,
+		768,
+		3,
+		-5,
+		512,
+		-7,
+		1280,
+		-7,
+		2048
+	];
+	function C1f(eps, c) {
+		let eps2 = sq(eps), d = eps, o = 0, l, p;
+		for (l = 1; l <= 6; ++l) {
+			p = Math.floor((6 - l) / 2);
+			c[l] = d * polyval(p, C1f_coeff, o, eps2) / C1f_coeff[o + p + 1];
+			o += p + 2;
+			d *= eps;
+		}
+	}
+	C1pf_coeff = [
+		205,
+		-432,
+		768,
+		1536,
+		4005,
+		-4736,
+		3840,
+		12288,
+		-225,
+		116,
+		384,
+		-7173,
+		2695,
+		7680,
+		3467,
+		7680,
+		38081,
+		61440
+	];
+	function C1pf(eps, c) {
+		let eps2 = sq(eps), d = eps, o = 0, l, p;
+		for (l = 1; l <= 6; ++l) {
+			p = Math.floor((6 - l) / 2);
+			c[l] = d * polyval(p, C1pf_coeff, o, eps2) / C1pf_coeff[o + p + 1];
+			o += p + 2;
+			d *= eps;
+		}
+	}
+	A2m1f_coeff = [
+		-11,
+		-28,
+		-192,
+		0,
+		256
+	];
+	function A2m1f(eps) {
+		return (polyval(Math.floor(nA2_ / 2), A2m1f_coeff, 0, sq(eps)) / A2m1f_coeff[4] - eps) / (1 + eps);
+	}
+	C2f_coeff = [
+		1,
+		2,
+		16,
+		32,
+		35,
+		64,
+		384,
+		2048,
+		15,
+		80,
+		768,
+		7,
+		35,
+		512,
+		63,
+		1280,
+		77,
+		2048
+	];
+	function C2f(eps, c) {
+		let eps2 = sq(eps), d = eps, o = 0, l, p;
+		for (l = 1; l <= 6; ++l) {
+			p = Math.floor((6 - l) / 2);
+			c[l] = d * polyval(p, C2f_coeff, o, eps2) / C2f_coeff[o + p + 1];
+			o += p + 2;
+			d *= eps;
+		}
+	}
+	A3_coeff = [
+		-3,
+		128,
+		-2,
+		-3,
+		64,
+		-1,
+		-3,
+		-1,
+		16,
+		3,
+		-1,
+		-2,
+		8,
+		1,
+		-1,
+		2,
+		1,
+		1
+	];
+	C3_coeff = [
+		3,
+		128,
+		2,
+		5,
+		128,
+		-1,
+		3,
+		3,
+		64,
+		-1,
+		0,
+		1,
+		8,
+		-1,
+		1,
+		4,
+		5,
+		256,
+		1,
+		3,
+		128,
+		-3,
+		-2,
+		3,
+		64,
+		1,
+		-3,
+		2,
+		32,
+		7,
+		512,
+		-10,
+		9,
+		384,
+		5,
+		-9,
+		5,
+		192,
+		7,
+		512,
+		-14,
+		7,
+		512,
+		21,
+		2560
+	];
+	C4_coeff = [
+		97,
+		15015,
+		1088,
+		156,
+		45045,
+		-224,
+		-4784,
+		1573,
+		45045,
+		-10656,
+		14144,
+		-4576,
+		-858,
+		45045,
+		64,
+		624,
+		-4576,
+		6864,
+		-3003,
+		15015,
+		100,
+		208,
+		572,
+		3432,
+		-12012,
+		30030,
+		45045,
+		1,
+		9009,
+		-2944,
+		468,
+		135135,
+		5792,
+		1040,
+		-1287,
+		135135,
+		5952,
+		-11648,
+		9152,
+		-2574,
+		135135,
+		-64,
+		-624,
+		4576,
+		-6864,
+		3003,
+		135135,
+		8,
+		10725,
+		1856,
+		-936,
+		225225,
+		-8448,
+		4992,
+		-1144,
+		225225,
+		-1440,
+		4160,
+		-4576,
+		1716,
+		225225,
+		-136,
+		63063,
+		1024,
+		-208,
+		105105,
+		3584,
+		-3328,
+		1144,
+		315315,
+		-128,
+		135135,
+		-2560,
+		832,
+		405405,
+		128,
+		99099
+	];
+	var Geodesic = class {
+		a = NaN;
+		f = NaN;
+		_f1 = NaN;
+		_e2 = NaN;
+		_ep2 = NaN;
+		_n = NaN;
+		_b = NaN;
+		_c2 = NaN;
+		_etol2 = NaN;
+		_A3x = [];
+		_C3x = [];
+		_C4x = [];
+		constructor(a, f) {
+			this.a = a;
+			this.f = f;
+			this._f1 = 1 - this.f;
+			this._e2 = this.f * (2 - this.f);
+			this._ep2 = this._e2 / sq(this._f1);
+			this._n = this.f / (2 - this.f);
+			this._b = this.a * this._f1;
+			this._c2 = (sq(this.a) + sq(this._b) * (this._e2 === 0 ? 1 : (this._e2 > 0 ? atanh(Math.sqrt(this._e2)) : Math.atan(Math.sqrt(-this._e2))) / Math.sqrt(Math.abs(this._e2)))) / 2;
+			this._etol2 = .1 * tol2_ / Math.sqrt(Math.max(.001, Math.abs(this.f)) * Math.min(1, 1 - this.f / 2) / 2);
+			if (!(isFinite(this.a) && this.a > 0)) throw new RangeError("Equatorial radius is not positive");
+			if (!(isFinite(this._b) && this._b > 0)) throw new RangeError("Polar semi-axis is not positive");
+			this._A3x = new Array(nA3x_);
+			this._C3x = new Array(nC3x_);
+			this._C4x = new Array(nC4x_);
+			this.A3coeff();
+			this.C3coeff();
+			this.C4coeff();
+		}
+		A3coeff() {
+			let o = 0, k = 0, j, p;
+			for (j = 5; j >= 0; --j) {
+				p = Math.min(nA3_ - j - 1, j);
+				this._A3x[k++] = polyval(p, A3_coeff, o, this._n) / A3_coeff[o + p + 1];
+				o += p + 2;
+			}
+		}
+		C3coeff() {
+			let o = 0, k = 0, l, j, p;
+			for (l = 1; l < 6; ++l) for (j = 5; j >= l; --j) {
+				p = Math.min(6 - j - 1, j);
+				this._C3x[k++] = polyval(p, C3_coeff, o, this._n) / C3_coeff[o + p + 1];
+				o += p + 2;
+			}
+		}
+		C4coeff() {
+			let o = 0, k = 0, l, j, p;
+			for (l = 0; l < 6; ++l) for (j = 5; j >= l; --j) {
+				p = 6 - j - 1;
+				this._C4x[k++] = polyval(p, C4_coeff, o, this._n) / C4_coeff[o + p + 1];
+				o += p + 2;
+			}
+		}
+		A3f(eps) {
+			return polyval(5, this._A3x, 0, eps);
+		}
+		C3f(eps, c) {
+			let mult = 1, o = 0, l, p;
+			for (l = 1; l < 6; ++l) {
+				p = 6 - l - 1;
+				mult *= eps;
+				c[l] = mult * polyval(p, this._C3x, o, eps);
+				o += p + 1;
+			}
+		}
+		C4f(eps, c) {
+			let mult = 1, o = 0, l, p;
+			for (l = 0; l < 6; ++l) {
+				p = 6 - l - 1;
+				c[l] = mult * polyval(p, this._C4x, o, eps);
+				o += p + 1;
+				mult *= eps;
+			}
+		}
+		Lengths(eps, sig12, ssig1, csig1, dn1, ssig2, csig2, dn2, cbet1, cbet2, outmask = 0, C1a, C2a) {
+			outmask &= OUT_MASK;
+			let vals = {
+				s12b: NaN,
+				m0: NaN,
+				m12b: NaN,
+				M12: NaN,
+				M21: NaN
+			}, m0x = 0, J12 = 0, A1 = 0, A2 = 0, B1, B2, l, csig12, t;
+			if (outmask & 13317) {
+				A1 = A1m1f(eps);
+				C1f(eps, C1a);
+				if (outmask & 12293) {
+					A2 = A2m1f(eps);
+					C2f(eps, C2a);
+					m0x = A1 - A2;
+					A2 = 1 + A2;
+				}
+				A1 = 1 + A1;
+			}
+			if (outmask & 1025) {
+				B1 = SinCosSeries(true, ssig2, csig2, C1a) - SinCosSeries(true, ssig1, csig1, C1a);
+				vals.s12b = A1 * (sig12 + B1);
+				if (outmask & 12293) {
+					B2 = SinCosSeries(true, ssig2, csig2, C2a) - SinCosSeries(true, ssig1, csig1, C2a);
+					J12 = m0x * sig12 + (A1 * B1 - A2 * B2);
+				}
+			} else if (outmask & 12293) {
+				for (l = 1; l <= 6; ++l) C2a[l] = A1 * C1a[l] - A2 * C2a[l];
+				J12 = m0x * sig12 + (SinCosSeries(true, ssig2, csig2, C2a) - SinCosSeries(true, ssig1, csig1, C2a));
+			}
+			if (outmask & 4101) {
+				vals.m0 = m0x;
+				vals.m12b = dn2 * (csig1 * ssig2) - dn1 * (ssig1 * csig2) - csig1 * csig2 * J12;
+			} else vals.m12b = NaN;
+			if (outmask & 8197) {
+				csig12 = csig1 * csig2 + ssig1 * ssig2;
+				t = this._ep2 * (cbet1 - cbet2) * (cbet1 + cbet2) / (dn1 + dn2);
+				vals.M12 = csig12 + (t * ssig2 - csig2 * J12) * ssig1 / dn1;
+				vals.M21 = csig12 - (t * ssig1 - csig1 * J12) * ssig2 / dn2;
+			}
+			return vals;
+		}
+		InverseStart(sbet1, cbet1, dn1, sbet2, cbet2, dn2, lam12, slam12, clam12, C1a, C2a) {
+			let vals = {
+				sig12: NaN,
+				dnm: NaN,
+				salp1: NaN,
+				calp1: NaN,
+				salp2: NaN,
+				calp2: NaN
+			}, sbet12 = sbet2 * cbet1 - cbet2 * sbet1, cbet12 = cbet2 * cbet1 + sbet2 * sbet1, sbet12a, shortline, omg12, sbetm2, somg12, comg12, t, ssig12, csig12, x, y, lamscale, betscale, k2, eps, cbet12a, bet12a, m12b, m0, nvals, k, omg12a, lam12x;
+			vals.sig12 = -1;
+			sbet12a = sbet2 * cbet1;
+			sbet12a += cbet2 * sbet1;
+			shortline = cbet12 >= 0 && sbet12 < .5 && cbet2 * lam12 < .5;
+			if (shortline) {
+				sbetm2 = sq(sbet1 + sbet2);
+				sbetm2 /= sbetm2 + sq(cbet1 + cbet2);
+				vals.dnm = Math.sqrt(1 + this._ep2 * sbetm2);
+				omg12 = lam12 / (this._f1 * vals.dnm);
+				somg12 = Math.sin(omg12);
+				comg12 = Math.cos(omg12);
+			} else {
+				somg12 = slam12;
+				comg12 = clam12;
+			}
+			vals.salp1 = cbet2 * somg12;
+			vals.calp1 = comg12 >= 0 ? sbet12 + cbet2 * sbet1 * sq(somg12) / (1 + comg12) : sbet12a - cbet2 * sbet1 * sq(somg12) / (1 - comg12);
+			ssig12 = hypot(vals.salp1, vals.calp1);
+			csig12 = sbet1 * sbet2 + cbet1 * cbet2 * comg12;
+			if (shortline && ssig12 < this._etol2) {
+				vals.salp2 = cbet1 * somg12;
+				vals.calp2 = sbet12 - cbet1 * sbet2 * (comg12 >= 0 ? sq(somg12) / (1 + comg12) : 1 - comg12);
+				t = hypot(vals.salp2, vals.calp2);
+				vals.salp2 /= t;
+				vals.calp2 /= t;
+				vals.sig12 = Math.atan2(ssig12, csig12);
+			} else if (Math.abs(this._n) > .1 || csig12 >= 0 || ssig12 >= 6 * Math.abs(this._n) * Math.PI * sq(cbet1)) {} else {
+				lam12x = Math.atan2(-slam12, -clam12);
+				if (this.f >= 0) {
+					k2 = sq(sbet1) * this._ep2;
+					eps = k2 / (2 * (1 + Math.sqrt(1 + k2)) + k2);
+					lamscale = this.f * cbet1 * this.A3f(eps) * Math.PI;
+					betscale = lamscale * cbet1;
+					x = lam12x / lamscale;
+					y = sbet12a / betscale;
+				} else {
+					cbet12a = cbet2 * cbet1 - sbet2 * sbet1;
+					bet12a = Math.atan2(sbet12a, cbet12a);
+					nvals = this.Lengths(this._n, Math.PI + bet12a, sbet1, -cbet1, dn1, sbet2, cbet2, dn2, cbet1, cbet2, REDUCEDLENGTH, C1a, C2a);
+					m12b = nvals.m12b;
+					m0 = nvals.m0;
+					x = -1 + m12b / (cbet1 * cbet2 * m0 * Math.PI);
+					betscale = x < -.01 ? sbet12a / x : -this.f * sq(cbet1) * Math.PI;
+					lamscale = betscale / cbet1;
+					y = lam12 / lamscale;
+				}
+				if (y > -tol1_ && x > -1 - xthresh_) {
+					if (this.f >= 0) {
+						vals.salp1 = Math.min(1, -x);
+						vals.calp1 = -Math.sqrt(1 - sq(vals.salp1));
 					} else {
-						this._s = y;
-						this._t = 0;
+						vals.calp1 = Math.max(x > -tol1_ ? 0 : -1, x);
+						vals.salp1 = Math.sqrt(1 - sq(vals.calp1));
 					}
-				};
-				a.Accumulator.prototype.Add = function(y) {
-					var u = m.sum(y, this._t), v = m.sum(u.s, this._s);
-					u = u.t;
-					this._s = v.s;
-					this._t = v.t;
-					if (this._s === 0) this._s = u;
-					else this._t += u;
-				};
-				a.Accumulator.prototype.Sum = function(y) {
-					var b;
-					if (!y) return this._s;
-					else {
-						b = new a.Accumulator(this);
-						b.Add(y);
-						return b._s;
-					}
-				};
-				a.Accumulator.prototype.Negate = function() {
-					this._s *= -1;
-					this._t *= -1;
-				};
-				a.Accumulator.prototype.Remainder = function(y) {
-					this._s = m.remainder(this._s, y);
-					this.Add(0);
-				};
-			})(geodesic.Accumulator, geodesic.Math);
-			geodesic.Geodesic = {};
-			geodesic.GeodesicLine = {};
-			geodesic.PolygonArea = {};
-			(function(g, l, p, m, c) {
-				"use strict";
-				var GEOGRAPHICLIB_GEODESIC_ORDER = 6, nA1_ = GEOGRAPHICLIB_GEODESIC_ORDER, nA2_ = GEOGRAPHICLIB_GEODESIC_ORDER, nA3_ = GEOGRAPHICLIB_GEODESIC_ORDER, nA3x_ = nA3_, nC3x_, nC4x_, maxit1_ = 20, maxit2_ = maxit1_ + m.digits + 10, tol0_ = m.epsilon, tol1_ = 200 * tol0_, tol2_ = Math.sqrt(tol0_), tolb_ = tol0_, xthresh_ = 1e3 * tol2_, CAP_NONE = 0, CAP_ALL = 31, OUT_ALL = 32640, astroid, A1m1f_coeff, C1f_coeff, C1pf_coeff, A2m1f_coeff, C2f_coeff, A3_coeff, C3_coeff, C4_coeff;
-				g.tiny_ = Math.sqrt(Number.MIN_VALUE / Number.EPSILON);
-				g.nC1_ = GEOGRAPHICLIB_GEODESIC_ORDER;
-				g.nC1p_ = GEOGRAPHICLIB_GEODESIC_ORDER;
-				g.nC2_ = GEOGRAPHICLIB_GEODESIC_ORDER;
-				g.nC3_ = GEOGRAPHICLIB_GEODESIC_ORDER;
-				g.nC4_ = GEOGRAPHICLIB_GEODESIC_ORDER;
-				nC3x_ = g.nC3_ * (g.nC3_ - 1) / 2;
-				nC4x_ = g.nC4_ * (g.nC4_ + 1) / 2;
-				g.CAP_C1 = 1;
-				g.CAP_C1p = 2;
-				g.CAP_C2 = 4;
-				g.CAP_C3 = 8;
-				g.CAP_C4 = 16;
-				g.NONE = 0;
-				g.ARC = 64;
-				g.LATITUDE = 128 | CAP_NONE;
-				g.LONGITUDE = 256 | g.CAP_C3;
-				g.AZIMUTH = 512 | CAP_NONE;
-				g.DISTANCE = 1024 | g.CAP_C1;
-				g.STANDARD = g.LATITUDE | g.LONGITUDE | g.AZIMUTH | g.DISTANCE;
-				g.DISTANCE_IN = 2048 | g.CAP_C1 | g.CAP_C1p;
-				g.REDUCEDLENGTH = 4096 | g.CAP_C1 | g.CAP_C2;
-				g.GEODESICSCALE = 8192 | g.CAP_C1 | g.CAP_C2;
-				g.AREA = 16384 | g.CAP_C4;
-				g.ALL = OUT_ALL | CAP_ALL;
-				g.LONG_UNROLL = 32768;
-				g.OUT_MASK = OUT_ALL | g.LONG_UNROLL;
-				g.SinCosSeries = function(sinp, sinx, cosx, c) {
-					var k = c.length, n = k - (sinp ? 1 : 0), ar = 2 * (cosx - sinx) * (cosx + sinx), y0 = n & 1 ? c[--k] : 0, y1 = 0;
-					n = Math.floor(n / 2);
-					while (n--) {
-						y1 = ar * y0 - y1 + c[--k];
-						y0 = ar * y1 - y0 + c[--k];
-					}
-					return sinp ? 2 * sinx * cosx * y0 : cosx * (y0 - y1);
-				};
-				astroid = function(x, y) {
-					var k, p = m.sq(x), q = m.sq(y), r = (p + q - 1) / 6, S, r2, r3, disc, u, T3, T, ang, v, uv, w;
-					if (!(q === 0 && r <= 0)) {
-						S = p * q / 4;
-						r2 = m.sq(r);
-						r3 = r * r2;
-						disc = S * (S + 2 * r3);
-						u = r;
-						if (disc >= 0) {
-							T3 = S + r3;
-							T3 += T3 < 0 ? -Math.sqrt(disc) : Math.sqrt(disc);
-							T = m.cbrt(T3);
-							u += T + (T !== 0 ? r2 / T : 0);
-						} else {
-							ang = Math.atan2(Math.sqrt(-disc), -(S + r3));
-							u += 2 * r * Math.cos(ang / 3);
-						}
-						v = Math.sqrt(m.sq(u) + q);
-						uv = u < 0 ? q / (v - u) : u + v;
-						w = (uv - q) / (2 * v);
-						k = uv / (Math.sqrt(uv + m.sq(w)) + w);
-					} else k = 0;
-					return k;
-				};
-				A1m1f_coeff = [
-					1,
-					4,
-					64,
-					0,
-					256
-				];
-				g.A1m1f = function(eps) {
-					var p = Math.floor(nA1_ / 2);
-					return (m.polyval(p, A1m1f_coeff, 0, m.sq(eps)) / A1m1f_coeff[p + 1] + eps) / (1 - eps);
-				};
-				C1f_coeff = [
-					-1,
-					6,
-					-16,
-					32,
-					-9,
-					64,
-					-128,
-					2048,
-					9,
-					-16,
-					768,
-					3,
-					-5,
-					512,
-					-7,
-					1280,
-					-7,
-					2048
-				];
-				g.C1f = function(eps, c) {
-					var eps2 = m.sq(eps), d = eps, o = 0, l = 1, p;
-					for (; l <= g.nC1_; ++l) {
-						p = Math.floor((g.nC1_ - l) / 2);
-						c[l] = d * m.polyval(p, C1f_coeff, o, eps2) / C1f_coeff[o + p + 1];
-						o += p + 2;
-						d *= eps;
-					}
-				};
-				C1pf_coeff = [
-					205,
-					-432,
-					768,
-					1536,
-					4005,
-					-4736,
-					3840,
-					12288,
-					-225,
-					116,
-					384,
-					-7173,
-					2695,
-					7680,
-					3467,
-					7680,
-					38081,
-					61440
-				];
-				g.C1pf = function(eps, c) {
-					var eps2 = m.sq(eps), d = eps, o = 0, l = 1, p;
-					for (; l <= g.nC1p_; ++l) {
-						p = Math.floor((g.nC1p_ - l) / 2);
-						c[l] = d * m.polyval(p, C1pf_coeff, o, eps2) / C1pf_coeff[o + p + 1];
-						o += p + 2;
-						d *= eps;
-					}
-				};
-				A2m1f_coeff = [
-					-11,
-					-28,
-					-192,
-					0,
-					256
-				];
-				g.A2m1f = function(eps) {
-					var p = Math.floor(nA2_ / 2);
-					return (m.polyval(p, A2m1f_coeff, 0, m.sq(eps)) / A2m1f_coeff[p + 1] - eps) / (1 + eps);
-				};
-				C2f_coeff = [
-					1,
-					2,
-					16,
-					32,
-					35,
-					64,
-					384,
-					2048,
-					15,
-					80,
-					768,
-					7,
-					35,
-					512,
-					63,
-					1280,
-					77,
-					2048
-				];
-				g.C2f = function(eps, c) {
-					var eps2 = m.sq(eps), d = eps, o = 0, l = 1, p;
-					for (; l <= g.nC2_; ++l) {
-						p = Math.floor((g.nC2_ - l) / 2);
-						c[l] = d * m.polyval(p, C2f_coeff, o, eps2) / C2f_coeff[o + p + 1];
-						o += p + 2;
-						d *= eps;
-					}
-				};
-				g.Geodesic = function(a, f) {
-					this.a = a;
-					this.f = f;
-					this._f1 = 1 - this.f;
-					this._e2 = this.f * (2 - this.f);
-					this._ep2 = this._e2 / m.sq(this._f1);
-					this._n = this.f / (2 - this.f);
-					this._b = this.a * this._f1;
-					this._c2 = (m.sq(this.a) + m.sq(this._b) * (this._e2 === 0 ? 1 : (this._e2 > 0 ? m.atanh(Math.sqrt(this._e2)) : Math.atan(Math.sqrt(-this._e2))) / Math.sqrt(Math.abs(this._e2)))) / 2;
-					this._etol2 = .1 * tol2_ / Math.sqrt(Math.max(.001, Math.abs(this.f)) * Math.min(1, 1 - this.f / 2) / 2);
-					if (!(isFinite(this.a) && this.a > 0)) throw new Error("Equatorial radius is not positive");
-					if (!(isFinite(this._b) && this._b > 0)) throw new Error("Polar semi-axis is not positive");
-					this._A3x = new Array(nA3x_);
-					this._C3x = new Array(nC3x_);
-					this._C4x = new Array(nC4x_);
-					this.A3coeff();
-					this.C3coeff();
-					this.C4coeff();
-				};
-				A3_coeff = [
-					-3,
-					128,
-					-2,
-					-3,
-					64,
-					-1,
-					-3,
-					-1,
-					16,
-					3,
-					-1,
-					-2,
-					8,
-					1,
-					-1,
-					2,
-					1,
-					1
-				];
-				g.Geodesic.prototype.A3coeff = function() {
-					var o = 0, k = 0, j = nA3_ - 1, p;
-					for (; j >= 0; --j) {
-						p = Math.min(nA3_ - j - 1, j);
-						this._A3x[k++] = m.polyval(p, A3_coeff, o, this._n) / A3_coeff[o + p + 1];
-						o += p + 2;
-					}
-				};
-				C3_coeff = [
-					3,
-					128,
-					2,
-					5,
-					128,
-					-1,
-					3,
-					3,
-					64,
-					-1,
-					0,
-					1,
-					8,
-					-1,
-					1,
-					4,
-					5,
-					256,
-					1,
-					3,
-					128,
-					-3,
-					-2,
-					3,
-					64,
-					1,
-					-3,
-					2,
-					32,
-					7,
-					512,
-					-10,
-					9,
-					384,
-					5,
-					-9,
-					5,
-					192,
-					7,
-					512,
-					-14,
-					7,
-					512,
-					21,
-					2560
-				];
-				g.Geodesic.prototype.C3coeff = function() {
-					var o = 0, k = 0, l = 1, j, p;
-					for (; l < g.nC3_; ++l) for (j = g.nC3_ - 1; j >= l; --j) {
-						p = Math.min(g.nC3_ - j - 1, j);
-						this._C3x[k++] = m.polyval(p, C3_coeff, o, this._n) / C3_coeff[o + p + 1];
-						o += p + 2;
-					}
-				};
-				C4_coeff = [
-					97,
-					15015,
-					1088,
-					156,
-					45045,
-					-224,
-					-4784,
-					1573,
-					45045,
-					-10656,
-					14144,
-					-4576,
-					-858,
-					45045,
-					64,
-					624,
-					-4576,
-					6864,
-					-3003,
-					15015,
-					100,
-					208,
-					572,
-					3432,
-					-12012,
-					30030,
-					45045,
-					1,
-					9009,
-					-2944,
-					468,
-					135135,
-					5792,
-					1040,
-					-1287,
-					135135,
-					5952,
-					-11648,
-					9152,
-					-2574,
-					135135,
-					-64,
-					-624,
-					4576,
-					-6864,
-					3003,
-					135135,
-					8,
-					10725,
-					1856,
-					-936,
-					225225,
-					-8448,
-					4992,
-					-1144,
-					225225,
-					-1440,
-					4160,
-					-4576,
-					1716,
-					225225,
-					-136,
-					63063,
-					1024,
-					-208,
-					105105,
-					3584,
-					-3328,
-					1144,
-					315315,
-					-128,
-					135135,
-					-2560,
-					832,
-					405405,
-					128,
-					99099
-				];
-				g.Geodesic.prototype.C4coeff = function() {
-					var o = 0, k = 0, l = 0, j, p;
-					for (; l < g.nC4_; ++l) for (j = g.nC4_ - 1; j >= l; --j) {
-						p = g.nC4_ - j - 1;
-						this._C4x[k++] = m.polyval(p, C4_coeff, o, this._n) / C4_coeff[o + p + 1];
-						o += p + 2;
-					}
-				};
-				g.Geodesic.prototype.A3f = function(eps) {
-					return m.polyval(nA3x_ - 1, this._A3x, 0, eps);
-				};
-				g.Geodesic.prototype.C3f = function(eps, c) {
-					var mult = 1, o = 0, l = 1, p;
-					for (; l < g.nC3_; ++l) {
-						p = g.nC3_ - l - 1;
-						mult *= eps;
-						c[l] = mult * m.polyval(p, this._C3x, o, eps);
-						o += p + 1;
-					}
-				};
-				g.Geodesic.prototype.C4f = function(eps, c) {
-					var mult = 1, o = 0, l = 0, p;
-					for (; l < g.nC4_; ++l) {
-						p = g.nC4_ - l - 1;
-						c[l] = mult * m.polyval(p, this._C4x, o, eps);
-						o += p + 1;
-						mult *= eps;
-					}
-				};
-				g.Geodesic.prototype.Lengths = function(eps, sig12, ssig1, csig1, dn1, ssig2, csig2, dn2, cbet1, cbet2, outmask, C1a, C2a) {
-					outmask &= g.OUT_MASK;
-					var vals = {}, m0x = 0, J12 = 0, A1 = 0, A2 = 0, B1, B2, l, csig12, t;
-					if (outmask & (g.DISTANCE | g.REDUCEDLENGTH | g.GEODESICSCALE)) {
-						A1 = g.A1m1f(eps);
-						g.C1f(eps, C1a);
-						if (outmask & (g.REDUCEDLENGTH | g.GEODESICSCALE)) {
-							A2 = g.A2m1f(eps);
-							g.C2f(eps, C2a);
-							m0x = A1 - A2;
-							A2 = 1 + A2;
-						}
-						A1 = 1 + A1;
-					}
-					if (outmask & g.DISTANCE) {
-						B1 = g.SinCosSeries(true, ssig2, csig2, C1a) - g.SinCosSeries(true, ssig1, csig1, C1a);
-						vals.s12b = A1 * (sig12 + B1);
-						if (outmask & (g.REDUCEDLENGTH | g.GEODESICSCALE)) {
-							B2 = g.SinCosSeries(true, ssig2, csig2, C2a) - g.SinCosSeries(true, ssig1, csig1, C2a);
-							J12 = m0x * sig12 + (A1 * B1 - A2 * B2);
-						}
-					} else if (outmask & (g.REDUCEDLENGTH | g.GEODESICSCALE)) {
-						for (l = 1; l <= g.nC2_; ++l) C2a[l] = A1 * C1a[l] - A2 * C2a[l];
-						J12 = m0x * sig12 + (g.SinCosSeries(true, ssig2, csig2, C2a) - g.SinCosSeries(true, ssig1, csig1, C2a));
-					}
-					if (outmask & g.REDUCEDLENGTH) {
-						vals.m0 = m0x;
-						vals.m12b = dn2 * (csig1 * ssig2) - dn1 * (ssig1 * csig2) - csig1 * csig2 * J12;
-					} else vals.m12b = NaN;
-					if (outmask & g.GEODESICSCALE) {
-						csig12 = csig1 * csig2 + ssig1 * ssig2;
-						t = this._ep2 * (cbet1 - cbet2) * (cbet1 + cbet2) / (dn1 + dn2);
-						vals.M12 = csig12 + (t * ssig2 - csig2 * J12) * ssig1 / dn1;
-						vals.M21 = csig12 - (t * ssig1 - csig1 * J12) * ssig2 / dn2;
-					}
-					return vals;
-				};
-				g.Geodesic.prototype.InverseStart = function(sbet1, cbet1, dn1, sbet2, cbet2, dn2, lam12, slam12, clam12, C1a, C2a) {
-					var vals = {}, sbet12 = sbet2 * cbet1 - cbet2 * sbet1, cbet12 = cbet2 * cbet1 + sbet2 * sbet1, sbet12a, shortline, omg12, sbetm2, somg12, comg12, t, ssig12, csig12, x, y, lamscale, betscale, k2, eps, cbet12a, bet12a, m12b, m0, nvals, k, omg12a, lam12x;
-					vals.sig12 = -1;
-					sbet12a = sbet2 * cbet1;
-					sbet12a += cbet2 * sbet1;
-					shortline = cbet12 >= 0 && sbet12 < .5 && cbet2 * lam12 < .5;
-					if (shortline) {
-						sbetm2 = m.sq(sbet1 + sbet2);
-						sbetm2 /= sbetm2 + m.sq(cbet1 + cbet2);
-						vals.dnm = Math.sqrt(1 + this._ep2 * sbetm2);
-						omg12 = lam12 / (this._f1 * vals.dnm);
-						somg12 = Math.sin(omg12);
-						comg12 = Math.cos(omg12);
-					} else {
-						somg12 = slam12;
-						comg12 = clam12;
-					}
+				} else {
+					k = astroid(x, y);
+					omg12a = lamscale * (this.f >= 0 ? -x * k / (1 + k) : -y * (1 + k) / k);
+					somg12 = Math.sin(omg12a);
+					comg12 = -Math.cos(omg12a);
 					vals.salp1 = cbet2 * somg12;
-					vals.calp1 = comg12 >= 0 ? sbet12 + cbet2 * sbet1 * m.sq(somg12) / (1 + comg12) : sbet12a - cbet2 * sbet1 * m.sq(somg12) / (1 - comg12);
-					ssig12 = m.hypot(vals.salp1, vals.calp1);
-					csig12 = sbet1 * sbet2 + cbet1 * cbet2 * comg12;
-					if (shortline && ssig12 < this._etol2) {
-						vals.salp2 = cbet1 * somg12;
-						vals.calp2 = sbet12 - cbet1 * sbet2 * (comg12 >= 0 ? m.sq(somg12) / (1 + comg12) : 1 - comg12);
-						t = m.hypot(vals.salp2, vals.calp2);
-						vals.salp2 /= t;
-						vals.calp2 /= t;
-						vals.sig12 = Math.atan2(ssig12, csig12);
-					} else if (Math.abs(this._n) > .1 || csig12 >= 0 || ssig12 >= 6 * Math.abs(this._n) * Math.PI * m.sq(cbet1)) {} else {
-						lam12x = Math.atan2(-slam12, -clam12);
-						if (this.f >= 0) {
-							k2 = m.sq(sbet1) * this._ep2;
-							eps = k2 / (2 * (1 + Math.sqrt(1 + k2)) + k2);
-							lamscale = this.f * cbet1 * this.A3f(eps) * Math.PI;
-							betscale = lamscale * cbet1;
-							x = lam12x / lamscale;
-							y = sbet12a / betscale;
-						} else {
-							cbet12a = cbet2 * cbet1 - sbet2 * sbet1;
-							bet12a = Math.atan2(sbet12a, cbet12a);
-							nvals = this.Lengths(this._n, Math.PI + bet12a, sbet1, -cbet1, dn1, sbet2, cbet2, dn2, cbet1, cbet2, g.REDUCEDLENGTH, C1a, C2a);
-							m12b = nvals.m12b;
-							m0 = nvals.m0;
-							x = -1 + m12b / (cbet1 * cbet2 * m0 * Math.PI);
-							betscale = x < -.01 ? sbet12a / x : -this.f * m.sq(cbet1) * Math.PI;
-							lamscale = betscale / cbet1;
-							y = lam12 / lamscale;
-						}
-						if (y > -tol1_ && x > -1 - xthresh_) {
-							if (this.f >= 0) {
-								vals.salp1 = Math.min(1, -x);
-								vals.calp1 = -Math.sqrt(1 - m.sq(vals.salp1));
-							} else {
-								vals.calp1 = Math.max(x > -tol1_ ? 0 : -1, x);
-								vals.salp1 = Math.sqrt(1 - m.sq(vals.calp1));
-							}
-						} else {
-							k = astroid(x, y);
-							omg12a = lamscale * (this.f >= 0 ? -x * k / (1 + k) : -y * (1 + k) / k);
-							somg12 = Math.sin(omg12a);
-							comg12 = -Math.cos(omg12a);
-							vals.salp1 = cbet2 * somg12;
-							vals.calp1 = sbet12a - cbet2 * sbet1 * m.sq(somg12) / (1 - comg12);
-						}
-					}
-					if (!(vals.salp1 <= 0)) {
-						t = m.hypot(vals.salp1, vals.calp1);
-						vals.salp1 /= t;
-						vals.calp1 /= t;
-					} else {
-						vals.salp1 = 1;
-						vals.calp1 = 0;
-					}
-					return vals;
-				};
-				g.Geodesic.prototype.Lambda12 = function(sbet1, cbet1, dn1, sbet2, cbet2, dn2, salp1, calp1, slam120, clam120, diffp, C1a, C2a, C3a) {
-					var vals = {}, t, salp0, calp0, somg1, comg1, somg2, comg2, somg12, comg12, B312, eta, k2, nvals;
-					if (sbet1 === 0 && calp1 === 0) calp1 = -g.tiny_;
-					salp0 = salp1 * cbet1;
-					calp0 = m.hypot(calp1, salp1 * sbet1);
-					vals.ssig1 = sbet1;
-					somg1 = salp0 * sbet1;
-					vals.csig1 = comg1 = calp1 * cbet1;
-					t = m.hypot(vals.ssig1, vals.csig1);
-					vals.ssig1 /= t;
-					vals.csig1 /= t;
-					vals.salp2 = cbet2 !== cbet1 ? salp0 / cbet2 : salp1;
-					vals.calp2 = cbet2 !== cbet1 || Math.abs(sbet2) !== -sbet1 ? Math.sqrt(m.sq(calp1 * cbet1) + (cbet1 < -sbet1 ? (cbet2 - cbet1) * (cbet1 + cbet2) : (sbet1 - sbet2) * (sbet1 + sbet2))) / cbet2 : Math.abs(calp1);
-					vals.ssig2 = sbet2;
-					somg2 = salp0 * sbet2;
-					vals.csig2 = comg2 = vals.calp2 * cbet2;
-					t = m.hypot(vals.ssig2, vals.csig2);
-					vals.ssig2 /= t;
-					vals.csig2 /= t;
-					vals.sig12 = Math.atan2(Math.max(0, vals.csig1 * vals.ssig2 - vals.ssig1 * vals.csig2), vals.csig1 * vals.csig2 + vals.ssig1 * vals.ssig2);
-					somg12 = Math.max(0, comg1 * somg2 - somg1 * comg2);
-					comg12 = comg1 * comg2 + somg1 * somg2;
-					eta = Math.atan2(somg12 * clam120 - comg12 * slam120, comg12 * clam120 + somg12 * slam120);
-					k2 = m.sq(calp0) * this._ep2;
-					vals.eps = k2 / (2 * (1 + Math.sqrt(1 + k2)) + k2);
-					this.C3f(vals.eps, C3a);
-					B312 = g.SinCosSeries(true, vals.ssig2, vals.csig2, C3a) - g.SinCosSeries(true, vals.ssig1, vals.csig1, C3a);
-					vals.domg12 = -this.f * this.A3f(vals.eps) * salp0 * (vals.sig12 + B312);
-					vals.lam12 = eta + vals.domg12;
-					if (diffp) {
-						if (vals.calp2 === 0) vals.dlam12 = -2 * this._f1 * dn1 / sbet1;
-						else {
-							nvals = this.Lengths(vals.eps, vals.sig12, vals.ssig1, vals.csig1, dn1, vals.ssig2, vals.csig2, dn2, cbet1, cbet2, g.REDUCEDLENGTH, C1a, C2a);
-							vals.dlam12 = nvals.m12b;
-							vals.dlam12 *= this._f1 / (vals.calp2 * cbet2);
-						}
-					}
-					return vals;
-				};
-				g.Geodesic.prototype.Inverse = function(lat1, lon1, lat2, lon2, outmask) {
-					var r, vals;
-					if (!outmask) outmask = g.STANDARD;
-					if (outmask === g.LONG_UNROLL) outmask |= g.STANDARD;
-					outmask &= g.OUT_MASK;
-					r = this.InverseInt(lat1, lon1, lat2, lon2, outmask);
-					vals = r.vals;
-					if (outmask & g.AZIMUTH) {
-						vals.azi1 = m.atan2d(r.salp1, r.calp1);
-						vals.azi2 = m.atan2d(r.salp2, r.calp2);
-					}
-					return vals;
-				};
-				g.Geodesic.prototype.InverseInt = function(lat1, lon1, lat2, lon2, outmask) {
-					var vals = {}, lon12, lon12s, lonsign, t, swapp, latsign, sbet1, cbet1, sbet2, cbet2, s12x, m12x, dn1, dn2, lam12, slam12, clam12, sig12, calp1, salp1, calp2, salp2, C1a, C2a, C3a, meridian, nvals, ssig1, csig1, ssig2, csig2, eps, omg12, dnm, numit, salp1a, calp1a, salp1b, calp1b, tripn, tripb, v, dv, dalp1, sdalp1, cdalp1, nsalp1, lengthmask, salp0, calp0, alp12, k2, A4, C4a, B41, B42, somg12, comg12, domg12, dbet1, dbet2, salp12, calp12, sdomg12, cdomg12;
-					vals.lat1 = lat1 = m.LatFix(lat1);
-					vals.lat2 = lat2 = m.LatFix(lat2);
-					lat1 = m.AngRound(lat1);
-					lat2 = m.AngRound(lat2);
-					lon12 = m.AngDiff(lon1, lon2);
-					lon12s = lon12.e;
-					lon12 = lon12.d;
-					if (outmask & g.LONG_UNROLL) {
-						vals.lon1 = lon1;
-						vals.lon2 = lon1 + lon12 + lon12s;
-					} else {
-						vals.lon1 = m.AngNormalize(lon1);
-						vals.lon2 = m.AngNormalize(lon2);
-					}
-					lonsign = m.copysign(1, lon12);
-					lon12 *= lonsign;
-					lon12s *= lonsign;
-					lam12 = lon12 * m.degree;
-					t = m.sincosde(lon12, lon12s);
-					slam12 = t.s;
-					clam12 = t.c;
-					lon12s = 180 - lon12 - lon12s;
-					swapp = Math.abs(lat1) < Math.abs(lat2) || isNaN(lat2) ? -1 : 1;
-					if (swapp < 0) {
-						lonsign *= -1;
-						[lat2, lat1] = [lat1, lat2];
-					}
-					latsign = m.copysign(1, -lat1);
-					lat1 *= latsign;
-					lat2 *= latsign;
-					t = m.sincosd(lat1);
-					sbet1 = this._f1 * t.s;
-					cbet1 = t.c;
-					t = m.hypot(sbet1, cbet1);
-					sbet1 /= t;
-					cbet1 /= t;
-					cbet1 = Math.max(g.tiny_, cbet1);
-					t = m.sincosd(lat2);
-					sbet2 = this._f1 * t.s;
-					cbet2 = t.c;
-					t = m.hypot(sbet2, cbet2);
-					sbet2 /= t;
-					cbet2 /= t;
-					cbet2 = Math.max(g.tiny_, cbet2);
-					if (cbet1 < -sbet1) {
-						if (cbet2 === cbet1) sbet2 = m.copysign(sbet1, sbet2);
-					} else if (Math.abs(sbet2) === -sbet1) cbet2 = cbet1;
-					dn1 = Math.sqrt(1 + this._ep2 * m.sq(sbet1));
-					dn2 = Math.sqrt(1 + this._ep2 * m.sq(sbet2));
-					C1a = new Array(g.nC1_ + 1);
-					C2a = new Array(g.nC2_ + 1);
-					C3a = new Array(g.nC3_);
-					meridian = lat1 === -90 || slam12 === 0;
-					if (meridian) {
-						calp1 = clam12;
-						salp1 = slam12;
-						calp2 = 1;
-						salp2 = 0;
-						ssig1 = sbet1;
-						csig1 = calp1 * cbet1;
-						ssig2 = sbet2;
-						csig2 = calp2 * cbet2;
-						sig12 = Math.atan2(Math.max(0, csig1 * ssig2 - ssig1 * csig2), csig1 * csig2 + ssig1 * ssig2);
-						nvals = this.Lengths(this._n, sig12, ssig1, csig1, dn1, ssig2, csig2, dn2, cbet1, cbet2, outmask | g.DISTANCE | g.REDUCEDLENGTH, C1a, C2a);
-						s12x = nvals.s12b;
-						m12x = nvals.m12b;
-						if (outmask & g.GEODESICSCALE) {
-							vals.M12 = nvals.M12;
-							vals.M21 = nvals.M21;
-						}
-						if (sig12 < tol2_ || m12x >= 0) {
-							if (sig12 < 3 * g.tiny_ || sig12 < tol0_ && (s12x < 0 || m12x < 0)) sig12 = m12x = s12x = 0;
-							m12x *= this._b;
-							s12x *= this._b;
-							vals.a12 = sig12 / m.degree;
-						} else meridian = false;
-					}
-					somg12 = 2;
-					if (!meridian && sbet1 === 0 && (this.f <= 0 || lon12s >= this.f * 180)) {
-						calp1 = calp2 = 0;
-						salp1 = salp2 = 1;
-						s12x = this.a * lam12;
-						sig12 = omg12 = lam12 / this._f1;
-						m12x = this._b * Math.sin(sig12);
-						if (outmask & g.GEODESICSCALE) vals.M12 = vals.M21 = Math.cos(sig12);
-						vals.a12 = lon12 / this._f1;
-					} else if (!meridian) {
-						nvals = this.InverseStart(sbet1, cbet1, dn1, sbet2, cbet2, dn2, lam12, slam12, clam12, C1a, C2a);
+					vals.calp1 = sbet12a - cbet2 * sbet1 * sq(somg12) / (1 - comg12);
+				}
+			}
+			if (!(vals.salp1 <= 0)) {
+				t = hypot(vals.salp1, vals.calp1);
+				vals.salp1 /= t;
+				vals.calp1 /= t;
+			} else {
+				vals.salp1 = 1;
+				vals.calp1 = 0;
+			}
+			return vals;
+		}
+		Lambda12(sbet1, cbet1, dn1, sbet2, cbet2, dn2, salp1, calp1, slam120, clam120, diffp, C1a, C2a, C3a) {
+			let vals = {
+				ssig1: NaN,
+				csig1: NaN,
+				salp2: NaN,
+				calp2: NaN,
+				ssig2: NaN,
+				csig2: NaN,
+				sig12: NaN,
+				eps: NaN,
+				domg12: NaN,
+				lam12: NaN,
+				dlam12: NaN
+			}, t, salp0, calp0, somg1, comg1, somg2, comg2, somg12, comg12, B312, eta, k2, nvals;
+			if (sbet1 === 0 && calp1 === 0) calp1 = -tiny_;
+			salp0 = salp1 * cbet1;
+			calp0 = hypot(calp1, salp1 * sbet1);
+			vals.ssig1 = sbet1;
+			somg1 = salp0 * sbet1;
+			vals.csig1 = comg1 = calp1 * cbet1;
+			t = hypot(vals.ssig1, vals.csig1);
+			vals.ssig1 /= t;
+			vals.csig1 /= t;
+			vals.salp2 = cbet2 !== cbet1 ? salp0 / cbet2 : salp1;
+			vals.calp2 = cbet2 !== cbet1 || Math.abs(sbet2) !== -sbet1 ? Math.sqrt(sq(calp1 * cbet1) + (cbet1 < -sbet1 ? (cbet2 - cbet1) * (cbet1 + cbet2) : (sbet1 - sbet2) * (sbet1 + sbet2))) / cbet2 : Math.abs(calp1);
+			vals.ssig2 = sbet2;
+			somg2 = salp0 * sbet2;
+			vals.csig2 = comg2 = vals.calp2 * cbet2;
+			t = hypot(vals.ssig2, vals.csig2);
+			vals.ssig2 /= t;
+			vals.csig2 /= t;
+			vals.sig12 = Math.atan2(Math.max(0, vals.csig1 * vals.ssig2 - vals.ssig1 * vals.csig2), vals.csig1 * vals.csig2 + vals.ssig1 * vals.ssig2);
+			somg12 = Math.max(0, comg1 * somg2 - somg1 * comg2);
+			comg12 = comg1 * comg2 + somg1 * somg2;
+			eta = Math.atan2(somg12 * clam120 - comg12 * slam120, comg12 * clam120 + somg12 * slam120);
+			k2 = sq(calp0) * this._ep2;
+			vals.eps = k2 / (2 * (1 + Math.sqrt(1 + k2)) + k2);
+			this.C3f(vals.eps, C3a);
+			B312 = SinCosSeries(true, vals.ssig2, vals.csig2, C3a) - SinCosSeries(true, vals.ssig1, vals.csig1, C3a);
+			vals.domg12 = -this.f * this.A3f(vals.eps) * salp0 * (vals.sig12 + B312);
+			vals.lam12 = eta + vals.domg12;
+			if (diffp) {
+				if (vals.calp2 === 0) vals.dlam12 = -2 * this._f1 * dn1 / sbet1;
+				else {
+					nvals = this.Lengths(vals.eps, vals.sig12, vals.ssig1, vals.csig1, dn1, vals.ssig2, vals.csig2, dn2, cbet1, cbet2, REDUCEDLENGTH, C1a, C2a);
+					vals.dlam12 = nvals.m12b;
+					vals.dlam12 *= this._f1 / (vals.calp2 * cbet2);
+				}
+			}
+			return vals;
+		}
+		Inverse(lat1, lon1, lat2, lon2, outmask = 0) {
+			let r, vals;
+			if (!outmask) outmask = STANDARD;
+			if (outmask === 32768) outmask |= STANDARD;
+			outmask &= OUT_MASK;
+			r = this.InverseInt(lat1, lon1, lat2, lon2, outmask);
+			vals = r.vals;
+			if (outmask & 512) {
+				vals.azi1 = atan2d(r.salp1, r.calp1);
+				vals.azi2 = atan2d(r.salp2, r.calp2);
+			}
+			return vals;
+		}
+		InverseInt(lat1, lon1, lat2, lon2, outmask = 0) {
+			let vals = {
+				azi1: NaN,
+				azi2: NaN,
+				lat1: NaN,
+				lat2: NaN,
+				lon1: NaN,
+				lon2: NaN,
+				M12: NaN,
+				M21: NaN,
+				a12: NaN,
+				s12: NaN,
+				m12: NaN,
+				S12: NaN
+			}, lon12, lon12s, lonsign, t, swapp, latsign, sbet1, cbet1, sbet2, cbet2, s12x = NaN, m12x = NaN, dn1, dn2, lam12, slam12, clam12, sig12, calp1 = NaN, salp1 = NaN, calp2 = NaN, salp2 = NaN, C1a, C2a, C3a, meridian, nvals, ssig1 = NaN, csig1 = NaN, ssig2 = NaN, csig2 = NaN, eps, omg12 = NaN, dnm, numit, salp1a, calp1a, salp1b, calp1b, tripn, tripb, v, dv, dalp1, sdalp1, cdalp1, nsalp1, lengthmask, salp0, calp0, alp12, k2, A4, C4a, B41, B42, somg12, comg12 = NaN, domg12, dbet1, dbet2, salp12, calp12, sdomg12, cdomg12;
+			vals.lat1 = lat1 = LatFix(lat1);
+			vals.lat2 = lat2 = LatFix(lat2);
+			lat1 = AngRound(lat1);
+			lat2 = AngRound(lat2);
+			lon12 = AngDiff(lon1, lon2);
+			lon12s = lon12.e;
+			lon12 = lon12.d;
+			if (outmask & 32768) {
+				vals.lon1 = lon1;
+				vals.lon2 = lon1 + lon12 + lon12s;
+			} else {
+				vals.lon1 = AngNormalize(lon1);
+				vals.lon2 = AngNormalize(lon2);
+			}
+			lonsign = copysign(1, lon12);
+			lon12 *= lonsign;
+			lon12s *= lonsign;
+			lam12 = lon12 * degree;
+			t = sincosde(lon12, lon12s);
+			slam12 = t.s;
+			clam12 = t.c;
+			lon12s = 180 - lon12 - lon12s;
+			swapp = Math.abs(lat1) < Math.abs(lat2) || isNaN(lat2) ? -1 : 1;
+			if (swapp < 0) {
+				lonsign *= -1;
+				[lat2, lat1] = [lat1, lat2];
+			}
+			latsign = copysign(1, -lat1);
+			lat1 *= latsign;
+			lat2 *= latsign;
+			t = sincosd(lat1);
+			sbet1 = this._f1 * t.s;
+			cbet1 = t.c;
+			t = hypot(sbet1, cbet1);
+			sbet1 /= t;
+			cbet1 /= t;
+			cbet1 = Math.max(tiny_, cbet1);
+			t = sincosd(lat2);
+			sbet2 = this._f1 * t.s;
+			cbet2 = t.c;
+			t = hypot(sbet2, cbet2);
+			sbet2 /= t;
+			cbet2 /= t;
+			cbet2 = Math.max(tiny_, cbet2);
+			if (cbet1 < -sbet1) {
+				if (cbet2 === cbet1) sbet2 = copysign(sbet1, sbet2);
+			} else if (Math.abs(sbet2) === -sbet1) cbet2 = cbet1;
+			dn1 = Math.sqrt(1 + this._ep2 * sq(sbet1));
+			dn2 = Math.sqrt(1 + this._ep2 * sq(sbet2));
+			C1a = new Array(7);
+			C2a = new Array(7);
+			C3a = new Array(6);
+			meridian = lat1 === -90 || slam12 === 0;
+			if (meridian) {
+				calp1 = clam12;
+				salp1 = slam12;
+				calp2 = 1;
+				salp2 = 0;
+				ssig1 = sbet1;
+				csig1 = calp1 * cbet1;
+				ssig2 = sbet2;
+				csig2 = calp2 * cbet2;
+				sig12 = Math.atan2(Math.max(0, csig1 * ssig2 - ssig1 * csig2), csig1 * csig2 + ssig1 * ssig2);
+				nvals = this.Lengths(this._n, sig12, ssig1, csig1, dn1, ssig2, csig2, dn2, cbet1, cbet2, outmask | 5125, C1a, C2a);
+				s12x = nvals.s12b;
+				m12x = nvals.m12b;
+				if (outmask & 8197) {
+					vals.M12 = nvals.M12;
+					vals.M21 = nvals.M21;
+				}
+				if (sig12 < tol2_ || m12x >= 0) {
+					if (sig12 < 3 * tiny_ || sig12 < tol0_ && (s12x < 0 || m12x < 0)) sig12 = m12x = s12x = 0;
+					m12x *= this._b;
+					s12x *= this._b;
+					vals.a12 = sig12 / degree;
+				} else meridian = false;
+			}
+			somg12 = 2;
+			if (!meridian && sbet1 === 0 && (this.f <= 0 || lon12s >= this.f * 180)) {
+				calp1 = calp2 = 0;
+				salp1 = salp2 = 1;
+				s12x = this.a * lam12;
+				sig12 = omg12 = lam12 / this._f1;
+				m12x = this._b * Math.sin(sig12);
+				if (outmask & 8197) vals.M12 = vals.M21 = Math.cos(sig12);
+				vals.a12 = lon12 / this._f1;
+			} else if (!meridian) {
+				nvals = this.InverseStart(sbet1, cbet1, dn1, sbet2, cbet2, dn2, lam12, slam12, clam12, C1a, C2a);
+				sig12 = nvals.sig12;
+				salp1 = nvals.salp1;
+				calp1 = nvals.calp1;
+				if (sig12 >= 0) {
+					salp2 = nvals.salp2;
+					calp2 = nvals.calp2;
+					dnm = nvals.dnm;
+					s12x = sig12 * this._b * dnm;
+					m12x = sq(dnm) * this._b * Math.sin(sig12 / dnm);
+					if (outmask & 8197) vals.M12 = vals.M21 = Math.cos(sig12 / dnm);
+					vals.a12 = sig12 / degree;
+					omg12 = lam12 / (this._f1 * dnm);
+				} else {
+					numit = 0;
+					salp1a = tiny_;
+					calp1a = 1;
+					salp1b = tiny_;
+					calp1b = -1;
+					for (tripn = false, tripb = false;; ++numit) {
+						nvals = this.Lambda12(sbet1, cbet1, dn1, sbet2, cbet2, dn2, salp1, calp1, slam12, clam12, numit < maxit1_, C1a, C2a, C3a);
+						v = nvals.lam12;
+						salp2 = nvals.salp2;
+						calp2 = nvals.calp2;
 						sig12 = nvals.sig12;
-						salp1 = nvals.salp1;
-						calp1 = nvals.calp1;
-						if (sig12 >= 0) {
-							salp2 = nvals.salp2;
-							calp2 = nvals.calp2;
-							dnm = nvals.dnm;
-							s12x = sig12 * this._b * dnm;
-							m12x = m.sq(dnm) * this._b * Math.sin(sig12 / dnm);
-							if (outmask & g.GEODESICSCALE) vals.M12 = vals.M21 = Math.cos(sig12 / dnm);
-							vals.a12 = sig12 / m.degree;
-							omg12 = lam12 / (this._f1 * dnm);
-						} else {
-							numit = 0;
-							salp1a = g.tiny_;
-							calp1a = 1;
-							salp1b = g.tiny_;
-							calp1b = -1;
-							for (tripn = false, tripb = false;; ++numit) {
-								nvals = this.Lambda12(sbet1, cbet1, dn1, sbet2, cbet2, dn2, salp1, calp1, slam12, clam12, numit < maxit1_, C1a, C2a, C3a);
-								v = nvals.lam12;
-								salp2 = nvals.salp2;
-								calp2 = nvals.calp2;
-								sig12 = nvals.sig12;
-								ssig1 = nvals.ssig1;
-								csig1 = nvals.csig1;
-								ssig2 = nvals.ssig2;
-								csig2 = nvals.csig2;
-								eps = nvals.eps;
-								domg12 = nvals.domg12;
-								dv = nvals.dlam12;
-								if (tripb || !(Math.abs(v) >= (tripn ? 8 : 1) * tol0_) || numit == maxit2_) break;
-								if (v > 0 && (numit < maxit1_ || calp1 / salp1 > calp1b / salp1b)) {
-									salp1b = salp1;
-									calp1b = calp1;
-								} else if (v < 0 && (numit < maxit1_ || calp1 / salp1 < calp1a / salp1a)) {
-									salp1a = salp1;
-									calp1a = calp1;
+						ssig1 = nvals.ssig1;
+						csig1 = nvals.csig1;
+						ssig2 = nvals.ssig2;
+						csig2 = nvals.csig2;
+						eps = nvals.eps;
+						domg12 = nvals.domg12;
+						dv = nvals.dlam12;
+						if (tripb || !(Math.abs(v) >= (tripn ? 8 : 1) * tol0_) || numit == maxit2_) break;
+						if (v > 0 && (numit < maxit1_ || calp1 / salp1 > calp1b / salp1b)) {
+							salp1b = salp1;
+							calp1b = calp1;
+						} else if (v < 0 && (numit < maxit1_ || calp1 / salp1 < calp1a / salp1a)) {
+							salp1a = salp1;
+							calp1a = calp1;
+						}
+						if (numit < maxit1_ && dv > 0) {
+							dalp1 = -v / dv;
+							if (Math.abs(dalp1) < Math.PI) {
+								sdalp1 = Math.sin(dalp1);
+								cdalp1 = Math.cos(dalp1);
+								nsalp1 = salp1 * cdalp1 + calp1 * sdalp1;
+								if (nsalp1 > 0) {
+									calp1 = calp1 * cdalp1 - salp1 * sdalp1;
+									salp1 = nsalp1;
+									t = hypot(salp1, calp1);
+									salp1 /= t;
+									calp1 /= t;
+									tripn = Math.abs(v) <= 16 * tol0_;
+									continue;
 								}
-								if (numit < maxit1_ && dv > 0) {
-									dalp1 = -v / dv;
-									if (Math.abs(dalp1) < Math.PI) {
-										sdalp1 = Math.sin(dalp1);
-										cdalp1 = Math.cos(dalp1);
-										nsalp1 = salp1 * cdalp1 + calp1 * sdalp1;
-										if (nsalp1 > 0) {
-											calp1 = calp1 * cdalp1 - salp1 * sdalp1;
-											salp1 = nsalp1;
-											t = m.hypot(salp1, calp1);
-											salp1 /= t;
-											calp1 /= t;
-											tripn = Math.abs(v) <= 16 * tol0_;
-											continue;
-										}
-									}
-								}
-								salp1 = (salp1a + salp1b) / 2;
-								calp1 = (calp1a + calp1b) / 2;
-								t = m.hypot(salp1, calp1);
-								salp1 /= t;
-								calp1 /= t;
-								tripn = false;
-								tripb = Math.abs(salp1a - salp1) + (calp1a - calp1) < tolb_ || Math.abs(salp1 - salp1b) + (calp1 - calp1b) < tolb_;
-							}
-							lengthmask = outmask | (outmask & (g.REDUCEDLENGTH | g.GEODESICSCALE) ? g.DISTANCE : g.NONE);
-							nvals = this.Lengths(eps, sig12, ssig1, csig1, dn1, ssig2, csig2, dn2, cbet1, cbet2, lengthmask, C1a, C2a);
-							s12x = nvals.s12b;
-							m12x = nvals.m12b;
-							if (outmask & g.GEODESICSCALE) {
-								vals.M12 = nvals.M12;
-								vals.M21 = nvals.M21;
-							}
-							m12x *= this._b;
-							s12x *= this._b;
-							vals.a12 = sig12 / m.degree;
-							if (outmask & g.AREA) {
-								sdomg12 = Math.sin(domg12);
-								cdomg12 = Math.cos(domg12);
-								somg12 = slam12 * cdomg12 - clam12 * sdomg12;
-								comg12 = clam12 * cdomg12 + slam12 * sdomg12;
 							}
 						}
+						salp1 = (salp1a + salp1b) / 2;
+						calp1 = (calp1a + calp1b) / 2;
+						t = hypot(salp1, calp1);
+						salp1 /= t;
+						calp1 /= t;
+						tripn = false;
+						tripb = Math.abs(salp1a - salp1) + (calp1a - calp1) < tolb_ || Math.abs(salp1 - salp1b) + (calp1 - calp1b) < tolb_;
 					}
-					if (outmask & g.DISTANCE) vals.s12 = 0 + s12x;
-					if (outmask & g.REDUCEDLENGTH) vals.m12 = 0 + m12x;
-					if (outmask & g.AREA) {
-						salp0 = salp1 * cbet1;
-						calp0 = m.hypot(calp1, salp1 * sbet1);
-						if (calp0 !== 0 && salp0 !== 0) {
-							ssig1 = sbet1;
-							csig1 = calp1 * cbet1;
-							ssig2 = sbet2;
-							csig2 = calp2 * cbet2;
-							k2 = m.sq(calp0) * this._ep2;
-							eps = k2 / (2 * (1 + Math.sqrt(1 + k2)) + k2);
-							A4 = m.sq(this.a) * calp0 * salp0 * this._e2;
-							t = m.hypot(ssig1, csig1);
-							ssig1 /= t;
-							csig1 /= t;
-							t = m.hypot(ssig2, csig2);
-							ssig2 /= t;
-							csig2 /= t;
-							C4a = new Array(g.nC4_);
-							this.C4f(eps, C4a);
-							B41 = g.SinCosSeries(false, ssig1, csig1, C4a);
-							B42 = g.SinCosSeries(false, ssig2, csig2, C4a);
-							vals.S12 = A4 * (B42 - B41);
-						} else vals.S12 = 0;
-						if (!meridian && somg12 == 2) {
-							somg12 = Math.sin(omg12);
-							comg12 = Math.cos(omg12);
-						}
-						if (!meridian && comg12 > -.7071 && sbet2 - sbet1 < 1.75) {
-							domg12 = 1 + comg12;
-							dbet1 = 1 + cbet1;
-							dbet2 = 1 + cbet2;
-							alp12 = 2 * Math.atan2(somg12 * (sbet1 * dbet2 + sbet2 * dbet1), domg12 * (sbet1 * sbet2 + dbet1 * dbet2));
-						} else {
-							salp12 = salp2 * calp1 - calp2 * salp1;
-							calp12 = calp2 * calp1 + salp2 * salp1;
-							if (salp12 === 0 && calp12 < 0) {
-								salp12 = g.tiny_ * calp1;
-								calp12 = -1;
-							}
-							alp12 = Math.atan2(salp12, calp12);
-						}
-						vals.S12 += this._c2 * alp12;
-						vals.S12 *= swapp * lonsign * latsign;
-						vals.S12 += 0;
+					lengthmask = outmask | (outmask & 12293 ? DISTANCE : 0);
+					nvals = this.Lengths(eps, sig12, ssig1, csig1, dn1, ssig2, csig2, dn2, cbet1, cbet2, lengthmask, C1a, C2a);
+					s12x = nvals.s12b;
+					m12x = nvals.m12b;
+					if (outmask & 8197) {
+						vals.M12 = nvals.M12;
+						vals.M21 = nvals.M21;
 					}
-					if (swapp < 0) {
-						[salp2, salp1] = [salp1, salp2];
-						[calp2, calp1] = [calp1, calp2];
-						if (outmask & g.GEODESICSCALE) [vals.M21, vals.M12] = [vals.M12, vals.M21];
+					m12x *= this._b;
+					s12x *= this._b;
+					vals.a12 = sig12 / degree;
+					if (outmask & 16400) {
+						sdomg12 = Math.sin(domg12);
+						cdomg12 = Math.cos(domg12);
+						somg12 = slam12 * cdomg12 - clam12 * sdomg12;
+						comg12 = clam12 * cdomg12 + slam12 * sdomg12;
 					}
-					salp1 *= swapp * lonsign;
-					calp1 *= swapp * latsign;
-					salp2 *= swapp * lonsign;
-					calp2 *= swapp * latsign;
-					return {
-						vals,
-						salp1,
-						calp1,
-						salp2,
-						calp2
-					};
-				};
-				g.Geodesic.prototype.GenDirect = function(lat1, lon1, azi1, arcmode, s12_a12, outmask) {
-					var line;
-					if (!outmask) outmask = g.STANDARD;
-					else if (outmask === g.LONG_UNROLL) outmask |= g.STANDARD;
-					if (!arcmode) outmask |= g.DISTANCE_IN;
-					line = new l.GeodesicLine(this, lat1, lon1, azi1, outmask);
-					return line.GenPosition(arcmode, s12_a12, outmask);
-				};
-				g.Geodesic.prototype.Direct = function(lat1, lon1, azi1, s12, outmask) {
-					return this.GenDirect(lat1, lon1, azi1, false, s12, outmask);
-				};
-				g.Geodesic.prototype.ArcDirect = function(lat1, lon1, azi1, a12, outmask) {
-					return this.GenDirect(lat1, lon1, azi1, true, a12, outmask);
-				};
-				g.Geodesic.prototype.Line = function(lat1, lon1, azi1, caps) {
-					return new l.GeodesicLine(this, lat1, lon1, azi1, caps);
-				};
-				g.Geodesic.prototype.DirectLine = function(lat1, lon1, azi1, s12, caps) {
-					return this.GenDirectLine(lat1, lon1, azi1, false, s12, caps);
-				};
-				g.Geodesic.prototype.ArcDirectLine = function(lat1, lon1, azi1, a12, caps) {
-					return this.GenDirectLine(lat1, lon1, azi1, true, a12, caps);
-				};
-				g.Geodesic.prototype.GenDirectLine = function(lat1, lon1, azi1, arcmode, s12_a12, caps) {
-					var t;
-					if (!caps) caps = g.STANDARD | g.DISTANCE_IN;
-					if (!arcmode) caps |= g.DISTANCE_IN;
-					t = new l.GeodesicLine(this, lat1, lon1, azi1, caps);
-					t.GenSetDistance(arcmode, s12_a12);
-					return t;
-				};
-				g.Geodesic.prototype.InverseLine = function(lat1, lon1, lat2, lon2, caps) {
-					var r, t, azi1;
-					if (!caps) caps = g.STANDARD | g.DISTANCE_IN;
-					r = this.InverseInt(lat1, lon1, lat2, lon2, g.ARC);
-					azi1 = m.atan2d(r.salp1, r.calp1);
-					if (caps & (g.OUT_MASK & g.DISTANCE_IN)) caps |= g.DISTANCE;
-					t = new l.GeodesicLine(this, lat1, lon1, azi1, caps, r.salp1, r.calp1);
-					t.SetArc(r.vals.a12);
-					return t;
-				};
-				g.Geodesic.prototype.Polygon = function(polyline) {
-					return new p.PolygonArea(this, polyline);
-				};
-				g.WGS84 = new g.Geodesic(c.WGS84.a, c.WGS84.f);
-			})(geodesic.Geodesic, geodesic.GeodesicLine, geodesic.PolygonArea, geodesic.Math, geodesic.Constants);
-			(function(g, l, m) {
-				"use strict";
-				l.GeodesicLine = function(geod, lat1, lon1, azi1, caps, salp1, calp1) {
-					var t, cbet1, sbet1, eps, s, c;
-					if (!caps) caps = g.STANDARD | g.DISTANCE_IN;
-					this.a = geod.a;
-					this.f = geod.f;
-					this._b = geod._b;
-					this._c2 = geod._c2;
-					this._f1 = geod._f1;
-					this.caps = caps | g.LATITUDE | g.AZIMUTH | g.LONG_UNROLL;
-					this.lat1 = m.LatFix(lat1);
-					this.lon1 = lon1;
-					if (typeof salp1 === "undefined" || typeof calp1 === "undefined") {
-						this.azi1 = m.AngNormalize(azi1);
-						t = m.sincosd(m.AngRound(this.azi1));
-						this.salp1 = t.s;
-						this.calp1 = t.c;
-					} else {
-						this.azi1 = azi1;
-						this.salp1 = salp1;
-						this.calp1 = calp1;
+				}
+			}
+			if (outmask & 1025) vals.s12 = 0 + s12x;
+			if (outmask & 4101) vals.m12 = 0 + m12x;
+			if (outmask & 16400) {
+				salp0 = salp1 * cbet1;
+				calp0 = hypot(calp1, salp1 * sbet1);
+				if (calp0 !== 0 && salp0 !== 0) {
+					ssig1 = sbet1;
+					csig1 = calp1 * cbet1;
+					ssig2 = sbet2;
+					csig2 = calp2 * cbet2;
+					k2 = sq(calp0) * this._ep2;
+					eps = k2 / (2 * (1 + Math.sqrt(1 + k2)) + k2);
+					A4 = sq(this.a) * calp0 * salp0 * this._e2;
+					t = hypot(ssig1, csig1);
+					ssig1 /= t;
+					csig1 /= t;
+					t = hypot(ssig2, csig2);
+					ssig2 /= t;
+					csig2 /= t;
+					C4a = new Array(6);
+					this.C4f(eps, C4a);
+					B41 = SinCosSeries(false, ssig1, csig1, C4a);
+					B42 = SinCosSeries(false, ssig2, csig2, C4a);
+					vals.S12 = A4 * (B42 - B41);
+				} else vals.S12 = 0;
+				if (!meridian && somg12 == 2) {
+					somg12 = Math.sin(omg12);
+					comg12 = Math.cos(omg12);
+				}
+				if (!meridian && comg12 > -.7071 && sbet2 - sbet1 < 1.75) {
+					domg12 = 1 + comg12;
+					dbet1 = 1 + cbet1;
+					dbet2 = 1 + cbet2;
+					alp12 = 2 * Math.atan2(somg12 * (sbet1 * dbet2 + sbet2 * dbet1), domg12 * (sbet1 * sbet2 + dbet1 * dbet2));
+				} else {
+					salp12 = salp2 * calp1 - calp2 * salp1;
+					calp12 = calp2 * calp1 + salp2 * salp1;
+					if (salp12 === 0 && calp12 < 0) {
+						salp12 = tiny_ * calp1;
+						calp12 = -1;
 					}
-					t = m.sincosd(m.AngRound(this.lat1));
-					sbet1 = this._f1 * t.s;
-					cbet1 = t.c;
-					t = m.hypot(sbet1, cbet1);
-					sbet1 /= t;
-					cbet1 /= t;
-					cbet1 = Math.max(g.tiny_, cbet1);
-					this._dn1 = Math.sqrt(1 + geod._ep2 * m.sq(sbet1));
-					this._salp0 = this.salp1 * cbet1;
-					this._calp0 = m.hypot(this.calp1, this.salp1 * sbet1);
-					this._ssig1 = sbet1;
-					this._somg1 = this._salp0 * sbet1;
-					this._csig1 = this._comg1 = sbet1 !== 0 || this.calp1 !== 0 ? cbet1 * this.calp1 : 1;
-					t = m.hypot(this._ssig1, this._csig1);
-					this._ssig1 /= t;
-					this._csig1 /= t;
-					this._k2 = m.sq(this._calp0) * geod._ep2;
-					eps = this._k2 / (2 * (1 + Math.sqrt(1 + this._k2)) + this._k2);
-					if (this.caps & g.CAP_C1) {
-						this._A1m1 = g.A1m1f(eps);
-						this._C1a = new Array(g.nC1_ + 1);
-						g.C1f(eps, this._C1a);
-						this._B11 = g.SinCosSeries(true, this._ssig1, this._csig1, this._C1a);
-						s = Math.sin(this._B11);
-						c = Math.cos(this._B11);
-						this._stau1 = this._ssig1 * c + this._csig1 * s;
-						this._ctau1 = this._csig1 * c - this._ssig1 * s;
-					}
-					if (this.caps & g.CAP_C1p) {
-						this._C1pa = new Array(g.nC1p_ + 1);
-						g.C1pf(eps, this._C1pa);
-					}
-					if (this.caps & g.CAP_C2) {
-						this._A2m1 = g.A2m1f(eps);
-						this._C2a = new Array(g.nC2_ + 1);
-						g.C2f(eps, this._C2a);
-						this._B21 = g.SinCosSeries(true, this._ssig1, this._csig1, this._C2a);
-					}
-					if (this.caps & g.CAP_C3) {
-						this._C3a = new Array(g.nC3_);
-						geod.C3f(eps, this._C3a);
-						this._A3c = -this.f * this._salp0 * geod.A3f(eps);
-						this._B31 = g.SinCosSeries(true, this._ssig1, this._csig1, this._C3a);
-					}
-					if (this.caps & g.CAP_C4) {
-						this._C4a = new Array(g.nC4_);
-						geod.C4f(eps, this._C4a);
-						this._A4 = m.sq(this.a) * this._calp0 * this._salp0 * geod._e2;
-						this._B41 = g.SinCosSeries(false, this._ssig1, this._csig1, this._C4a);
-					}
-					this.a13 = this.s13 = NaN;
-				};
-				l.GeodesicLine.prototype.GenPosition = function(arcmode, s12_a12, outmask) {
-					var vals = {}, sig12, ssig12, csig12, B12, AB1, ssig2, csig2, tau12, s, c, serr, omg12, lam12, lon12, E, sbet2, cbet2, somg2, comg2, salp2, calp2, dn2, B22, AB2, J12, t, B42, salp12, calp12;
-					if (!outmask) outmask = g.STANDARD;
-					else if (outmask === g.LONG_UNROLL) outmask |= g.STANDARD;
-					outmask &= this.caps & g.OUT_MASK;
-					vals.lat1 = this.lat1;
-					vals.azi1 = this.azi1;
-					vals.lon1 = outmask & g.LONG_UNROLL ? this.lon1 : m.AngNormalize(this.lon1);
-					if (arcmode) vals.a12 = s12_a12;
-					else vals.s12 = s12_a12;
-					if (!(arcmode || this.caps & g.DISTANCE_IN & g.OUT_MASK)) {
-						vals.a12 = NaN;
-						return vals;
-					}
-					B12 = 0;
-					AB1 = 0;
-					if (arcmode) {
-						sig12 = s12_a12 * m.degree;
-						t = m.sincosd(s12_a12);
-						ssig12 = t.s;
-						csig12 = t.c;
-					} else {
-						tau12 = s12_a12 / (this._b * (1 + this._A1m1));
-						s = Math.sin(tau12);
-						c = Math.cos(tau12);
-						B12 = -g.SinCosSeries(true, this._stau1 * c + this._ctau1 * s, this._ctau1 * c - this._stau1 * s, this._C1pa);
-						sig12 = tau12 - (B12 - this._B11);
-						ssig12 = Math.sin(sig12);
-						csig12 = Math.cos(sig12);
-						if (Math.abs(this.f) > .01) {
-							ssig2 = this._ssig1 * csig12 + this._csig1 * ssig12;
-							csig2 = this._csig1 * csig12 - this._ssig1 * ssig12;
-							B12 = g.SinCosSeries(true, ssig2, csig2, this._C1a);
-							serr = (1 + this._A1m1) * (sig12 + (B12 - this._B11)) - s12_a12 / this._b;
-							sig12 = sig12 - serr / Math.sqrt(1 + this._k2 * m.sq(ssig2));
-							ssig12 = Math.sin(sig12);
-							csig12 = Math.cos(sig12);
-						}
-					}
+					alp12 = Math.atan2(salp12, calp12);
+				}
+				vals.S12 += this._c2 * alp12;
+				vals.S12 *= swapp * lonsign * latsign;
+				vals.S12 += 0;
+			}
+			if (swapp < 0) {
+				[salp2, salp1] = [salp1, salp2];
+				[calp2, calp1] = [calp1, calp2];
+				if (outmask & 8197) [vals.M21, vals.M12] = [vals.M12, vals.M21];
+			}
+			salp1 *= swapp * lonsign;
+			calp1 *= swapp * latsign;
+			salp2 *= swapp * lonsign;
+			calp2 *= swapp * latsign;
+			return {
+				vals,
+				salp1,
+				calp1,
+				salp2,
+				calp2
+			};
+		}
+		GenDirect(lat1, lon1, azi1, arcmode, s12_a12, outmask = 0) {
+			let line;
+			if (!outmask) outmask = STANDARD;
+			else if (outmask === 32768) outmask |= STANDARD;
+			if (!arcmode) outmask |= DISTANCE_IN;
+			line = new GeodesicLine(this, lat1, lon1, azi1, outmask);
+			return line.GenPosition(arcmode, s12_a12, outmask);
+		}
+		Direct(lat1, lon1, azi1, s12, outmask = 0) {
+			return this.GenDirect(lat1, lon1, azi1, false, s12, outmask);
+		}
+		ArcDirect(lat1, lon1, azi1, a12, outmask = 0) {
+			return this.GenDirect(lat1, lon1, azi1, true, a12, outmask);
+		}
+		Line(lat1, lon1, azi1, caps = 0) {
+			return new GeodesicLine(this, lat1, lon1, azi1, caps);
+		}
+		DirectLine(lat1, lon1, azi1, s12, caps = 0) {
+			return this.GenDirectLine(lat1, lon1, azi1, false, s12, caps);
+		}
+		ArcDirectLine(lat1, lon1, azi1, a12, caps = 0) {
+			return this.GenDirectLine(lat1, lon1, azi1, true, a12, caps);
+		}
+		GenDirectLine(lat1, lon1, azi1, arcmode, s12_a12, caps = 0) {
+			let t;
+			if (!caps) caps = 3979;
+			if (!arcmode) caps |= DISTANCE_IN;
+			t = new GeodesicLine(this, lat1, lon1, azi1, caps);
+			t.GenSetDistance(arcmode, s12_a12);
+			return t;
+		}
+		InverseLine(lat1, lon1, lat2, lon2, caps = 0) {
+			let r, t, azi1;
+			if (!caps) caps = 3979;
+			r = this.InverseInt(lat1, lon1, lat2, lon2, 64);
+			azi1 = atan2d(r.salp1, r.calp1);
+			if (caps & 2048) caps |= DISTANCE;
+			t = new GeodesicLine(this, lat1, lon1, azi1, caps, r.salp1, r.calp1);
+			t.SetArc(r.vals.a12);
+			return t;
+		}
+	};
+	var GeodesicLine = class {
+		a = NaN;
+		f = NaN;
+		_b = NaN;
+		_c2 = NaN;
+		_f1 = NaN;
+		caps = NaN;
+		lat1 = NaN;
+		lon1 = NaN;
+		azi1 = NaN;
+		salp1 = NaN;
+		calp1 = NaN;
+		_dn1 = NaN;
+		_salp0 = NaN;
+		_calp0 = NaN;
+		_ssig1 = NaN;
+		_somg1 = NaN;
+		_csig1 = NaN;
+		_comg1 = NaN;
+		_k2 = NaN;
+		_A1m1 = NaN;
+		_C1a = [];
+		_B11 = NaN;
+		_stau1 = NaN;
+		_ctau1 = NaN;
+		_C1pa = [];
+		_A2m1 = NaN;
+		_C2a = [];
+		_B21 = NaN;
+		_C3a = [];
+		_A3c = NaN;
+		_B31 = NaN;
+		_C4a = [];
+		_A4 = NaN;
+		_B41 = NaN;
+		a13 = NaN;
+		s13 = NaN;
+		constructor(geod, lat1, lon1, azi1, caps = 0, salp1, calp1) {
+			let t, cbet1, sbet1, eps, s, c;
+			if (!caps) caps = 3979;
+			this.a = geod.a;
+			this.f = geod.f;
+			this._b = geod._b;
+			this._c2 = geod._c2;
+			this._f1 = geod._f1;
+			this.caps = caps | 33408;
+			this.lat1 = LatFix(lat1);
+			this.lon1 = lon1;
+			if (typeof salp1 === "undefined" || typeof calp1 === "undefined") {
+				this.azi1 = AngNormalize(azi1);
+				t = sincosd(AngRound(this.azi1));
+				this.salp1 = t.s;
+				this.calp1 = t.c;
+			} else {
+				this.azi1 = azi1;
+				this.salp1 = salp1;
+				this.calp1 = calp1;
+			}
+			t = sincosd(AngRound(this.lat1));
+			sbet1 = this._f1 * t.s;
+			cbet1 = t.c;
+			t = hypot(sbet1, cbet1);
+			sbet1 /= t;
+			cbet1 /= t;
+			cbet1 = Math.max(tiny_, cbet1);
+			this._dn1 = Math.sqrt(1 + geod._ep2 * sq(sbet1));
+			this._salp0 = this.salp1 * cbet1;
+			this._calp0 = hypot(this.calp1, this.salp1 * sbet1);
+			this._ssig1 = sbet1;
+			this._somg1 = this._salp0 * sbet1;
+			this._csig1 = this._comg1 = sbet1 !== 0 || this.calp1 !== 0 ? cbet1 * this.calp1 : 1;
+			t = hypot(this._ssig1, this._csig1);
+			this._ssig1 /= t;
+			this._csig1 /= t;
+			this._k2 = sq(this._calp0) * geod._ep2;
+			eps = this._k2 / (2 * (1 + Math.sqrt(1 + this._k2)) + this._k2);
+			if (this.caps & 1) {
+				this._A1m1 = A1m1f(eps);
+				this._C1a = new Array(7);
+				C1f(eps, this._C1a);
+				this._B11 = SinCosSeries(true, this._ssig1, this._csig1, this._C1a);
+				s = Math.sin(this._B11);
+				c = Math.cos(this._B11);
+				this._stau1 = this._ssig1 * c + this._csig1 * s;
+				this._ctau1 = this._csig1 * c - this._ssig1 * s;
+			}
+			if (this.caps & 2) {
+				this._C1pa = new Array(7);
+				C1pf(eps, this._C1pa);
+			}
+			if (this.caps & 4) {
+				this._A2m1 = A2m1f(eps);
+				this._C2a = new Array(7);
+				C2f(eps, this._C2a);
+				this._B21 = SinCosSeries(true, this._ssig1, this._csig1, this._C2a);
+			}
+			if (this.caps & 8) {
+				this._C3a = new Array(6);
+				geod.C3f(eps, this._C3a);
+				this._A3c = -this.f * this._salp0 * geod.A3f(eps);
+				this._B31 = SinCosSeries(true, this._ssig1, this._csig1, this._C3a);
+			}
+			if (this.caps & 16) {
+				this._C4a = new Array(6);
+				geod.C4f(eps, this._C4a);
+				this._A4 = sq(this.a) * this._calp0 * this._salp0 * geod._e2;
+				this._B41 = SinCosSeries(false, this._ssig1, this._csig1, this._C4a);
+			}
+			this.a13 = this.s13 = NaN;
+		}
+		GenPosition(arcmode, s12_a12, outmask = 0) {
+			let vals = {
+				lat1: NaN,
+				azi1: NaN,
+				lon1: NaN,
+				a12: NaN,
+				s12: NaN,
+				lon2: NaN,
+				lat2: NaN,
+				azi2: NaN,
+				m12: NaN,
+				M12: NaN,
+				M21: NaN,
+				S12: NaN
+			}, sig12, ssig12, csig12, B12, AB1, ssig2, csig2, tau12, s, c, serr, omg12, lam12, lon12, E, sbet2, cbet2, somg2, comg2, salp2, calp2, dn2, B22, AB2, J12, t, B42, salp12, calp12;
+			if (!outmask) outmask = STANDARD;
+			else if (outmask === 32768) outmask |= STANDARD;
+			outmask &= this.caps & OUT_MASK;
+			vals.lat1 = this.lat1;
+			vals.azi1 = this.azi1;
+			vals.lon1 = outmask & 32768 ? this.lon1 : AngNormalize(this.lon1);
+			if (arcmode) vals.a12 = s12_a12;
+			else vals.s12 = s12_a12;
+			if (!(arcmode || this.caps & 2048)) {
+				vals.a12 = NaN;
+				return vals;
+			}
+			B12 = 0;
+			AB1 = 0;
+			if (arcmode) {
+				sig12 = s12_a12 * degree;
+				t = sincosd(s12_a12);
+				ssig12 = t.s;
+				csig12 = t.c;
+			} else {
+				tau12 = s12_a12 / (this._b * (1 + this._A1m1));
+				s = Math.sin(tau12);
+				c = Math.cos(tau12);
+				B12 = -SinCosSeries(true, this._stau1 * c + this._ctau1 * s, this._ctau1 * c - this._stau1 * s, this._C1pa);
+				sig12 = tau12 - (B12 - this._B11);
+				ssig12 = Math.sin(sig12);
+				csig12 = Math.cos(sig12);
+				if (Math.abs(this.f) > .01) {
 					ssig2 = this._ssig1 * csig12 + this._csig1 * ssig12;
 					csig2 = this._csig1 * csig12 - this._ssig1 * ssig12;
-					dn2 = Math.sqrt(1 + this._k2 * m.sq(ssig2));
-					if (outmask & (g.DISTANCE | g.REDUCEDLENGTH | g.GEODESICSCALE)) {
-						if (arcmode || Math.abs(this.f) > .01) B12 = g.SinCosSeries(true, ssig2, csig2, this._C1a);
-						AB1 = (1 + this._A1m1) * (B12 - this._B11);
-					}
-					sbet2 = this._calp0 * ssig2;
-					cbet2 = m.hypot(this._salp0, this._calp0 * csig2);
-					if (cbet2 === 0) cbet2 = csig2 = g.tiny_;
-					salp2 = this._salp0;
-					calp2 = this._calp0 * csig2;
-					if (arcmode && outmask & g.DISTANCE) vals.s12 = this._b * ((1 + this._A1m1) * sig12 + AB1);
-					if (outmask & g.LONGITUDE) {
-						somg2 = this._salp0 * ssig2;
-						comg2 = csig2;
-						E = m.copysign(1, this._salp0);
-						omg12 = outmask & g.LONG_UNROLL ? E * (sig12 - (Math.atan2(ssig2, csig2) - Math.atan2(this._ssig1, this._csig1)) + (Math.atan2(E * somg2, comg2) - Math.atan2(E * this._somg1, this._comg1))) : Math.atan2(somg2 * this._comg1 - comg2 * this._somg1, comg2 * this._comg1 + somg2 * this._somg1);
-						lam12 = omg12 + this._A3c * (sig12 + (g.SinCosSeries(true, ssig2, csig2, this._C3a) - this._B31));
-						lon12 = lam12 / m.degree;
-						vals.lon2 = outmask & g.LONG_UNROLL ? this.lon1 + lon12 : m.AngNormalize(m.AngNormalize(this.lon1) + m.AngNormalize(lon12));
-					}
-					if (outmask & g.LATITUDE) vals.lat2 = m.atan2d(sbet2, this._f1 * cbet2);
-					if (outmask & g.AZIMUTH) vals.azi2 = m.atan2d(salp2, calp2);
-					if (outmask & (g.REDUCEDLENGTH | g.GEODESICSCALE)) {
-						B22 = g.SinCosSeries(true, ssig2, csig2, this._C2a);
-						AB2 = (1 + this._A2m1) * (B22 - this._B21);
-						J12 = (this._A1m1 - this._A2m1) * sig12 + (AB1 - AB2);
-						if (outmask & g.REDUCEDLENGTH) vals.m12 = this._b * (dn2 * (this._csig1 * ssig2) - this._dn1 * (this._ssig1 * csig2) - this._csig1 * csig2 * J12);
-						if (outmask & g.GEODESICSCALE) {
-							t = this._k2 * (ssig2 - this._ssig1) * (ssig2 + this._ssig1) / (this._dn1 + dn2);
-							vals.M12 = csig12 + (t * ssig2 - csig2 * J12) * this._ssig1 / this._dn1;
-							vals.M21 = csig12 - (t * this._ssig1 - this._csig1 * J12) * ssig2 / dn2;
-						}
-					}
-					if (outmask & g.AREA) {
-						B42 = g.SinCosSeries(false, ssig2, csig2, this._C4a);
-						if (this._calp0 === 0 || this._salp0 === 0) {
-							salp12 = salp2 * this.calp1 - calp2 * this.salp1;
-							calp12 = calp2 * this.calp1 + salp2 * this.salp1;
-						} else {
-							salp12 = this._calp0 * this._salp0 * (csig12 <= 0 ? this._csig1 * (1 - csig12) + ssig12 * this._ssig1 : ssig12 * (this._csig1 * ssig12 / (1 + csig12) + this._ssig1));
-							calp12 = m.sq(this._salp0) + m.sq(this._calp0) * this._csig1 * csig2;
-						}
-						vals.S12 = this._c2 * Math.atan2(salp12, calp12) + this._A4 * (B42 - this._B41);
-					}
-					if (!arcmode) vals.a12 = sig12 / m.degree;
-					return vals;
-				};
-				l.GeodesicLine.prototype.Position = function(s12, outmask) {
-					return this.GenPosition(false, s12, outmask);
-				};
-				l.GeodesicLine.prototype.ArcPosition = function(a12, outmask) {
-					return this.GenPosition(true, a12, outmask);
-				};
-				l.GeodesicLine.prototype.GenSetDistance = function(arcmode, s13_a13) {
-					if (arcmode) this.SetArc(s13_a13);
-					else this.SetDistance(s13_a13);
-				};
-				l.GeodesicLine.prototype.SetDistance = function(s13) {
-					var r;
-					this.s13 = s13;
-					r = this.GenPosition(false, this.s13, g.ARC);
-					this.a13 = 0 + r.a12;
-				};
-				l.GeodesicLine.prototype.SetArc = function(a13) {
-					var r;
-					this.a13 = a13;
-					r = this.GenPosition(true, this.a13, g.DISTANCE);
-					this.s13 = 0 + r.s12;
-				};
-			})(geodesic.Geodesic, geodesic.GeodesicLine, geodesic.Math);
-			(function(p, g, m, a) {
-				"use strict";
-				var transit = function(lon1, lon2) {
-					var lon12 = m.AngDiff(lon1, lon2).d;
-					lon1 = m.AngNormalize(lon1);
-					lon2 = m.AngNormalize(lon2);
-					return lon12 > 0 && (lon1 < 0 && lon2 >= 0 || lon1 > 0 && lon2 === 0) ? 1 : lon12 < 0 && lon1 >= 0 && lon2 < 0 ? -1 : 0;
-				}, transitdirect = function(lon1, lon2) {
-					lon1 = lon1 % 720;
-					lon2 = lon2 % 720;
-					return (0 <= lon2 && lon2 < 360 || lon2 < -360 ? 0 : 1) - (0 <= lon1 && lon1 < 360 || lon1 < -360 ? 0 : 1);
-				}, AreaReduceA = function(area, area0, crossings, reverse, sign) {
-					area.Remainder(area0);
-					if (crossings & 1) area.Add((area.Sum() < 0 ? 1 : -1) * area0 / 2);
-					if (!reverse) area.Negate();
-					if (sign) {
-						if (area.Sum() > area0 / 2) area.Add(-area0);
-						else if (area.Sum() <= -area0 / 2) area.Add(+area0);
-					} else if (area.Sum() >= area0) area.Add(-area0);
-					else if (area.Sum() < 0) area.Add(+area0);
-					return 0 + area.Sum();
-				}, AreaReduceB = function(area, area0, crossings, reverse, sign) {
-					area = m.remainder(area, area0);
-					if (crossings & 1) area += (area < 0 ? 1 : -1) * area0 / 2;
-					if (!reverse) area *= -1;
-					if (sign) {
-						if (area > area0 / 2) area -= area0;
-						else if (area <= -area0 / 2) area += area0;
-					} else if (area >= area0) area -= area0;
-					else if (area < 0) area += area0;
-					return 0 + area;
-				};
-				p.PolygonArea = function(geod, polyline) {
-					this._geod = geod;
-					this.a = this._geod.a;
-					this.f = this._geod.f;
-					this._area0 = 4 * Math.PI * geod._c2;
-					this.polyline = !polyline ? false : polyline;
-					this._mask = g.LATITUDE | g.LONGITUDE | g.DISTANCE | (this.polyline ? g.NONE : g.AREA | g.LONG_UNROLL);
-					if (!this.polyline) this._areasum = new a.Accumulator(0);
-					this._perimetersum = new a.Accumulator(0);
-					this.Clear();
-				};
-				p.PolygonArea.prototype.Clear = function() {
-					this.num = 0;
-					this._crossings = 0;
-					if (!this.polyline) this._areasum.Set(0);
-					this._perimetersum.Set(0);
-					this._lat0 = this._lon0 = this.lat = this.lon = NaN;
-				};
-				p.PolygonArea.prototype.AddPoint = function(lat, lon) {
-					var t;
-					if (this.num === 0) {
-						this._lat0 = this.lat = lat;
-						this._lon0 = this.lon = lon;
-					} else {
-						t = this._geod.Inverse(this.lat, this.lon, lat, lon, this._mask);
-						this._perimetersum.Add(t.s12);
-						if (!this.polyline) {
-							this._areasum.Add(t.S12);
-							this._crossings += transit(this.lon, lon);
-						}
-						this.lat = lat;
-						this.lon = lon;
-					}
-					++this.num;
-				};
-				p.PolygonArea.prototype.AddEdge = function(azi, s) {
-					var t;
-					if (this.num) {
-						t = this._geod.Direct(this.lat, this.lon, azi, s, this._mask);
-						this._perimetersum.Add(s);
-						if (!this.polyline) {
-							this._areasum.Add(t.S12);
-							this._crossings += transitdirect(this.lon, t.lon2);
-						}
-						this.lat = t.lat2;
-						this.lon = t.lon2;
-					}
-					++this.num;
-				};
-				p.PolygonArea.prototype.Compute = function(reverse, sign) {
-					var vals = { number: this.num }, t, tempsum;
-					if (this.num < 2) {
-						vals.perimeter = 0;
-						if (!this.polyline) vals.area = 0;
-						return vals;
-					}
-					if (this.polyline) {
-						vals.perimeter = this._perimetersum.Sum();
-						return vals;
-					}
-					t = this._geod.Inverse(this.lat, this.lon, this._lat0, this._lon0, this._mask);
-					vals.perimeter = this._perimetersum.Sum(t.s12);
-					tempsum = new a.Accumulator(this._areasum);
-					tempsum.Add(t.S12);
-					vals.area = AreaReduceA(tempsum, this._area0, this._crossings + transit(this.lon, this._lon0), reverse, sign);
-					return vals;
-				};
-				p.PolygonArea.prototype.TestPoint = function(lat, lon, reverse, sign) {
-					var vals = { number: this.num + 1 }, t, tempsum, crossings, i;
-					if (this.num === 0) {
-						vals.perimeter = 0;
-						if (!this.polyline) vals.area = 0;
-						return vals;
-					}
-					vals.perimeter = this._perimetersum.Sum();
-					tempsum = this.polyline ? 0 : this._areasum.Sum();
-					crossings = this._crossings;
-					for (i = 0; i < (this.polyline ? 1 : 2); ++i) {
-						t = this._geod.Inverse(i === 0 ? this.lat : lat, i === 0 ? this.lon : lon, i !== 0 ? this._lat0 : lat, i !== 0 ? this._lon0 : lon, this._mask);
-						vals.perimeter += t.s12;
-						if (!this.polyline) {
-							tempsum += t.S12;
-							crossings += transit(i === 0 ? this.lon : lon, i !== 0 ? this._lon0 : lon);
-						}
-					}
-					if (this.polyline) return vals;
-					vals.area = AreaReduceB(tempsum, this._area0, crossings, reverse, sign);
-					return vals;
-				};
-				p.PolygonArea.prototype.TestEdge = function(azi, s, reverse, sign) {
-					var vals = { number: this.num ? this.num + 1 : 0 }, t, tempsum, crossings;
-					if (this.num === 0) return vals;
-					vals.perimeter = this._perimetersum.Sum() + s;
-					if (this.polyline) return vals;
-					tempsum = this._areasum.Sum();
-					crossings = this._crossings;
-					t = this._geod.Direct(this.lat, this.lon, azi, s, this._mask);
-					tempsum += t.S12;
-					crossings += transitdirect(this.lon, t.lon2);
-					crossings += transit(t.lon2, this._lon0);
-					t = this._geod.Inverse(t.lat2, t.lon2, this._lat0, this._lon0, this._mask);
-					vals.perimeter += t.s12;
-					tempsum += t.S12;
-					vals.area = AreaReduceB(tempsum, this._area0, crossings, reverse, sign);
-					return vals;
-				};
-			})(geodesic.PolygonArea, geodesic.Geodesic, geodesic.Math, geodesic.Accumulator);
-			cb(geodesic);
-		})(function(geo) {
-			if (typeof module === "object" && module.exports) module.exports = geo;
-			else if (typeof define === "function" && define.amd) define("geographiclib-geodesic", [], function() {
-				return geo;
-			});
-			else window.geodesic = geo;
-		});
-	})))(), 1);
-	/** Karney geodesics via GeographicLib; antipodal inputs are supported. */
+					B12 = SinCosSeries(true, ssig2, csig2, this._C1a);
+					serr = (1 + this._A1m1) * (sig12 + (B12 - this._B11)) - s12_a12 / this._b;
+					sig12 = sig12 - serr / Math.sqrt(1 + this._k2 * sq(ssig2));
+					ssig12 = Math.sin(sig12);
+					csig12 = Math.cos(sig12);
+				}
+			}
+			ssig2 = this._ssig1 * csig12 + this._csig1 * ssig12;
+			csig2 = this._csig1 * csig12 - this._ssig1 * ssig12;
+			dn2 = Math.sqrt(1 + this._k2 * sq(ssig2));
+			if (outmask & 13317) {
+				if (arcmode || Math.abs(this.f) > .01) B12 = SinCosSeries(true, ssig2, csig2, this._C1a);
+				AB1 = (1 + this._A1m1) * (B12 - this._B11);
+			}
+			sbet2 = this._calp0 * ssig2;
+			cbet2 = hypot(this._salp0, this._calp0 * csig2);
+			if (cbet2 === 0) cbet2 = csig2 = tiny_;
+			salp2 = this._salp0;
+			calp2 = this._calp0 * csig2;
+			if (arcmode && outmask & 1025) vals.s12 = this._b * ((1 + this._A1m1) * sig12 + AB1);
+			if (outmask & 264) {
+				somg2 = this._salp0 * ssig2;
+				comg2 = csig2;
+				E = copysign(1, this._salp0);
+				omg12 = outmask & 32768 ? E * (sig12 - (Math.atan2(ssig2, csig2) - Math.atan2(this._ssig1, this._csig1)) + (Math.atan2(E * somg2, comg2) - Math.atan2(E * this._somg1, this._comg1))) : Math.atan2(somg2 * this._comg1 - comg2 * this._somg1, comg2 * this._comg1 + somg2 * this._somg1);
+				lam12 = omg12 + this._A3c * (sig12 + (SinCosSeries(true, ssig2, csig2, this._C3a) - this._B31));
+				lon12 = lam12 / degree;
+				vals.lon2 = outmask & 32768 ? this.lon1 + lon12 : AngNormalize(AngNormalize(this.lon1) + AngNormalize(lon12));
+			}
+			if (outmask & 128) vals.lat2 = atan2d(sbet2, this._f1 * cbet2);
+			if (outmask & 512) vals.azi2 = atan2d(salp2, calp2);
+			if (outmask & 12293) {
+				B22 = SinCosSeries(true, ssig2, csig2, this._C2a);
+				AB2 = (1 + this._A2m1) * (B22 - this._B21);
+				J12 = (this._A1m1 - this._A2m1) * sig12 + (AB1 - AB2);
+				if (outmask & 4101) vals.m12 = this._b * (dn2 * (this._csig1 * ssig2) - this._dn1 * (this._ssig1 * csig2) - this._csig1 * csig2 * J12);
+				if (outmask & 8197) {
+					t = this._k2 * (ssig2 - this._ssig1) * (ssig2 + this._ssig1) / (this._dn1 + dn2);
+					vals.M12 = csig12 + (t * ssig2 - csig2 * J12) * this._ssig1 / this._dn1;
+					vals.M21 = csig12 - (t * this._ssig1 - this._csig1 * J12) * ssig2 / dn2;
+				}
+			}
+			if (outmask & 16400) {
+				B42 = SinCosSeries(false, ssig2, csig2, this._C4a);
+				if (this._calp0 === 0 || this._salp0 === 0) {
+					salp12 = salp2 * this.calp1 - calp2 * this.salp1;
+					calp12 = calp2 * this.calp1 + salp2 * this.salp1;
+				} else {
+					salp12 = this._calp0 * this._salp0 * (csig12 <= 0 ? this._csig1 * (1 - csig12) + ssig12 * this._ssig1 : ssig12 * (this._csig1 * ssig12 / (1 + csig12) + this._ssig1));
+					calp12 = sq(this._salp0) + sq(this._calp0) * this._csig1 * csig2;
+				}
+				vals.S12 = this._c2 * Math.atan2(salp12, calp12) + this._A4 * (B42 - this._B41);
+			}
+			if (!arcmode) vals.a12 = sig12 / degree;
+			return vals;
+		}
+		Position(s12, outmask = 0) {
+			return this.GenPosition(false, s12, outmask);
+		}
+		ArcPosition(a12, outmask = 0) {
+			return this.GenPosition(true, a12, outmask);
+		}
+		GenSetDistance(arcmode, s13_a13) {
+			if (arcmode) this.SetArc(s13_a13);
+			else this.SetDistance(s13_a13);
+		}
+		SetDistance(s13) {
+			let r;
+			this.s13 = s13;
+			r = this.GenPosition(false, this.s13, 64);
+			this.a13 = 0 + r.a12;
+		}
+		SetArc(a13) {
+			let r;
+			this.a13 = a13;
+			r = this.GenPosition(true, this.a13, DISTANCE);
+			this.s13 = 0 + r.s12;
+		}
+	};
+	// src-gis/core/EllipsoidGeodesic.ts
+	/** Internal TypeScript Karney geodesics; antipodal inputs are supported. */
 	var EllipsoidGeodesic = class {
 		ellipsoid;
 		start = new Cartographic();
@@ -13808,7 +11906,7 @@
 		}
 		createGeodesic(e) {
 			if (e.x !== e.y) throw new RangeError("Geodesics require an ellipsoid of revolution about Z");
-			return new import_geographiclib_geodesic_min.default.Geodesic.Geodesic(e.x, (e.x - e.z) / e.x);
+			return new Geodesic(e.x, (e.x - e.z) / e.x);
 		}
 		setEndPoints(start, end) {
 			this.start = start.clone().validate();
@@ -13822,6 +11920,11 @@
 			this.surfaceDistance = r.s12;
 			this.startHeading = r.azi1 * Math.PI / 180;
 			this.endHeading = r.azi2 * Math.PI / 180;
+			if (![
+				this.surfaceDistance,
+				this.startHeading,
+				this.endHeading
+			].every(Number.isFinite)) throw new RangeError("Geodesic solver could not produce finite properties");
 			return this;
 		}
 		interpolateUsingSurfaceDistance(distance, result) {
@@ -15050,6 +13153,7 @@
 	exports.ConvexHull = ConvexHull;
 	exports.Curve = Curve;
 	exports.DEGREES_PER_RADIAN = DEGREES_PER_RADIAN;
+	exports.Decimal = Decimal;
 	exports.Delaunator = Delaunator;
 	exports.Delaunay = Delaunay;
 	exports.DelaunaySlow = DelaunaySlow;

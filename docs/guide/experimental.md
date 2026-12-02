@@ -23,7 +23,7 @@ const intersection = solid.intersect(moved);
 const difference = solid.sub(moved); // subtract 为同义方法
 ```
 
-HVec3 为可变三维向量，分量始终为 Decimal；不要先把长十进制字符串转成 number。Decimal 精度由 decimal.js 配置（默认 20 位有效数字），更改全局精度会影响后续运算。零向量归一化保持零，除零和维度不匹配抛错。`toJSON` 输出字符串以保留精度。
+HVec3 为可变三维向量，分量始终为 Decimal；不要先把长十进制字符串转成 number。Decimal 来自 `@xort/cga` 内部 BigInt 内核（默认 20 位有效数字），用 `Decimal.set({ precision: 50 })` 配置，更改全局精度会影响后续运算；需要恢复原配置，尤其是在共享演示或应用中。有限十进制子集、范围和迁移见[内部算法](./internal-algorithms.md)。零向量归一化保持零，除零和维度不匹配抛错。`toJSON` 输出字符串以保留精度。
 
 `Robust.Vec` 支持任意维度点积、加减和长度，叉积限定三维。`Robust.Plane` 使用单位法线及 `n·p+w=0`。
 
@@ -61,7 +61,7 @@ console.log(geodesic.surfaceDistance); // 约 20003931.459 米
 const halfway = geodesic.interpolateUsingFraction(0.5);
 ```
 
-椭球中心没有唯一经纬度，反算返回 undefined。测地线使用 [GeographicLib](https://geographiclib.sourceforge.io/html/js/) 的 Karney 实现，覆盖对跖点；要求绕 Z 轴的旋转椭球，距离忽略起终点高度。任意非有限输入会被拒绝。
+椭球中心没有唯一经纬度，反算返回 undefined。测地线使用仓库内严格类型的 [Karney TS 移植](./internal-algorithms.md)，不依赖 GeographicLib npm 包，覆盖对跖点；要求绕 Z 轴的旋转椭球，距离忽略起终点高度。任意非有限输入会被拒绝。
 
 `GeographicTilingScheme` 默认 2×1 根瓦片、全球经纬范围，Y 从北往南。`tileXYToRectangle`、`positionToTileXY` 校验坐标/层数；日期变更线范围使用 west>east 表示。高层数用 `2**level`，超过安全整数范围报错。
 

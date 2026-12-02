@@ -4,7 +4,7 @@
 
 | 层 | 职责 |
 | --- | --- |
-| `src/math` | 数值类型；HVec3 使用 Decimal |
+| `src/math` | 数值类型；内部 BigInt Decimal 支撑 HVec3 / Robust / CSG |
 | `src/struct/3d` | 几何数据、固定顶点、统一查询、路径和 Shape |
 | `src/alg/queries.ts` | 线性约束、三角形、包围盒和圆体内核 |
 | `src/alg/curved.ts` | 圆弧多项式候选、自适应界、圆盘 GJK |
@@ -33,3 +33,7 @@ CI 的库验证覆盖 Linux/Windows 和 Node.js 22/24/26；浏览器任务运行
 每轮先同步版本规划、README、CHANGELOG、迁移、API 和验收表，再提交。规则与百进制递增见[发布指南](./releasing.md)。
 
 全部可操作案例见[算法交互示例](./playground.md)和[公开入口覆盖表](./demo-coverage.md)。本轮内核范围与复杂度见[自有多边形内核](./polygon-kernels.md)。
+
+## 算法实现约束
+
+核心算法全部为内部 TypeScript，核心包零运行时依赖。`algorithms:check` 校验源码导入、旧 JS/WASM 和依赖声明；核心构建检查实际模块图；`package:check` 实际安装 tarball 并确认没有拉取任何运行时子包。可选 Three.js 仅进入显示适配器，GPU 源码保持 GLSL。[内部内核、来源和适用范围](./internal-algorithms.md)。

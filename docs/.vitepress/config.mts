@@ -25,6 +25,7 @@ export default defineConfig({
                     { text: '全部示例覆盖', link: '/guide/demo-coverage' },
                     { text: '方法级示例登记', link: '/guide/method-coverage' },
                     { text: '自有多边形内核', link: '/guide/polygon-kernels' },
+                    { text: '内部算法与零依赖', link: '/guide/internal-algorithms' },
                     { text: '依赖与工具升级', link: '/guide/upgrades-0.1.2' },
                     { text: '接口与算法', link: '/guide/api' },
                     { text: '架构', link: '/guide/architecture' },

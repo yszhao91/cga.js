@@ -1,15 +1,15 @@
-import GeographicLib from 'geographiclib-geodesic';
+import { Geodesic } from '../math/geodesic/kernel';
 import { Cartographic } from './Cartographic';
 import { Ellipsoid } from '../math/ellipsoid';
 
-/** Karney geodesics via GeographicLib; antipodal inputs are supported. */
+/** Internal TypeScript Karney geodesics; antipodal inputs are supported. */
 export class EllipsoidGeodesic {
     start = new Cartographic();
     end = new Cartographic();
     surfaceDistance = 0;
     startHeading = 0;
     endHeading = 0;
-    private geodesic: InstanceType<typeof GeographicLib.Geodesic.Geodesic>;
+    private geodesic: Geodesic;
     constructor(
         public ellipsoid: Ellipsoid = Ellipsoid.WGS84,
         start?: Cartographic,
@@ -21,7 +21,7 @@ export class EllipsoidGeodesic {
     private createGeodesic(e: Ellipsoid) {
         if (e.x !== e.y)
             throw new RangeError('Geodesics require an ellipsoid of revolution about Z');
-        return new GeographicLib.Geodesic.Geodesic(e.x, (e.x - e.z) / e.x);
+        return new Geodesic(e.x, (e.x - e.z) / e.x);
     }
     setEndPoints(start: Cartographic, end: Cartographic) {
         this.start = start.clone().validate();
@@ -41,6 +41,8 @@ export class EllipsoidGeodesic {
         this.surfaceDistance = r.s12!;
         this.startHeading = (r.azi1! * Math.PI) / 180;
         this.endHeading = (r.azi2! * Math.PI) / 180;
+        if (![this.surfaceDistance, this.startHeading, this.endHeading].every(Number.isFinite))
+            throw new RangeError('Geodesic solver could not produce finite properties');
         return this;
     }
     interpolateUsingSurfaceDistance(distance: number, result?: Cartographic) {

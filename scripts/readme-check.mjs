@@ -14,7 +14,7 @@ try {
         execFileSync(process.execPath, [file], { cwd: root, stdio: 'pipe' });
         count++;
     }
-    if (count < 5) throw new Error('Expected all runnable README examples');
+    if (count < 6) throw new Error('Expected all runnable README examples');
     console.log(
         `README examples: ${count} Node.js ESM/CJS snippets executed against package exports`,
     );

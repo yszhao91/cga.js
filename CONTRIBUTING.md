@@ -13,3 +13,5 @@
 新增公开算法入口必须在 docs/.vitepress/theme/demos 中提供真实可操作示例，并运行 `npm run demos:check -- --write` 同步覆盖表。所有页面示例展示与执行同一段代码，浏览器检查要求参数变化确实改变画布。旧 Clipper 与 Earcut 不再参与构建，三角剖分及平面布尔改动需通过自有内核的解析和独立参考数据测试。
 
 README 场景图片由 `npm run docs:screenshots` 从实际构建生成。修改计算或演示源码后需要刷新截图；`media:check` 验证来源指纹、图片和链接。`api:check` 记录类自身方法的独立示例标签与共享查询，不能把入口覆盖当成全部方法都已逐项演示。
+
+算法必须由内部 TypeScript 实现，禁止增加外部算法运行时依赖。保留移植来源与许可证；新增实现必须提供独立参考或解析校验。运行 `npm run algorithms:check`，核心打包的依赖图与 tarball 零依赖安装同样是门禁。

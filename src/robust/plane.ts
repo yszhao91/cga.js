@@ -1,5 +1,5 @@
 import type { Vec } from './vec';
-import type Decimal from 'decimal.js';
+import type Decimal from '../math/Decimal';
 
 /** n·p + w = 0; normals are normalized on construction. */
 export class Plane {

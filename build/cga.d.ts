@@ -1,5 +1,3 @@
-import Decimal from 'decimal.js';
-
 declare class Quat {
     _x: number;
     _y: number;
@@ -2283,6 +2281,72 @@ declare function simplifyPolygon(points: Vec3[], normal?: Vec3): Vec3[][];
 /** Restore owned geometry from plain data. Never trusts a serialized prototype. */
 declare function geometryFromJSON(data: GeometryData): GeometryQuery<any>;
 
+/** Decimal arithmetic owned by cga.js: signed BigInt coefficient × 10^exponent. */
+type DecimalValue = Decimal | string | number | bigint | {
+    toString(): string;
+};
+interface DecimalConfig {
+    precision?: number;
+    /** 0 up, 1 down, 2 ceil, 3 floor, 4 half-up, 5 half-down,
+     * 6 half-even, 7 half-ceil, 8 half-floor. */
+    rounding?: number;
+}
+/** Finite decimal subset used by HVec3, Robust and CSG.
+ * Constructors preserve input digits; arithmetic rounds to configured significant digits.
+ * Instances are immutable. Unsupported/non-finite inputs and division by zero throw.
+ */
+declare class Decimal {
+    static precision: number;
+    static rounding: number;
+    static readonly ROUND_UP = 0;
+    static readonly ROUND_DOWN = 1;
+    static readonly ROUND_CEIL = 2;
+    static readonly ROUND_FLOOR = 3;
+    static readonly ROUND_HALF_UP = 4;
+    static readonly ROUND_HALF_DOWN = 5;
+    static readonly ROUND_HALF_EVEN = 6;
+    static readonly ROUND_HALF_CEIL = 7;
+    static readonly ROUND_HALF_FLOOR = 8;
+    private coefficient;
+    private exponent;
+    constructor(value?: DecimalValue);
+    static set(config: DecimalConfig): typeof Decimal;
+    static config(config: DecimalConfig): typeof Decimal;
+    static isDecimal(value: unknown): value is Decimal;
+    private normalize;
+    private static make;
+    add(value: DecimalValue): Decimal;
+    plus(value: DecimalValue): Decimal;
+    sub(value: DecimalValue): Decimal;
+    minus(value: DecimalValue): Decimal;
+    mul(value: DecimalValue): Decimal;
+    times(value: DecimalValue): Decimal;
+    div(value: DecimalValue): Decimal;
+    dividedBy(value: DecimalValue): Decimal;
+    sqrt(): Decimal;
+    negated(): Decimal;
+    neg(): Decimal;
+    abs(): Decimal;
+    comparedTo(value: DecimalValue): number;
+    cmp(value: DecimalValue): number;
+    eq(value: DecimalValue): boolean;
+    equals(value: DecimalValue): boolean;
+    lt(value: DecimalValue): boolean;
+    lte(value: DecimalValue): boolean;
+    gt(value: DecimalValue): boolean;
+    gte(value: DecimalValue): boolean;
+    isZero(): boolean;
+    isNegative(): boolean;
+    isPositive(): boolean;
+    isFinite(): boolean;
+    isNaN(): boolean;
+    toNumber(): number;
+    toString(): string;
+    toFixed(decimalPlaces?: number, rounding?: number): string;
+    toJSON(): string;
+    valueOf(): string;
+}
+
 interface IHVec2 {
     x: Decimal;
     y: Decimal;
@@ -2298,7 +2362,7 @@ declare class HVec3 implements IHVec3 {
     x: Decimal;
     y: Decimal;
     z: Decimal;
-    constructor(x?: Decimal.Value, y?: Decimal.Value, z?: Decimal.Value);
+    constructor(x?: DecimalValue, y?: DecimalValue, z?: DecimalValue);
     static isVec3(v: unknown): v is IHVec3;
     get isVec3(): boolean;
     static get Up(): HVec3;
@@ -2306,9 +2370,9 @@ declare class HVec3 implements IHVec3 {
     static get UnitX(): HVec3;
     static get UnitY(): HVec3;
     static get UnitZ(): HVec3;
-    set(x: Decimal.Value, y: Decimal.Value, z: Decimal.Value): this;
-    setScalar(s: Decimal.Value): this;
-    setComponent(index: number, value: Decimal.Value): this;
+    set(x: DecimalValue, y: DecimalValue, z: DecimalValue): this;
+    setScalar(s: DecimalValue): this;
+    setComponent(index: number, value: DecimalValue): this;
     getComponent(index: number): Decimal;
     copy(v: IHVec3): this;
     clone(): HVec3;
@@ -2316,15 +2380,15 @@ declare class HVec3 implements IHVec3 {
     addVecs(a: IHVec3, b: IHVec3): this;
     sub(v: IHVec3, w?: IHVec3): this;
     subVecs(a: IHVec3, b: IHVec3): this;
-    multiplyScalar(s: Decimal.Value): this;
-    divideScalar(s: Decimal.Value): this;
+    multiplyScalar(s: DecimalValue): this;
+    divideScalar(s: DecimalValue): this;
     cross(v: IHVec3, w?: IHVec3): this;
     crossVecs(a: IHVec3, b: IHVec3): this;
     dot(v: IHVec3): Decimal;
     lengthSq(): Decimal;
     length(): Decimal;
     normalize(): this;
-    lerp(v: IHVec3, alpha: Decimal.Value): this;
+    lerp(v: IHVec3, alpha: DecimalValue): this;
     distanceTo(v: IHVec3): Decimal;
     equals(v: IHVec3): boolean;
     toArray(): Decimal[];
@@ -2333,7 +2397,7 @@ declare class HVec3 implements IHVec3 {
 
 declare class Vec {
     _data: Decimal[];
-    constructor(...values: Decimal.Value[]);
+    constructor(...values: DecimalValue[]);
     get dim(): number;
     check(v: Vec): boolean;
     private requireDimension;
@@ -2341,7 +2405,7 @@ declare class Vec {
     clone(): Vec;
     add(v: Vec): this;
     sub(v: Vec): this;
-    multiplyScalar(s: Decimal.Value): this;
+    multiplyScalar(s: DecimalValue): this;
     cross(v: Vec): this;
     get extentSq(): Decimal;
     get extent(): Decimal;
@@ -2386,7 +2450,7 @@ declare class Polygon {
     normal: HVec3;
     vertices: HVec3[];
     readonly epsilon: Decimal;
-    constructor(vertices?: readonly HVec3[], epsilon?: Decimal.Value);
+    constructor(vertices?: readonly HVec3[], epsilon?: DecimalValue);
     calcPlane(): this;
     flip(): this;
     classifyVertex(v: HVec3): Side.COPLANAR | Side.FRONT | Side.BACK;
@@ -2639,7 +2703,7 @@ declare class Rectangle {
     southeast(result?: Cartographic): Cartographic;
 }
 
-/** Karney geodesics via GeographicLib; antipodal inputs are supported. */
+/** Internal TypeScript Karney geodesics; antipodal inputs are supported. */
 declare class EllipsoidGeodesic {
     ellipsoid: Ellipsoid;
     start: Cartographic;
@@ -3175,5 +3239,5 @@ declare class DelaunaySlow {
     contains(tri: Vec3[], p: Vec3): number[] | null;
 }
 
-export { ArrayObject, BSP$1 as BSP, BTree, Box, BufferAttribute, BufferGeometry, index_d$2 as CSG, Capsule, Circle, ClipType, Color, ConvexHull, Curve, DEGREES_PER_RADIAN, Delaunator, Delaunay, DelaunaySlow, Disk, Distance, EndType, Euler, EventHandler, Extrude, Float32BufferAttribute, Float64BufferAttribute, Frustum, index_d as GIS, HVec3, index_d$1 as IK, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntersectType, JoinType, KdTree, Line, Mat3, Mat4, MeshTool, ONE_OVER_PI, ONE_OVER_TWO_PI, Orientation, PI, PI_OVER_FOUR, PI_OVER_SIX, PI_OVER_THREE, PI_OVER_TWO, PI_TWO, Path, Plane$1 as Plane, Point, PolyTree, Polygon$1 as Polygon, Polyline, QuadTree, Quat, QuadTree as QuatTree, RADIANS_PER_ARCSECOND, RADIANS_PER_DEGREE, Ray, Rectangle$1 as Rectangle, index_d$3 as Robust, Segment, Shape, Sphere, THREE_PI_OVER_TWO, ToDegrees, Tree, Triangle, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Vec2, Vec3, Vec4, Voronoi, angle, applyMatrix4, applyQuat, approximateEqual, boundingBox, calcCircleFromThreePoint, calculateVolume, ceilPowerOfTwo, circle, circleDistance, clamp, classify, cleanPolygon, clipPolygons, clone, closestPair, compose, convexHull, convexHull3D, delta4, delta5, delta6, delta7, delta8, delta9, disk, diskDistance, distance, euler, extrude, extrudeNext, extrudeToGeometryBuffer, extrude_obsolete, flat, floorPowerOfTwo, forall, geometryFromJSON, intersects, isInOnePlane, isPowerOfTwo, lerp, line, linkSide, linkSides, linkToGeometry, linksToGeometry, m3, m4, offsetPaths, pointsCollinear, projectOnPlane, quat, randFloat, randInt, recognitionPlane, reverseOnPlane, rotate, rotateByUnitVectors, scale, segment, sign, simplifyPointList, simplifyPolygon, smootherstep, smoothstep, splitPlaneGeometry, toFixed, toFixedAry, toGeometryBuffer, toRadians, translate, triangulation, unique, v2, v3, v4, vecs, vectorCompare };
-export type { AxisPlane, CatmullRomOptions, ConvexHull3DResult, CurvedQueryOptions, DistanceParameter, DistanceResult, EventListener, GeometryData, GeometryKind, GeometryQuery, IBufferGeometry, IDistanceResut, IExtrudeOptions, IExtrudeOptionsEx, IExtrudeOptionsNext, IGeometry, IHVec2, IHVec3, IHVec4, ILinkSideOption, ILinkSideOptions, ITriangulationOption, IVec2, IVec3, IVec4, IntersectResult, MeshSplitOptions, PolyNode };
+export { ArrayObject, BSP$1 as BSP, BTree, Box, BufferAttribute, BufferGeometry, index_d$2 as CSG, Capsule, Circle, ClipType, Color, ConvexHull, Curve, DEGREES_PER_RADIAN, Decimal, Delaunator, Delaunay, DelaunaySlow, Disk, Distance, EndType, Euler, EventHandler, Extrude, Float32BufferAttribute, Float64BufferAttribute, Frustum, index_d as GIS, HVec3, index_d$1 as IK, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntersectType, JoinType, KdTree, Line, Mat3, Mat4, MeshTool, ONE_OVER_PI, ONE_OVER_TWO_PI, Orientation, PI, PI_OVER_FOUR, PI_OVER_SIX, PI_OVER_THREE, PI_OVER_TWO, PI_TWO, Path, Plane$1 as Plane, Point, PolyTree, Polygon$1 as Polygon, Polyline, QuadTree, Quat, QuadTree as QuatTree, RADIANS_PER_ARCSECOND, RADIANS_PER_DEGREE, Ray, Rectangle$1 as Rectangle, index_d$3 as Robust, Segment, Shape, Sphere, THREE_PI_OVER_TWO, ToDegrees, Tree, Triangle, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Vec2, Vec3, Vec4, Voronoi, angle, applyMatrix4, applyQuat, approximateEqual, boundingBox, calcCircleFromThreePoint, calculateVolume, ceilPowerOfTwo, circle, circleDistance, clamp, classify, cleanPolygon, clipPolygons, clone, closestPair, compose, convexHull, convexHull3D, delta4, delta5, delta6, delta7, delta8, delta9, disk, diskDistance, distance, euler, extrude, extrudeNext, extrudeToGeometryBuffer, extrude_obsolete, flat, floorPowerOfTwo, forall, geometryFromJSON, intersects, isInOnePlane, isPowerOfTwo, lerp, line, linkSide, linkSides, linkToGeometry, linksToGeometry, m3, m4, offsetPaths, pointsCollinear, projectOnPlane, quat, randFloat, randInt, recognitionPlane, reverseOnPlane, rotate, rotateByUnitVectors, scale, segment, sign, simplifyPointList, simplifyPolygon, smootherstep, smoothstep, splitPlaneGeometry, toFixed, toFixedAry, toGeometryBuffer, toRadians, translate, triangulation, unique, v2, v3, v4, vecs, vectorCompare };
+export type { AxisPlane, CatmullRomOptions, ConvexHull3DResult, CurvedQueryOptions, DecimalConfig, DecimalValue, DistanceParameter, DistanceResult, EventListener, GeometryData, GeometryKind, GeometryQuery, IBufferGeometry, IDistanceResut, IExtrudeOptions, IExtrudeOptionsEx, IExtrudeOptionsNext, IGeometry, IHVec2, IHVec3, IHVec4, ILinkSideOption, ILinkSideOptions, ITriangulationOption, IVec2, IVec3, IVec4, IntersectResult, MeshSplitOptions, PolyNode };

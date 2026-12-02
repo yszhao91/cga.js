@@ -1,6 +1,6 @@
 # 算法示例覆盖清单（0.1.3）
 
-由 `npm run demos:check` 从实际包导出和示例目录生成。94 个可交互案例覆盖 183 个公开计算入口、类/命名空间及 GLSL 模块。常量、类型声明、简单属性访问和每个类的重载不单独计数；几何距离案例另覆盖全部 **15 × 15 = 225** 种有序组合。这里表示入口有示例，数值正确性仍由解析、随机与退化测试验证。
+由 `npm run demos:check` 从实际包导出和示例目录生成。94 个可交互案例覆盖 184 个公开计算入口、类/命名空间及 GLSL 模块。常量、类型声明、简单属性访问和每个类的重载不单独计数；几何距离案例另覆盖全部 **15 × 15 = 225** 种有序组合。这里表示入口有示例，数值正确性仍由解析、随机与退化测试验证。
 
 新增公开入口却没有示例时，检查会失败。浏览器检查会逐例运行、修改数值参数并重置，同时验证全部几何组合。
 
@@ -17,6 +17,7 @@
 | `Color` | [颜色混合与色彩空间](./playground.html#color) |
 | `ConvexHull` | [共面点集凸包](./playground.html#convex-hull) |
 | `Curve` | [Catmull–Rom 曲线](./playground.html#curve-catmull) |
+| `Decimal` | [任意精度向量与平面投影](./playground.html#precision-projection) |
 | `Delaunator` | [Delaunay 三角网 · Delaunator](./playground.html#delaunay-delaunator) |
 | `Delaunay` | [Delaunay 三角网 · Delaunay](./playground.html#delaunay-delaunay) · [Voronoi 单元、邻居与最近站点](./playground.html#voronoi) |
 | `DelaunaySlow` | [Delaunay 三角网 · DelaunaySlow](./playground.html#delaunay-delaunayslow) |

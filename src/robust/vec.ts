@@ -1,8 +1,8 @@
-import Decimal from 'decimal.js';
+import Decimal, { type DecimalValue } from '../math/Decimal';
 
 export class Vec {
     _data: Decimal[];
-    constructor(...values: Decimal.Value[]) {
+    constructor(...values: DecimalValue[]) {
         this._data = values.map((v) => new Decimal(v));
         if (this._data.some((v) => !v.isFinite()))
             throw new RangeError('Components must be finite');
@@ -33,7 +33,7 @@ export class Vec {
         this._data = this._data.map((x, i) => x.sub(v._data[i]));
         return this;
     }
-    multiplyScalar(s: Decimal.Value) {
+    multiplyScalar(s: DecimalValue) {
         this._data = this._data.map((x) => x.mul(s));
         return this;
     }

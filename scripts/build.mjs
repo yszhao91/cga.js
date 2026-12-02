@@ -6,6 +6,7 @@ import { build } from 'vite';
 import { rollup } from 'rollup';
 import { dts } from 'rollup-plugin-dts';
 import './clean.cjs';
+import { internalAlgorithmPlugin } from './algorithm-policy.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const entry = path.join(root, 'src/index.ts');
@@ -20,6 +21,7 @@ const shared = {
     configFile: false,
     root,
     logLevel: 'warn',
+    plugins: [internalAlgorithmPlugin(root)],
     build: { target: 'es2022', minify: false },
 };
 await build({
@@ -37,6 +39,7 @@ await build({
 });
 await build({
     ...shared,
+    plugins: [], // Optional display adapter keeps Three.js external; source policy restricts imports.
     build: {
         ...shared.build,
         outDir: 'dist',

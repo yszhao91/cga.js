@@ -20,7 +20,7 @@
 1. 先维护 `.release/plan.json` 的范围、前一版本、计划版本与缺口状态。
 2. 提前同步 package.json、lockfile、README、CHANGELOG、迁移说明、API 文档、版本状态和缺口清单。历史版本记录保留。
 3. 完成实现和测试后，逐项附上证据，再把缺口状态改为 done。
-4. 全部缺口完成后将计划状态改为 ready，运行 `npm run verify` 与 `npm run release:check -- --complete`。
+4. 全部缺口完成后将计划状态改为 ready，确认算法由内部 TS 实现、核心零运行时依赖，运行 `npm run algorithms:check` 和 `npm run verify` 与 `npm run release:check -- --complete`。
 5. 检查作者身份与代码差异，提交源码、文档和构建产物，再推送并等待 CI。
 
 ## 发布与核验

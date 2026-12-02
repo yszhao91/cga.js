@@ -80,3 +80,5 @@ export * from './struct/data/ArrayObject';
 export * from './alg/extrude/extrude';
 export * from './alg/segmentset';
 export * from './alg/delaunayslow';
+
+export { default as Decimal, type DecimalValue, type DecimalConfig } from './math/Decimal';

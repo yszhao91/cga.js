@@ -100,7 +100,7 @@ const signed = plane.signedDistanceToPoint(v3(0, 0, 5)); // 3
 
 ## 数值与边界
 
-主几何查询使用 JavaScript 浮点数；HVec3 / Robust / CSG 使用 Decimal。几何尺度差异很大时，先平移或缩放输入。求交与分类使用容差，不是精确算术谓词；`delta4 = 1e-4` 仍用于旧平面分类 API。
+主几何查询使用 JavaScript 浮点数；HVec3 / Robust / CSG 使用内部 BigInt Decimal，可从主入口导入 `Decimal` 与 `DecimalValue`；用 `Decimal.set` 配置有效位与舍入。[支持范围与迁移](./internal-algorithms.md)。几何尺度差异很大时，先平移或缩放输入。求交与分类使用容差，不是精确算术谓词；`delta4 = 1e-4` 仍用于旧平面分类 API。
 
 空折线、空包围盒、不合法平面或不足以定义唯一平面的点集会抛出 `RangeError`。点集凸包的空、单点和共线输入分别返回空数组、单点和两个极端点。
 

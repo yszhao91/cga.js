@@ -45,6 +45,16 @@ try {
     ]);
     if (fs.existsSync(path.join(directory, 'node_modules/three')))
         throw new Error('Core unexpectedly installed optional Three.js');
+    const installedLock = JSON.parse(
+        fs.readFileSync(path.join(directory, 'package-lock.json'), 'utf8'),
+    );
+    const runtimePackages = Object.keys(installedLock.packages).filter((key) =>
+        key.startsWith('node_modules/'),
+    );
+    if (runtimePackages.length !== 1 || runtimePackages[0] !== 'node_modules/@xort/cga')
+        throw new Error(
+            'Core installation pulled external runtime packages: ' + runtimePackages.join(', '),
+        );
     const smoke = `const {v3,Segment,distance,HVec3,IK,GIS,Shape,geometryFromJSON}=c;if(distance(v3(1,2,0),new Segment(v3(),v3(4,0,0))).distance!==2)throw Error('Distance failed');if(new HVec3('0.1',0,0).add(new HVec3('0.2',0,0)).x.toString()!=='0.3')throw Error('Decimal failed');if(!new IK.CCDSolver().solve(IK.Skeleton.fromPoints([v3(),v3(1,0,0),v3(2,0,0)]),v3(1,1,0)).converged)throw Error('IK failed');if(Math.abs(GIS.GVec3.fromDegrees(90,0).y-6378137)>1e-8)throw Error('GIS failed');`;
     fs.writeFileSync(
         path.join(directory, 'consumer.mjs'),

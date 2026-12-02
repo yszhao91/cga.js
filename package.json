@@ -18,7 +18,7 @@
         "format:check": "node scripts/format.mjs",
         "prepublishOnly": "npm run release:check -- --complete && npm run verify",
         "release:check": "node scripts/release-check.mjs",
-        "verify": "npm run release:check && npm run source:check && npm run typecheck && npm run docs:typecheck && npm run format:check && npm test && npm run readme:check && npm run demos:check && npm run api:check && npm run media:check && npm run docs:build && npm run build:demo && npm run browser:check && npm audit && npm pack --dry-run && npm run package:check",
+        "verify": "npm run release:check && npm run source:check && npm run algorithms:check && npm run typecheck && npm run docs:typecheck && npm run format:check && npm test && npm run readme:check && npm run demos:check && npm run api:check && npm run media:check && npm run docs:build && npm run build:demo && npm run browser:check && npm audit && npm pack --dry-run && npm run package:check",
         "source:check": "node scripts/source-check.mjs",
         "browser:check": "node scripts/browser-check.mjs",
         "package:check": "node scripts/package-check.mjs",
@@ -28,7 +28,8 @@
         "docs:screenshots": "npm run docs:build && node scripts/capture-demos.mjs && npm run docs:build",
         "media:check": "node scripts/media-check.mjs",
         "api:check": "node scripts/api-methods.mjs",
-        "readme:check": "node scripts/readme-check.mjs"
+        "readme:check": "node scripts/readme-check.mjs",
+        "algorithms:check": "node scripts/algorithm-check.mjs"
     },
     "private": false,
     "repository": {
@@ -49,10 +50,6 @@
         "gis"
     ],
     "license": "MIT",
-    "dependencies": {
-        "decimal.js": "^10.6.0",
-        "geographiclib-geodesic": "2.2.0"
-    },
     "devDependencies": {
         "@types/node": "26.6.11",
         "@types/three": "0.187.0",

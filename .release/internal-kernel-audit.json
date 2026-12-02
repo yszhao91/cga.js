@@ -1,0 +1,12 @@
+{
+    "reference": "decimal.js 10.6.0 and geographiclib-geodesic 2.2.0; temporary comparison only; identical wrapper-converted inputs and axes",
+    "seed": "0x13decafe",
+    "decimalOperations": 32400,
+    "inverseCases": 4000,
+    "directCases": 4000,
+    "maxDistanceError": 0,
+    "maxHeadingError": 0,
+    "maxDirectError": 0,
+    "geodesicSeed": 137,
+    "headingAndDirectErrorUnits": "radians"
+}

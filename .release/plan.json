@@ -3,7 +3,7 @@
     "version": "0.1.3",
     "status": "ready",
     "date": "2026-12-02",
-    "scope": "完善 README 与使用路径，丰富可复现演示及真实截图；复审数值、交互和覆盖声明，修复已确认错误并登记剩余扩展能力",
+    "scope": "完善 README 与使用路径，丰富可复现演示及真实截图；复审数值、交互和覆盖声明，修复已确认错误并登记剩余扩展能力；移除全部外部算法依赖，内部 TS 实现十进制与椭球测地线，并建立依赖门禁",
     "gaps": [
         {
             "id": "readme",
@@ -54,21 +54,40 @@
                 "scripts/gallery-check.mjs",
                 ".github/workflows/ci.yml"
             ]
+        },
+        {
+            "id": "internal-algorithms",
+            "title": "内部 TypeScript 数值与测地线内核、零算法依赖门禁及迁移验证",
+            "status": "done",
+            "evidence": [
+                "src/math/Decimal.ts",
+                "src-gis/math/geodesic/",
+                "scripts/algorithm-check.mjs",
+                "docs/guide/internal-algorithms.md",
+                ".release/internal-kernel-audit.json",
+                "tests/internal-decimal.test.cjs",
+                "tests/internal-geodesic.test.cjs",
+                "tests/algorithm-policy.test.mjs"
+            ]
         }
     ],
     "verification": {
-        "unitTests": 84,
+        "unitTests": 93,
         "demoCases": 94,
-        "publicEntries": 183,
+        "publicEntries": 184,
         "geometryCombinations": 225,
         "screenshotScenes": 14,
         "screenshotImages": 28,
-        "readmeExamples": 5,
-        "declaredMethods": 864,
-        "explicitMethodDemoTags": 68,
+        "readmeExamples": 6,
+        "declaredMethods": 897,
+        "explicitMethodDemoTags": 72,
         "sharedQueryMappings": 110,
-        "methodsWithoutSeparateDemoTags": 686,
-        "publication": "pending commit, CI, deployment and npm install verification"
+        "methodsWithoutSeparateDemoTags": 715,
+        "publication": "local verification passed; pending final commit, CI, deployment and official registry install",
+        "declaredClasses": 92,
+        "runtimeDependencies": 0,
+        "algorithmSources": "all TS; GPU chunks GLSL",
+        "kernelReference": "32,400 decimal operations; 4,000 inverse and 4,000 direct cases; 20 fixed geodesic vectors"
     },
     "followUp": [
         {

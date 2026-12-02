@@ -1,11 +1,11 @@
 {
     "version": "0.1.3",
     "scope": "Own declared public methods; excludes constructors, accessors, private/protected methods and inherited duplication. An absent dedicated demo is not proof of a missing implementation or test.",
-    "classCount": 91,
-    "methodCount": 864,
-    "explicit": 68,
+    "classCount": 92,
+    "methodCount": 897,
+    "explicit": 72,
     "sharedQuery": 110,
-    "noSeparateDemo": 686,
+    "noSeparateDemo": 715,
     "classes": [
         {
             "name": "ArrayObject",
@@ -1110,6 +1110,211 @@
                     "static": true,
                     "coverage": "explicit",
                     "examples": ["curve-catmull"]
+                }
+            ]
+        },
+        {
+            "name": "Decimal",
+            "aliases": [],
+            "abstract": false,
+            "methods": [
+                {
+                    "name": "set",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "config",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isDecimal",
+                    "static": true,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "add",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["precision-projection"]
+                },
+                {
+                    "name": "plus",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sub",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "minus",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "mul",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "times",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "div",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["precision-projection"]
+                },
+                {
+                    "name": "dividedBy",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "sqrt",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["precision-projection"]
+                },
+                {
+                    "name": "negated",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "neg",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "abs",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "comparedTo",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "cmp",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "eq",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "equals",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lt",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "lte",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "gt",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "gte",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isZero",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isNegative",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isPositive",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isFinite",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "isNaN",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toNumber",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toString",
+                    "static": false,
+                    "coverage": "explicit",
+                    "examples": ["precision-projection"]
+                },
+                {
+                    "name": "toFixed",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "toJSON",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
+                },
+                {
+                    "name": "valueOf",
+                    "static": false,
+                    "coverage": "no-separate-demo",
+                    "examples": []
                 }
             ]
         },

@@ -31,10 +31,20 @@ export const domainDemos: DemoDefinition[] = [
         category: '高精度与 IK',
         description:
             '坐标先用字符串传入 Decimal，输出保留十进制精度。画布显示缩放后的局部差异，避免把高精度结果先转成不精确的大浮点数。',
-        apis: ['Robust.Vec', 'Robust.Plane', 'Robust.HVec3', 'HVec3'],
+        apis: [
+            'Robust.Vec',
+            'Robust.Plane',
+            'Robust.HVec3',
+            'HVec3',
+            'Decimal',
+            'Decimal.add',
+            'Decimal.div',
+            'Decimal.sqrt',
+            'Decimal.toString',
+        ],
         controls: [numeric('height', '局部 Z', 1, -3, 3)],
         code: (p) =>
-            `const a=new cga.HVec3('10000000000000000.1','0','${n(p, 'height')}');\nconst b=new cga.HVec3('10000000000000000.2','0','0');\nconst point=new cga.Robust.Vec('0.1','0.2','${n(p, 'height')}');\nconst plane=new cga.Robust.Plane(new cga.Robust.Vec(0,0,0),new cga.Robust.Vec(0,0,1));\nconst result={delta:b.clone().sub(a).toJSON(),dot:point.dot(point).toString(),projection:plane.projectPoint(point).toJSON(),signedDistance:plane.signedDistanceTo(point).toString()};`,
+            `const a=new cga.HVec3('10000000000000000.1','0','${n(p, 'height')}');\nconst b=new cga.HVec3('10000000000000000.2','0','0');\nconst point=new cga.Robust.Vec('0.1','0.2','${n(p, 'height')}');\nconst plane=new cga.Robust.Plane(new cga.Robust.Vec(0,0,0),new cga.Robust.Vec(0,0,1));\nconst exact=new cga.Decimal('0.1').add('0.2');\nconst result={decimalSum:exact.toString(),oneSeventh:new cga.Decimal(1).div(7).toString(),sqrt2:new cga.Decimal(2).sqrt().toString(),delta:b.clone().sub(a).toJSON(),dot:point.dot(point).toString(),projection:plane.projectPoint(point).toJSON(),signedDistance:plane.signedDistanceTo(point).toString()};`,
         scene: (s, p) => ({
             drawings: [
                 cloud([[0.1, 0.2, n(p, 'height')]], colors.a, '原点'),

@@ -7,7 +7,7 @@
 [快速开始](#安装与快速开始) · [在线演示](https://yszhao91.github.io/cga.js/guide/playground.html) · [真实图册](https://yszhao91.github.io/cga.js/guide/gallery.html) · [API](https://yszhao91.github.io/cga.js/guide/api.html) · [复审与路线图](docs/guide/review-0.1.3.md) · [贡献](CONTRIBUTING.md)
 
 <!-- release-status:start -->
-本轮发行版本 **0.1.3**：丰富 README、真实截图和演示；修复方端盖、微小尺度剖分与非法轮廓校验。npm latest、发布标签和线上部署的实际状态见[发布记录](https://yszhao91.github.io/cga.js/release-status.html)。版本按发布递增，提交和授权重试不重复升版。
+本轮发行版本 **0.1.3**：全部计算算法使用内部 TypeScript、核心零运行时依赖；丰富 README、真实截图和演示；修复方端盖、微小尺度剖分与非法轮廓校验。npm latest、发布标签和线上部署的实际状态见[发布记录](https://yszhao91.github.io/cga.js/release-status.html)。版本按发布递增，提交和授权重试不重复升版。
 <!-- release-status:end -->
 
 ## 看看实际效果
@@ -22,7 +22,7 @@
 | **带约束的逆运动学** | **GIS 球面瓦片** |
 | [![铰链约束 IK](https://yszhao91.github.io/cga.js/images/demos/ik-hinge.jpg)](https://yszhao91.github.io/cga.js/guide/playground.html#ik-hinge?x=1.5&y=2) | [![GIS 球面瓦片网格](https://yszhao91.github.io/cga.js/images/demos/gis-globe.jpg)](https://yszhao91.github.io/cga.js/guide/playground.html#gis-globe?level=2) |
 
-**94 个可操作案例 · 183 个公开入口映射 · 15 类几何体的 225 种有序组合。** 这些数字描述案例和入口覆盖，公有方法的逐项演示另见[方法级清单](docs/guide/method-coverage.md)，数值正确性由解析、随机和退化测试验证。
+**94 个可操作案例 · 184 个公开入口映射 · 15 类几何体的 225 种有序组合。** 这些数字描述案例和入口覆盖，公有方法的逐项演示另见[方法级清单](docs/guide/method-coverage.md)，数值正确性由解析、随机和退化测试验证。
 
 [查看全部 14 组真实预览](https://yszhao91.github.io/cga.js/guide/gallery.html) · [带参数的案例目录](docs/guide/demo-coverage.md) · [截图复现方法](#开发与验证)
 
@@ -185,6 +185,23 @@ window.addEventListener('pagehide', dispose, { once: true });
 
 另有 `@xort/cga/shaders` 文本入口、`ThreeBSP` 和 `DiamondShader`。不使用打包器时可选择 `build/@xort_cga.js` 的全局 `cga`，或 `build/cga.esm.js` 的 ESM；这两个核心文件不包含 Three.js 查看器。
 
+## 内部算法与依赖边界
+
+几何、剖分、布尔、CSG、IK、GIS 测地线和高精度运算均在仓库内实现为 TypeScript，核心包 **零运行时依赖**。十进制采用内部 BigInt 内核；椭球测地线采用内部 Karney 移植，保留对跖点能力与 MIT 来源声明。开发工具不进入核心发行包，Three.js 是可选的显示适配器，GPU 着色器使用 GLSL。
+
+```js
+// example:decimal
+import { Decimal, HVec3 } from '@xort/cga';
+const previous = { precision: Decimal.precision, rounding: Decimal.rounding };
+try {
+  Decimal.set({ precision: 50, rounding: Decimal.ROUND_HALF_EVEN });
+  console.log(new Decimal(2).sqrt().toString());
+  console.log(new HVec3('0.1').add(new HVec3('0.2')).toJSON());
+} finally { Decimal.set(previous); }
+```
+
+内部 Decimal 提供向量/CSG 所需算术、比较、开方和格式化；不宣称完整兼容 decimal.js 的三角函数、clone 或配置接口。构造时保留输入数字，运算按 1–1000 位有效数字舍入，默认 20 位；非有限值和超范围指数会报错。[实现、来源与迁移](docs/guide/internal-algorithms.md)。
+
 ## 能力边界与剩余工作
 
 - 浮点查询按容差计算，迭代预算耗尽会明确报错；距离为 0 的实体交叠查询不提供通用接触流形或穿透深度。
@@ -203,6 +220,7 @@ npm ci
 npx playwright install chromium  # Windows 也可使用已安装的 Edge
 npm run docs:dev                # 本地文档与演示
 npm run verify                  # 完整验证
+npm run algorithms:check        # 内部 TS、零运行时依赖、算法导入边界
 npm run docs:screenshots        # 从真实浏览器重新生成 14 组、28 张截图
 npm run media:check             # 截图哈希、尺寸、案例和源代码指纹
 npm run api:check               # 方法级示例登记

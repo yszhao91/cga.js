@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js';
+import Decimal, { type DecimalValue } from './Decimal';
 
 export interface IHVec2 {
     x: Decimal;
@@ -16,7 +16,7 @@ export class HVec3 implements IHVec3 {
     x: Decimal;
     y: Decimal;
     z: Decimal;
-    constructor(x: Decimal.Value = 0, y: Decimal.Value = 0, z: Decimal.Value = 0) {
+    constructor(x: DecimalValue = 0, y: DecimalValue = 0, z: DecimalValue = 0) {
         this.x = new Decimal(x);
         this.y = new Decimal(y);
         this.z = new Decimal(z);
@@ -48,17 +48,17 @@ export class HVec3 implements IHVec3 {
     static get UnitZ() {
         return new HVec3(0, 0, 1);
     }
-    set(x: Decimal.Value, y: Decimal.Value, z: Decimal.Value) {
+    set(x: DecimalValue, y: DecimalValue, z: DecimalValue) {
         const v = new HVec3(x, y, z);
         this.x = v.x;
         this.y = v.y;
         this.z = v.z;
         return this;
     }
-    setScalar(s: Decimal.Value) {
+    setScalar(s: DecimalValue) {
         return this.set(s, s, s);
     }
-    setComponent(index: number, value: Decimal.Value) {
+    setComponent(index: number, value: DecimalValue) {
         if (!Number.isInteger(index) || index < 0 || index > 2)
             throw new RangeError('Component index must be 0, 1 or 2');
         const component = new Decimal(value);
@@ -89,10 +89,10 @@ export class HVec3 implements IHVec3 {
     subVecs(a: IHVec3, b: IHVec3) {
         return this.set(a.x.sub(b.x), a.y.sub(b.y), a.z.sub(b.z));
     }
-    multiplyScalar(s: Decimal.Value) {
+    multiplyScalar(s: DecimalValue) {
         return this.set(this.x.mul(s), this.y.mul(s), this.z.mul(s));
     }
-    divideScalar(s: Decimal.Value) {
+    divideScalar(s: DecimalValue) {
         if (new Decimal(s).isZero()) throw new RangeError('Division by zero');
         return this.set(this.x.div(s), this.y.div(s), this.z.div(s));
     }
@@ -119,7 +119,7 @@ export class HVec3 implements IHVec3 {
         const length = this.length();
         return length.isZero() ? this : this.divideScalar(length);
     }
-    lerp(v: IHVec3, alpha: Decimal.Value) {
+    lerp(v: IHVec3, alpha: DecimalValue) {
         return this.set(
             this.x.add(v.x.sub(this.x).mul(alpha)),
             this.y.add(v.y.sub(this.y).mul(alpha)),

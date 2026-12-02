@@ -1,7 +1,7 @@
 {
     "version": "0.1.3",
     "cases": 94,
-    "exports": 183,
+    "exports": 184,
     "geometryCombinations": 225,
     "coverage": [
         {
@@ -47,6 +47,10 @@
         {
             "api": "Curve",
             "cases": ["curve-catmull"]
+        },
+        {
+            "api": "Decimal",
+            "cases": ["precision-projection"]
         },
         {
             "api": "Delaunator",

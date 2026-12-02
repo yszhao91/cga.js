@@ -1,5 +1,5 @@
 import { HVec3 } from '../math/HVec3';
-import Decimal from 'decimal.js';
+import Decimal, { type DecimalValue } from '../math/Decimal';
 
 export enum Side {
     COPLANAR = 0,
@@ -12,7 +12,7 @@ export class Polygon {
     normal = new HVec3();
     vertices: HVec3[];
     readonly epsilon: Decimal;
-    constructor(vertices: readonly HVec3[] = [], epsilon: Decimal.Value = '1e-15') {
+    constructor(vertices: readonly HVec3[] = [], epsilon: DecimalValue = '1e-15') {
         this.epsilon = new Decimal(epsilon);
         if (!this.epsilon.isFinite() || this.epsilon.isNegative())
             throw new RangeError('Invalid CSG tolerance');
