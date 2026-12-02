@@ -162,5 +162,17 @@
         "shaderCompilations": 15,
         "browser": "Edge headless; CI Chromium",
         "package": "isolated ESM/CJS, TypeScript, namespaces, shaders, optional Three.js"
+    },
+    "publication": {
+        "version": "0.1.1",
+        "latest": "0.1.1",
+        "registry": "https://registry.npmjs.org/",
+        "publisher": "xort",
+        "sourceCommit": "02536789ca5173ad01783990b3ed4787322e488c",
+        "tag": "v0.1.1",
+        "shasum": "8024316106f6c0687622551a779ba7ea1d04866c",
+        "date": "2026-12-02",
+        "verification": "Official registry isolated install: ESM/CJS, domain modules and shaders passed",
+        "ci": "https://github.com/yszhao91/cga.js/actions/runs/46862149022"
     }
 }

@@ -5,7 +5,7 @@ JavaScript / TypeScript 计算几何库：统一几何查询、最近点与参�
 [文档](https://yszhao91.github.io/cga.js/) · [API](docs/guide/api.md) · [模块指南](docs/guide/experimental.md) · [0.1.1 迁移](docs/guide/migration-0.1.1.md) · [缺口验收](docs/guide/gaps.md) · [贡献](CONTRIBUTING.md)
 
 <!-- release-status:start -->
-本轮目标 **0.1.1**，前一 npm 已发布版本 **0.1.0**。以下新增接口对应 0.1.1 源码；发布进度以[版本状态](docs/release-status.md)为准。
+当前 npm 版本及 latest 为 **0.1.1**，已发布并从官方源安装验证。对应源码标签为 **v0.1.1**；完整核验见[版本状态](docs/release-status.md)。
 <!-- release-status:end -->
 
 ## 安装与使用
