@@ -83,7 +83,7 @@
         "explicitMethodDemoTags": 72,
         "sharedQueryMappings": 110,
         "methodsWithoutSeparateDemoTags": 715,
-        "publication": "local verification passed; pending final commit, CI, deployment and official registry install",
+        "publication": "verified: official zero-dependency install, source/tag CI, tag and live site",
         "declaredClasses": 92,
         "runtimeDependencies": 0,
         "algorithmSources": "all TS; GPU chunks GLSL",
@@ -105,5 +105,51 @@
             "status": "future",
             "scope": "约束 Delaunay、BVH、增量更新、更多曲线曲面与 GIS 协议"
         }
-    ]
+    ],
+    "publication": {
+        "version": "0.1.3",
+        "latest": "0.1.3",
+        "publisher": "xort",
+        "gitHead": "a5b630d3f32c3fb39975272f9697826bf7ea5bd8",
+        "shasum": "364f68b571318f3821b8f3f74c6208709976edc6",
+        "runtimeDependencies": 0,
+        "install": "official registry zero-dependency install, ESM/CJS, native Decimal and antipodal geodesic, polygon kernels, frustum, domains and shaders passed",
+        "registry": "https://registry.npmjs.org/",
+        "tag": "v0.1.3",
+        "verifiedAt": "2026-12-02T14:20:37.149Z",
+        "ciRunId": 46900010464,
+        "tagCiRunId": 46900657661
+    },
+    "deployment": {
+        "version": "0.1.3",
+        "releaseSource": "a5b630d3f32c3fb39975272f9697826bf7ea5bd8",
+        "pagesCommit": "ae11a9634d4c1ca81dd4f59315dfdc6bcfa879fc",
+        "workflowRunId": 46900617923,
+        "pagesRunId": 46900709558,
+        "url": "https://yszhao91.github.io/cga.js/guide/playground.html",
+        "cases": 94,
+        "publicEntries": 184,
+        "geometryPairs": 225,
+        "screenshotScenes": 14,
+        "screenshotImages": 28,
+        "verification": "live 94 cases, 225 pairs, image decoding and SHA-256 of 28 photos, 6 legacy routes, mobile layout and source manifest passed",
+        "oldRoutes": 6,
+        "liveReceipt": {
+            "manifest": {
+                "version": "0.1.3",
+                "source": "a5b630d3f32c3fb39975272f9697826bf7ea5bd8",
+                "cases": 94,
+                "exports": 184,
+                "geometryCombinations": 225
+            },
+            "galleryCases": 94,
+            "passed": 94,
+            "images": 14,
+            "photoUrls": 28,
+            "legacyRoutes": 6,
+            "mobile": "passed",
+            "consoleErrors": []
+        },
+        "verifiedAt": "2026-12-02T14:21:32.053Z"
+    }
 }
