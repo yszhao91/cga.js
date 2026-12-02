@@ -1,0 +1,1 @@
+var e=`/cga.js/sponsor/alipay.jpg`,t=`/cga.js/sponsor/wechat.png`;export{e as n,t};

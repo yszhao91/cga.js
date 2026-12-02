@@ -1,0 +1,1 @@
+import{at as e,n as t,ot as n,yt as r}from"./chunks/framework.t6g12Htd.js";var i=JSON.parse(`{"title":"集合和数组","description":"","frontmatter":{},"headers":[],"relativePath":"guide/array.md","filePath":"guide/array.md"}`),a={name:`guide/array.md`};function o(t,i,a,o,s,c){return r(),e(`div`,null,[...i[0]||=[n("",3)]])}var s=t(a,[[`render`,o]]);export{i as __pageData,s as default};
