@@ -1,7 +1,7 @@
 {
-  "version": "0.1.2",
-  "source": "0326e9f5d95226687af3f53e2a258957e96a2422",
-  "cases": 88,
+  "version": "0.1.3",
+  "source": "86b982a15b6dd9194e5fc4e373e10534bdb8f1d7",
+  "cases": 94,
   "exports": 183,
   "geometryCombinations": 225
 }
