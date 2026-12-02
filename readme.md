@@ -12,7 +12,7 @@ Computational geometry for JavaScript and TypeScript: distances with closest poi
 npm install @xort/cga
 ```
 
-包名是 **`@xort/cga`**。仓库中的改动需要通过源码构建使用，npm 版本以已发布的包为准。
+包名是 **`@xort/cga`**。本指南对应 `0.1.0`；从旧版升级前请阅读[迁移说明](docs/guide/migration.md)。
 
 ## 快速开始
 

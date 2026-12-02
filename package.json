@@ -21,7 +21,7 @@
   "private": false,
   "repository": {
     "type": "git",
-    "url": "https://github.com/yszhao91/cga.js"
+    "url": "git+https://github.com/yszhao91/cga.js.git"
   },
   "author": "Zhao YS",
   "keywords": [
@@ -78,5 +78,9 @@
     },
     "./package.json": "./package.json"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }
