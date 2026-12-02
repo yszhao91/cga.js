@@ -1,4 +1,3 @@
-
 export class Color {
     _r: number = 0.0;
     _g: number = 0.0;
@@ -60,19 +59,15 @@ export class Color {
         }
     }
 
-
     set(value: any) {
-
         if (value && value.isColor) {
             this.copy(value);
         } else if (typeof value === 'number') {
             this.setHex(value);
         }
         if (typeof value === 'string') {
-            if (value.indexOf("#") === 0)
-                this.setHexCssString(value);
-            else
-                console.error("未匹配的颜色数据")
+            if (value.indexOf('#') === 0) this.setHexCssString(value);
+            else console.error('未匹配的颜色数据');
         }
 
         return this;
@@ -81,48 +76,41 @@ export class Color {
     setHex(hex: number) {
         hex = Math.floor(hex);
 
-        this._r = (hex >> 16 & 255) / 255;
-        this._g = (hex >> 8 & 255) / 255;
+        this._r = ((hex >> 16) & 255) / 255;
+        this._g = ((hex >> 8) & 255) / 255;
         this._b = (hex & 255) / 255;
 
         return this;
     }
 
     setHexCssString(style: string) {
-        let m: any = /^\#([A-Fa-f\d]+)$/.exec(style)
+        let m: any = /^\#([A-Fa-f\d]+)$/.exec(style);
         // hex color
 
         const hex = m[1];
         const size = hex.length;
 
         if (size === 3) {
-
             // #ff0
             this.r = parseInt(hex.charAt(0) + hex.charAt(0), 16) / 255;
             this.g = parseInt(hex.charAt(1) + hex.charAt(1), 16) / 255;
             this.b = parseInt(hex.charAt(2) + hex.charAt(2), 16) / 255;
 
             return this;
-
         } else if (size === 6) {
-
             // #ff0000
             this.r = parseInt(hex.charAt(0) + hex.charAt(1), 16) / 255;
             this.g = parseInt(hex.charAt(2) + hex.charAt(3), 16) / 255;
             this.b = parseInt(hex.charAt(4) + hex.charAt(5), 16) / 255;
             return this;
-        }
-        else if (size === 4) {
-
+        } else if (size === 4) {
             // #ff0000
             this.r = parseInt(hex.charAt(0) + hex.charAt(0), 16) / 255;
             this.g = parseInt(hex.charAt(1) + hex.charAt(1), 16) / 255;
             this.b = parseInt(hex.charAt(2) + hex.charAt(2), 16) / 255;
             this.a = parseInt(hex.charAt(3) + hex.charAt(3), 16) / 255;
             return this;
-        }
-        else if (size === 8) {
-
+        } else if (size === 8) {
             // #ff0000
             this.r = parseInt(hex.charAt(0) + hex.charAt(1), 16) / 255;
             this.g = parseInt(hex.charAt(2) + hex.charAt(3), 16) / 255;
@@ -133,7 +121,6 @@ export class Color {
     }
 
     setRGB(r: number, g: number, b: number, a: number = 1.0) {
-
         this._r = r;
         this._g = g;
         this._b = b;
@@ -156,11 +143,10 @@ export class Color {
     }
 
     equals(c: this) {
-        return (c.r === this.r) && (c.g === this.g) && (c.b === this.b) && (c.a === this.a);
+        return c.r === this.r && c.g === this.g && c.b === this.b && c.a === this.a;
     }
 
     toArray(array: number[] = [], offset = 0) {
-
         array[offset] = this.r;
         array[offset + 1] = this.g;
         array[offset + 2] = this.b;
@@ -170,24 +156,22 @@ export class Color {
     }
 
     fromArray(array: number[] = [], offset = 0) {
-
         this.r = array[offset];
         this.g = array[offset + 1];
         this.b = array[offset + 2];
 
-        if (array.length >= 4 + offset)
-            this.a = array[offset + 3];
+        if (array.length >= 4 + offset) this.a = array[offset + 3];
 
         return array;
     }
 
     private byteToFloat(val: number) {
         return val / 255.0;
-    };
+    }
 
     private floatToByte(val: number) {
         return val === 1.0 ? 255.0 : (val * 256.0) | 0;
-    };
+    }
 
     getHexCssString() {
         let r = this.floatToByte(this._r).toString(16);
@@ -216,10 +200,16 @@ export class Color {
         return this.getHexCssString();
     }
 
-
-    static get White() { return Object.freeze( new Color(1, 1, 1)) };
-    static get Red() { return new Color(1, 0, 0) };
-    static get Green() { return new Color(0, 1, 0) };
-    static get Blue() { return new Color(0, 0, 1) };
-
+    static get White() {
+        return Object.freeze(new Color(1, 1, 1));
+    }
+    static get Red() {
+        return new Color(1, 0, 0);
+    }
+    static get Green() {
+        return new Color(0, 1, 0);
+    }
+    static get Blue() {
+        return new Color(0, 0, 1);
+    }
 }

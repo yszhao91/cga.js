@@ -1,19 +1,21 @@
-import { Vec3 } from "../math/Vec3"; 
+import { Vec3 } from '../math/Vec3';
+
+export type DistanceParameter = number | number[];
 
 export interface DistanceResult {
-    rayParameter?: any;
-    lineParameter?: any;
-    closests?: Array<any>;
-    parameters?: Array<any>;
-    distance?: number;
-    distanceSqr?: number;
+    rayParameter?: number;
+    lineParameter?: number;
+    closests: [Vec3, Vec3];
+    parameters: [DistanceParameter, DistanceParameter];
+    distance: number;
+    distanceSqr: number;
     equidistant?: boolean;
     interior?: boolean;
-    triangleParameters?: Array<any>;
-    rectangleParameters?: Array<any>;
+    triangleParameters?: number[];
+    rectangleParameters?: number[];
     circleClosest?: Vec3;
-    signedDistance?: number;//需要符号距离正负距离
-    segmentIndex?: number;//多线段最近位置 
+    signedDistance?: number; //需要符号距离正负距离
+    segmentIndex?: number; //多线段最近位置
     diskClosest?: Vec3;
 }
 

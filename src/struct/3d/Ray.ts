@@ -1,285 +1,126 @@
+import {
+    linearBox,
+    linearDistance,
+    linearPlane,
+    linearTriangle,
+    polylineDistance,
+    reverseDistance,
+    roundedDistance,
+} from '../../alg/queries';
+import { type DistanceResult } from '../../alg/result';
 import { Vec3 } from '../../math/Vec3';
-import { Segment } from './Segment';
-import { DistanceResult } from '../../alg/result';
-import { Triangle } from './Triangle';
+import { Box } from './Box';
+import { Capsule } from './Capsule';
+import type { GeometryQuery } from './GeometryQuery';
 import { Line } from './Line';
+import { Plane } from './Plane';
+import type { Polyline } from './Polyline';
 import { Rectangle } from './Rectangle';
-export class Ray {
+import { Segment } from './Segment';
+import { Sphere } from './Sphere';
+import { Triangle } from './Triangle';
+
+export class Ray implements GeometryQuery<Ray> {
     origin: Vec3;
     direction: Vec3;
     constructor(origin: Vec3, direction: Vec3) {
-        this.origin = origin;
-        this.direction = direction.normalize();
+        this.origin = origin.clone();
+        this.direction = direction.clone().normalize();
     }
 
     /**
-  * 射线到射线的距离
-  * @param  {Ray} ray
-  */
+     * 射线到射线的距离
+     * @param  {Ray} ray
+     */
     distanceRay(ray: Ray): DistanceResult {
-        var result: DistanceResult
-            = {
-            parameters: [],
-            closests: [],
-        };
-
-        var diff = this.origin.clone().sub(ray.origin);
-        var a01 = - this.direction.dot(ray.direction);
-        var b0 = diff.dot(this.direction), b1;
-        var s0, s1;
-
-        if (Math.abs(a01) < 1) {
-            // 射线不平行
-            b1 = - diff.dot(ray.direction);
-            s0 = a01 * b1 - b0;
-            s1 = a01 * b0 - b1;
-
-            if (s0 >= 0) {
-                if (s1 >= 0)  // region 0 (interior)
-                {
-                    // Minimum at two interior points of rays.
-                    var det = 1 - a01 * a01;
-                    s0 /= det;
-                    s1 /= det;
-                }
-                else  // region 3 (side)
-                {
-                    s1 = 0;
-                    if (b0 >= 0) {
-                        s0 = 0;
-                    }
-                    else {
-                        s0 = -b0;
-                    }
-                }
-            }
-            else {
-                if (s1 >= 0)  // region 1 (side)
-                {
-                    s0 = 0;
-                    if (b1 >= 0) {
-                        s1 = 0;
-                    }
-                    else {
-                        s1 = -b1;
-                    }
-                }
-                else  // region 2 (corner)
-                {
-                    if (b0 < 0) {
-                        s0 = -b0;
-                        s1 = 0;
-                    }
-                    else {
-                        s0 = 0;
-                        if (b1 >= 0) {
-                            s1 = 0;
-                        }
-                        else {
-                            s1 = -b1;
-                        }
-                    }
-                }
-            }
-        }
-        else {
-            // Rays are parallel.
-            if (a01 > 0) {
-                // Opposite direction vectors.
-                s1 = 0;
-                if (b0 >= 0) {
-                    s0 = 0;
-                }
-                else {
-                    s0 = -b0;
-                }
-            }
-            else {
-                // Same direction vectors.
-                if (b0 >= 0) {
-                    b1 = - diff.dot(ray.direction);
-                    s0 = 0;
-                    s1 = -b1;
-                }
-                else {
-                    s0 = -b0;
-                    s1 = 0;
-                }
-            }
-        }
-
-        result.parameters![0] = s0;
-        result.parameters![1] = s1;
-        result.closests![0] = this.direction.clone().multiplyScalar(s0).add(this.origin);
-        result.closests![1] = ray.direction.clone().multiplyScalar(s1).add(ray.origin);
-        diff = result.closests![0].clone().sub(result.closests![1]);
-        result.distanceSqr = diff.dot(diff);
-        result.distance = Math.sqrt(result.distanceSqr);
-        return result;
+        return linearDistance(
+            this.origin,
+            this.direction,
+            0,
+            Infinity,
+            ray.origin,
+            ray.direction,
+            0,
+            Infinity,
+        );
     }
 
     /**
      * 射线到线段的距离
-     * @param segment 
+     * @param segment
      */
     distanceSegment(segment: Segment): DistanceResult {
-
-        const result: DistanceResult = {
-            parameters: [],
-            closests: []
-        };
-
-        // segment.GetCenteredForm(segCenter, segDirection, segExtent);
-        var segCenter = segment.center;
-        var segDirection = segment.direction;
-        var segExtent = segment.extent * 0.5;
-
-        var diff = this.origin.clone().sub(segCenter);
-        var a01 = - this.direction.dot(segDirection);
-        var b0 = diff.dot(this.direction);
-        var s0, s1;
-
-        if (Math.abs(a01) < 1) {
-            // The ray and segment are not parallel.
-            var det = 1 - a01 * a01;
-            var extDet = segExtent * det;
-            var b1 = - diff.dot(segDirection);
-            s0 = a01 * b1 - b0;
-            s1 = a01 * b0 - b1;
-
-            if (s0 >= 0) {
-                if (s1 >= -extDet) {
-                    if (s1 <= extDet)  // region 0
-                    {
-                        // Minimum at interior points of ray and segment.
-                        s0 /= det;
-                        s1 /= det;
-                    }
-                    else  // region 1
-                    {
-                        s1 = segExtent;
-                        s0 = Math.max(-(a01 * s1 + b0), 0);
-                    }
-                }
-                else  // region 5
-                {
-                    s1 = -segExtent;
-                    s0 = Math.max(-(a01 * s1 + b0), 0);
-                }
-            }
-            else {
-                if (s1 <= -extDet)  // region 4
-                {
-                    s0 = -(-a01 * segExtent + b0);
-                    if (s0 > 0) {
-                        s1 = -segExtent;
-                    }
-                    else {
-                        s0 = 0;
-                        s1 = -b1;
-                        if (s1 < -segExtent) {
-                            s1 = -segExtent;
-                        }
-                        else if (s1 > segExtent) {
-                            s1 = segExtent;
-                        }
-                    }
-                }
-                else if (s1 <= extDet)  // region 3
-                {
-                    s0 = 0;
-                    s1 = -b1;
-                    if (s1 < -segExtent) {
-                        s1 = -segExtent;
-                    }
-                    else if (s1 > segExtent) {
-                        s1 = segExtent;
-                    }
-                }
-                else  // region 2
-                {
-                    s0 = -(a01 * segExtent + b0);
-                    if (s0 > 0) {
-                        s1 = segExtent;
-                    }
-                    else {
-                        s0 = 0;
-                        s1 = -b1;
-                        if (s1 < -segExtent) {
-                            s1 = -segExtent;
-                        }
-                        else if (s1 > segExtent) {
-                            s1 = segExtent;
-                        }
-                    }
-                }
-            }
-        }
-        else {
-            // Ray and segment are parallel.
-            if (a01 > 0) {
-                // Opposite direction vectors.
-                s1 = -segExtent;
-            }
-            else {
-                // Same direction vectors.
-                s1 = segExtent;
-            }
-
-            s0 = Math.max(-(a01 * s1 + b0), 0);
-        }
-
-        result.parameters![0] = s0;
-        result.parameters![1] = s1;
-        result.closests![0] = this.direction.clone().multiplyScalar(s0).add(this.origin);
-        result.closests![1] = segDirection.clone().multiplyScalar(s1).add(segCenter);
-        diff = result.closests![0].clone().sub(result.closests![1]);
-        result.distanceSqr = diff.dot(diff);
-        result.distance = Math.sqrt(result.distanceSqr);
-        return result;
+        return linearDistance(
+            this.origin,
+            this.direction,
+            0,
+            Infinity,
+            segment.p0,
+            segment.p1.clone().sub(segment.p0),
+            0,
+            1,
+        );
     }
 
     distanceTriangle(triangle: Triangle): DistanceResult {
-        const result: DistanceResult = {
-            parameters: [],
-            closests: [],
-            triangleParameters: [],
-        };
-
-        var line = new Line(this.origin, this.origin.clone().add(this.direction));
-        // DCPQuery < Real, Line3 < Real >, Triangle3 < Real >> ltQuery;
-        var ltResult = line.distanceTriangle(triangle);
-
-        if (ltResult.lineParameter >= 0) {
-            //最近点在直线前半部分部分，涉嫌方向
-            result.distance = ltResult.distance;
-            result.distanceSqr = ltResult.distanceSqr;
-            result.rayParameter = ltResult.lineParameter;
-            result.triangleParameters![0] = ltResult.triangleParameters![0];
-            result.triangleParameters![1] = ltResult.triangleParameters![1];
-            result.triangleParameters![2] = ltResult.triangleParameters![2];
-            result.closests![0] = ltResult.closests![0];
-            result.closests![1] = ltResult.closests![1];
-        }
-        else {
-            var ptResult = this.origin.clone().distanceTriangle(triangle);
-            result.distance = ptResult.distance;
-            result.distanceSqr = ptResult.distanceSqr;
-            result.rayParameter = 0;
-            result.triangleParameters![0] = ptResult.triangleParameters![0];
-            result.triangleParameters![1] = ptResult.triangleParameters![1];
-            result.triangleParameters![2] = ptResult.triangleParameters![2];
-            result.closests![0] = this.origin;
-            result.closests![1] = ptResult.closests![1];
-        }
-
+        const result = linearTriangle(this.origin, this.direction, 0, Infinity, triangle);
+        result.rayParameter = result.parameters[0] as number;
         return result;
     }
 
-
-    distancePloyline(): DistanceResult {
-        const result = {};
-
-        return result;
+    /** @deprecated Use distancePolyline. */
+    distancePloyline(polyline: Polyline<Vec3> | Vec3[]): DistanceResult {
+        return this.distancePolyline(polyline);
+    }
+    distancePolyline(polyline: Polyline<Vec3> | Vec3[]): DistanceResult {
+        return polylineDistance(Array.isArray(polyline) ? polyline : polyline.array, (a, b) =>
+            this.distanceSegment(new Segment(a, b)),
+        );
+    }
+    distancePoint(point: Vec3): DistanceResult {
+        return reverseDistance(point.distanceRay(this));
+    }
+    intersectPlane(plane: Plane, result: Vec3 = new Vec3()): Vec3 | undefined {
+        const denominator = plane.normal.dot(this.direction);
+        if (denominator === 0)
+            return Math.abs(plane.signedDistanceToPoint(this.origin)) < 1e-10
+                ? result.copy(this.origin)
+                : undefined;
+        const t = -(plane.normal.dot(this.origin) + plane.w) / denominator;
+        return t >= 0 ? result.copy(this.direction).multiplyScalar(t).add(this.origin) : undefined;
+    }
+    distancePlane(plane: Plane): DistanceResult {
+        return linearPlane(this.origin, this.direction, 0, Infinity, plane);
+    }
+    distanceSphere(sphere: Sphere): DistanceResult {
+        const axis = reverseDistance(sphere.center.distanceRay(this));
+        return roundedDistance(axis, 0, sphere.radius);
+    }
+    distanceCapsule(capsule: Capsule): DistanceResult {
+        return roundedDistance(this.distanceSegment(capsule), 0, capsule.radius);
+    }
+    set(origin: Vec3, direction: Vec3): this {
+        this.origin.copy(origin);
+        this.direction.copy(direction).normalize();
+        return this;
+    }
+    copy(source: Ray): this {
+        return this.set(source.origin, source.direction);
+    }
+    clone(): Ray {
+        return new Ray(this.origin, this.direction);
+    }
+    distanceLine(line: Line): DistanceResult {
+        return reverseDistance(line.distanceRay(this));
+    }
+    readonly kind: import('./GeometryQuery').GeometryKind = 'Ray';
+    distanceBox(box: Box): DistanceResult {
+        return linearBox(this.origin, this.direction, 0, Infinity, box);
+    }
+    distanceRectangle(rectangle: Rectangle): DistanceResult {
+        return reverseDistance(rectangle.distanceRay(this));
+    }
+    toJSON(): import('./GeometryQuery').GeometryData {
+        return { kind: this.kind, vertices: [this.origin.toArray(), this.direction.toArray()] };
     }
 }

@@ -3,10 +3,10 @@
 # 确保脚本抛出遇到的错误
 set -e
 
-cnpm sync @xort/cga
-  
+cd "$(dirname "$0")"
+npm run typecheck
+npm test
+git diff --check
 git add -A
-# git add .
-git commit -m '@xort/cga' 
-
-git push origin master 
+git commit -m "${1:-Update cga.js}"
+git push origin HEAD

@@ -1,5 +1,9 @@
 .DS_Store
 node_modules/
+.build/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+demo-dist/
 root/
 /root/
 /out
@@ -12,7 +16,6 @@ dist
 dist/
 */dist
 */dist/
-docs/.vuepress/dist/
 # Editor directories and files
 .idea
 .vscode

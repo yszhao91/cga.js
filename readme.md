@@ -1,247 +1,162 @@
-# 3D 计算几何算法库(3D Computional Geometry Algorithm)
+# cga.js
 
-inspire by Wild Magic
-threejs/cga.js 开发交流群：284389784
-2020 年 12 月 10 日 开发很久 typescript 全新版本更新 可以根据自己的需要编译成 js 版
+JavaScript / TypeScript 计算几何库，面向 Web 图形、三维编辑器和几何数据处理。自带向量、矩阵与四元数；核心计算不依赖 Three.js、DOM 或 WebGL。
 
-## 概要
+Computational geometry for JavaScript and TypeScript: distances with closest points, intersections, clipping, triangulation and point clouds.
 
-Computional Geometry Algorithm implement JavaScript,javascript 实现计算机几何算法库，实现比如像距离，相交，包含，偏移，平行垂直判断，正负位置等算法
-
-> **如果你需要计算几何类的算法还没实现，可以 issue 提出，获取 Q 群联系我，优先实现**
-
-## 演示地址
-
-案例：
-
-[ 国内镜像 ](https://gitee.com/yszhao91/cga.js) 
-
-[文档与演示（github）](https://yszhao91.github.io/cga.js/)
-
-- [点与其他元素的距离 https://yszhao91.github.io/cga.js/guide/distPointAll.html](https://yszhao91.github.io/cga.js/guide/distPointAll.html)
-- [线与其他元素的距离 https://yszhao91.github.io/cga.js/guide/distLineAll.html](https://yszhao91.github.io/cga.js/guide/distLineAll.html)
-- [射线与其他元素的距离 https://yszhao91.github.io/cga.js/guide/distRayAll.html](https://yszhao91.github.io/cga.js/guide/distRayAll.html)
-- [线段与其他元素的距离 https://yszhao91.github.io/cga.js/guide/distSegmentAll.html](https://yszhao91.github.io/cga.js/guide/distSegmentAll.html)
-- [常用 https://yszhao91.github.io/cga.js/guide/%E5%B8%B8%E7%94%A8.html](https://yszhao91.github.io/cga.js/guide/%E5%B8%B8%E7%94%A8.html)
+[文档与示例](https://yszhao91.github.io/cga.js/) · [算法与接口说明](docs/guide/api.md) · [迁移说明](docs/guide/migration.md) · [审核记录](docs/guide/audit.md) · [Issues](https://github.com/yszhao91/cga.js/issues)
 
 ## 安装
 
-```
-npm i @xort/cga
-国内
-cnpm i @xort/cga
+```sh
+npm install @xort/cga
 ```
 
-## 使用
+包名是 **`@xort/cga`**。仓库中的改动需要通过源码构建使用，npm 版本以已发布的包为准。
 
-- 全部引用;：
+## 快速开始
 
-```javascript
-import * as cga from "@xort/cga";
-function randomV3() {
-  return cga.v3(
-    Math.random() * 100 - 50,
-    Math.random() * 100,
-    Math.random() * 100 - 50
-  );
-}
+```ts
+import { v3, Segment, Plane, distance, intersects } from '@xort/cga';
 
-var point = new cga.Point().copy(randomV3());
-var seg = new cga.Segment(randomV3(), randomV3());
-var result = point.distanceSegment(seg);
+const point = v3(1, 2, 0);
+const segment = new Segment(v3(0, 0, 0), v3(4, 0, 0));
+const result = distance(point, segment);
+
+console.log(result.distance); // 2
+console.log(result.distanceSqr); // 4
+console.log(result.closests[0]); // (1, 2, 0)，属于 point
+console.log(result.closests[1]); // (1, 0, 0)，属于 segment
+console.log(result.parameters); // [0, 0.25]
+
+// 直接调用几何体方法也返回相同的距离结果结构
+point.distanceSegment(segment);
+segment.distancePoint(point);
+
+// 平面方程：normal.dot(p) + w = 0，此处为 y = 1
+const plane = new Plane(v3(0, 1, 0), -1);
+console.log(intersects(segment, plane)); // false
+console.log(plane.signedDistanceToPoint(point)); // 1
 ```
 
-- 按需求引用：
+CommonJS：
 
-```javascript
-import { v3, Point, Segment } from "@xort/cga";
-function randomV3() {
-  return v3(
-    Math.random() * 100 - 50,
-    Math.random() * 100,
-    Math.random() * 100 - 50
-  );
-}
-
-var point = new Point().copy(randomV3());
-var seg = new Segment(randomV3(), randomV3());
-var result = point.distanceSegment(seg);
+```js
+const { v3, Segment, distance } = require('@xort/cga');
+console.log(distance(v3(1, 2, 0), new Segment(v3(), v3(4, 0, 0))).distance);
 ```
 
-- 网页嵌入：直接下载使用 build 目录下面的 @xort/cga，包含到项目中
+浏览器直接引用：构建后复制 `build/@xort_cga.js`，通过全局对象 `cga` 使用。
 
 ```html
-<script src="@xort/@xort_cga.js" />
-或者
-<script src="https://raw.githack.com/yszhao91/@xort/cga/master/build/@xort_cga.js" />
+<script src="./build/@xort_cga.js"></script>
 <script>
-  var point = new cga.Point(1, 2, 3);
-  var line = new cga.Line(
-    new cga.Vector3(10, 10, 20),
-    new cga.Vector3(20, 15, 10)
-  );
-  var result = point.distanceLine(line);
+    const result = cga.distance(cga.v3(1, 2, 0), new cga.Segment(cga.v3(), cga.v3(4, 0, 0)));
+    console.log(result.distance); // 2
 </script>
 ```
 
-## 项目编译
+## 统一接口与约定
 
-```shell
-npm run build //js 编译到build目录下生成@xort/cga dist目录下生成每个文件的js和.d.ts
-npm run dev  //运行项目，自己更改源码测试
+基础几何体实现 `GeometryQuery<T>`：稳定的 `kind` 标识、`copy(source)`、`clone()`、`distancePoint(point)` 和 `toJSON()`。各类 `set(...)` 和 `copy(...)` 修改自身并返回自身；构造器和 `clone()` 拥有独立坐标。线段、三角形、矩形采用固定顶点集合，不继承 Array，保留索引、迭代与 map 访问。`Point` / `Vec3` 可直接作为点使用。
+
+所有距离查询返回完整的 `DistanceResult`：
+
+```ts
+interface DistanceResult {
+    distance: number; // 非负
+    distanceSqr: number; // distance 的平方
+    closests: Vec3[]; // [调用者上的点, 参数对象上的点]
+    parameters: Array<number | number[]>; // 与最近点同序
+    signedDistance?: number;
+    interior?: boolean;
+    // 另有 triangleParameters、rectangleParameters、segmentIndex 等补充字段
+}
 ```
 
-## 对象的类名
+- `Line(origin, end)` 的第二个参数是另一个点；`Ray(origin, direction)` 的第二个参数是方向。
+- 直线参数无界，射线参数非负，线段参数统一为 `[0, 1]`。三角形使用重心坐标。
+- `Plane` 统一使用 `n·p + w = 0`，允许非单位法线；数字形式的有符号距离使用 `signedDistanceToPoint`。
+- 球体、胶囊体和包围盒按闭合实体计算。内部或重叠距离为 `0`；球体与胶囊体的轴线间隙保存在 `signedDistance`。
+- 圆圈是整条圆周，圆盘是填充圆面。`Circle` 的距离查询目前针对完整圆周，不按弧度字段裁剪。
+- 距离查询不修改输入。线段和矩形的派生属性随顶点实时推导，不保留容易失效的缓存。
 
-1. 点：**Point**
-2. 直线：**Line**
-3. 射线：**Ray**
-4. 线段：**Segment**
-5. 圆圈：**Circle**
-6. 平面：**Plane**
-7. 三角形：**Triangle**
-8. 矩形：**Rectangle**
-9. 圆盘：**Disk**
-10. 球体：**Sphere**
-11. 胶囊体： **Capsule**
-12. 包围盒：**Box**
+接口变化与旧调用迁移见[迁移说明](docs/guide/migration.md)。
 
-## 已经实现算法
+## 算法覆盖
 
-### 在同一平面点集的凸包
+下面的核心集合支持任意两者之间的 `distance(a, b)` 和 `intersects(a, b)`，包含正反查询：
 
-[](./cga/img/点与射线.png)
+**点、直线、射线、线段、平面、三角形、矩形、球体、胶囊体、轴对齐包围盒。**
 
-> 已完成
->
-> ![凸包](./docs/.vuepress/public/plane-set-convex.png)
->
-> ```js
-> var convexHull = new ConvexHull(points, { planeNormal: cga.Vector3.UnitZ });
-> var hull = convexHull.hull;
-> ```
+| 类别               | 入口                                                                      | 范围                                                     |
+| ------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 最近距离与最近点   | `distance(a, b)` / `a.distanceX(b)`                                       | 核心集合全部组合；零长度线段、退化三角形、平行和共面情形 |
+| 圆圈、圆盘距离     | `point.distanceCircle / distanceDisk`                                     | 任意平面上的点到完整圆圈、圆盘                           |
+| 求交               | `intersects`、`intersectPlane`、`intersectSegment`                        | 容差判断、直线/射线与平面、线段交点与共线重叠端点        |
+| 平面切割           | `splitSegment / splitTriangle / splitConvexPolygon / Plane.splitGeometry` | 有序顶点；网格属性插值；切口不封盖                       |
+| 多边形包含         | `Polygon.containsPoint`                                                   | 共面简单多边形，边界包含在内                             |
+| 多边形布尔         | `clipPolygons`                                                            | 交、并、差、异或；支持共面轮廓与孔洞，偶奇填充           |
+| 清理与偏移         | `cleanPolygon / simplifyPolygon / offsetPaths`                            | Clipper，整数缩放；支持多轮廓输出                        |
+| 三角剖分           | `triangulation`                                                           | Earcut，支持孔洞、XY/XZ/YZ 和法线投影                    |
+| Delaunay / Voronoi | `Delaunator`、`Delaunay`、`delaunay.voronoi`                              | 二维平面点集，裁剪单元多边形                             |
+| 凸包               | `convexHull`、`ConvexHull`                                                | 共面三维点集，单调链 `O(n log n)`                        |
+| 最近点对           | `closestPair`                                                             | 精确三维距离，扫描剪枝，最坏 `O(n²)`                     |
+| 点集操作           | `projectOnPlane / reverseOnPlane / simplifyPointList`                     | 投影、镜像、折线简化                                     |
+| 网格与数学         | `extrude` 相关函数、`calculateVolume`、`Vec* / Mat* / Quat`               | 挤出、闭合定向三角网格体积、基础数学                     |
 
-### delauny 三角网构建
+圆圈/圆盘与其他面体之间的全部距离组合尚未提供；不支持的统一查询会抛出 `RangeError`。BTree 提供比较器索引，KdTree 提供三维最近邻/范围查询，QuadTree 提供二维空间查询；BSP/PolyTree 保留为通用容器。源码中的 GIS、IK、高精度 CSG 草稿不属于已验证的核心算法，详见[审核记录](docs/guide/audit.md)。
 
-> ```js
-> var vs = [];
-> var data = [];
-> for (let i = 0; i < 10000; i++) {
->   var x = Math.random() * 1000 - 500;
->   var y = Math.random() * 1000 - 500;
->   vs.push(new Vec3(x, y, 0));
->   data.push(x, y);
-> }
->
-> var delaunator = Delaunator.from(data);
-> // 或者
-> var delaunator = Delaunator.fromVecs(vs);
-> var index = delaunator.triangles; //三角形索引
-> ```
+## 更多示例
 
-### voronoi 图构建
+```ts
+import { v3, convexHull, closestPair, triangulation, Delaunay, clipPolygons } from '@xort/cga';
 
-> 完成
+const boundary = [v3(), v3(4, 0, 0), v3(4, 4, 0), v3(0, 4, 0)];
+const hole = [v3(1, 1, 0), v3(1, 2, 0), v3(2, 2, 0), v3(2, 1, 0)];
+const indices = triangulation(boundary, [hole], { normal: v3(0, 0, 1) });
+// 索引对应 [...boundary, ...hole]，原始坐标不会被修改
 
-### 最近点对问题
+const hull = convexHull([...boundary, v3(2, 2, 0)], v3(0, 0, 1));
+const pair = closestPair(boundary); // parameters 是原始点数组中的两个索引
+const contours = clipPolygons([boundary], [hole], 'difference');
 
-点集合中最近找出距离最近的一对点 算法时间 O(nlogn)
-
-> 完成
-
-<!-- **分治法求解**
-
-- 分解
-  > 对所有的点按照 x 坐标（或者 y）从小到大排序（排序方法时间复杂度 O(nlogn)O(nlogn)O(nlogn)）。
-  > 根据下标进行分割，使得点集分为两个集合。
-- 解决
-  > 递归的寻找两个集合中的最近点对。
-  > 取两个集合最近点对中的最小值 min(disleft，disright) min(dis*{left}， dis*{right}) min(disleft ，disright)。
-- 合并
-  > 最近距离不一定存在于两个集合中，可能一个点在集合 A，一个点在集合 B，而这两点间距离小于 dis。 -->
-
-### 折线或者路径简化
-
-```js
-折线或者路径中过密或者过直的点去除;
-(2020 年 1 月 17 增加)
-/**
- * 简化点集数组，折线，路径
- * @param {*} points 点集数组，折线，路径 ,继承Array
- * @param {*} maxDistance  简化最大距离 默认值0.1
- * @param {*} maxAngle  简化最大角度 弧度 默认值 Math.PI / 180 * 5
- */
-simplifyPointList(points, maxDistance, maxAngle);
+// 输入是扁平的 [x0, y0, x1, y1, ...]
+const delaunay = Delaunay.from([0, 0, 4, 0, 4, 4, 0, 4, 2, 2]);
+const cells = [...delaunay.voronoi([-1, -1, 5, 5]).cellPolygons()];
 ```
 
-### 距离
+## 开发与验证
 
-一级目录与二级目录存在相应距离算法关系
+最低 Node.js 22.12，建议 Node.js 24。依赖通过 `package-lock.json` 锁定。
 
-- Point
-  - Point
-  - Line
-  - Ray
-  - Segment
-  - Circle
-  - Plane
-  - Triangle
-  - Rectangle
-  - Disk
-  - Sphere
-  - Capsule
-- Line
-  - Line
-  - Ray
-  - Segment
-  - Triangle (2020 年 1 月 17 增加)
-- Ray
-  - Ray
-  - Segment
-  - Triangle (2020 年 1 月 17 增加)
-- Segment
-  - Segment
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run test:coverage
+npm run docs:build
+npm pack --dry-run
+```
 
-### 相交
+`npm run build` 生成：
 
-> 相交可以使用距离算法来实现，准确的说距离中的 closets 最近点在 distance 为 0(小于 1e-4，精度可以自定义)的时候也就是交点,parameters 表为 0 或 1 可以判断为端点相交
+| 路径                                   | 用途                                       |
+| -------------------------------------- | ------------------------------------------ |
+| `dist/index.js` / `dist/index.cjs`     | 原生 ESM / CommonJS，通过 exports 自动选择 |
+| `build/@xort_cga.js`                   | UMD，浏览器全局 `cga`                      |
+| `build/cga.esm.js`                     | ES module，供打包工具使用                  |
+| `dist/index.d.ts` / `dist/index.d.cts` | ESM / CJS 对应类型声明                     |
+| `build/cga.d.ts`                       | 汇总声明                                   |
 
-### 偏移
+CI 在 Linux / Windows、Node.js 22 / 24 上执行类型检查、测试与包检查。测试包含已知解、参数重建、输入不变性、双向查询、退化案例和固定种子的随机对照。
 
-- Segment
+工具链已升级为 Vite 8、TypeScript 6、Vue 3 和固定版本的 VitePress 2 alpha；旧 Webpack/VuePress 构建已移除。架构、依赖选择及研究模块边界见[架构说明](docs/guide/architecture.md)。
 
-### 切割
+## 贡献与许可
 
-- Segment
-  - Segment
-- Plane
-  - Segment
-  - Triangle
+欢迎通过 [Issues](https://github.com/yszhao91/cga.js/issues) 提交算法需求和最小复现，或提交附带边界测试的 PR。新增算法请同步更新覆盖说明，并保持距离结果和最近点顺序一致。
 
-## 参考文章
+本项目采用 [MIT License](LICENSE)。集成的 Clipper 采用 Boost Software License，见 [第三方声明](THIRD_PARTY_NOTICES.md)。算法设计受到 Wild Magic / Geometric Tools 的启发。
 
-[计算机几何算法（CGA）专栏 https://zhuanlan.zhihu.com/c_1196384168014368768](https://zhuanlan.zhihu.com/c_1196384168014368768)
-
-## 展望
-
-项目将会不断完善，如果你有好的想好可以提交你的想法。欢迎 star,让项目更进一步
-
-## 讨论
-
-> QQ 群：284389784 by: 贵阳赵耀圣
-
-> 本人 2013 接触从事 webgl/threejs 工作，开发经验 7 年左右，一直以来都想着开源，结交更多志同道合的朋友,可接 threejs 项目
-
-> 其他开源项目 看我的 github 主页 地址：[https://github.com/yszhao91](https://github.com/yszhao91) 欢迎大家 follow star,希望开源能帮到大家
-
-## 吃包子
-
-如果觉得这个项目对你有帮助，可以请我吃个包子
-
-支付宝：
-
-![1640758500266.png](image/readme/1640758500266.png)
-
-微信：
-
-![1640758513361.png](image/readme/1640758513361.png)
+[计算几何专栏](https://zhuanlan.zhihu.com/c_1196384168014368768) · QQ 交流群：284389784 · [作者主页](https://github.com/yszhao91)

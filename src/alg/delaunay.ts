@@ -1,9 +1,8 @@
-import { Delaunator } from "./delaunator";
+import { Delaunator } from './delaunator';
 import { Voronoi } from './voronoi';
 
-const tau = 2 * Math.PI, pow = Math.pow;
-
-
+const tau = 2 * Math.PI,
+    pow = Math.pow;
 
 // 如果三角剖分的所有三角形都具有非空区域，则三角剖分是共线的
 function collinear(d: any) {
@@ -12,8 +11,9 @@ function collinear(d: any) {
         const a = 2 * triangles[i],
             b = 2 * triangles[i + 1],
             c = 2 * triangles[i + 2],
-            cross = (coords[c] - coords[a]) * (coords[b + 1] - coords[a + 1])
-                - (coords[b] - coords[a]) * (coords[c + 1] - coords[a + 1]);
+            cross =
+                (coords[c] - coords[a]) * (coords[b + 1] - coords[a + 1]) -
+                (coords[b] - coords[a]) * (coords[c + 1] - coords[a + 1]);
         if (cross > 1e-10) return false;
     }
     return true;
@@ -48,13 +48,16 @@ export default class Delaunay {
         return this;
     }
     _init() {
-        const d = this._delaunator, points = this.points;
+        const d = this._delaunator,
+            points = this.points;
 
         // check for collinear
         if (d.hull && d.hull.length > 2 && collinear(d)) {
-            this.collinear = Int32Array.from({ length: points.length / 2 }, (_, i) => i)
-                .sort((i, j) => points[2 * i] - points[2 * j] || points[2 * i + 1] - points[2 * j + 1]); // for exact neighbors
-            const e = this.collinear[0], f = this.collinear[this.collinear.length - 1],
+            this.collinear = Int32Array.from({ length: points.length / 2 }, (_, i) => i).sort(
+                (i, j) => points[2 * i] - points[2 * j] || points[2 * i + 1] - points[2 * j + 1],
+            ); // for exact neighbors
+            const e = this.collinear[0],
+                f = this.collinear[this.collinear.length - 1],
                 bounds = [points[2 * e], points[2 * e + 1], points[2 * f], points[2 * f + 1]],
                 r = 1e-8 * Math.hypot(bounds[3] - bounds[1], bounds[2] - bounds[0]);
             for (let i = 0, n = points.length / 2; i < n; ++i) {
@@ -67,9 +70,9 @@ export default class Delaunay {
             delete this.collinear;
         }
 
-        const halfedges = this.halfedges = this._delaunator.halfedges;
-        const hull = this.hull = this._delaunator.hull;
-        const triangles = this.triangles = this._delaunator.triangles;
+        const halfedges = (this.halfedges = this._delaunator.halfedges);
+        const hull = (this.hull = this._delaunator.hull);
+        const triangles = (this.triangles = this._delaunator.triangles);
         const inedges = this.inedges.fill(-1);
         const hullIndex = this._hullIndex.fill(-1);
 
@@ -87,7 +90,7 @@ export default class Delaunay {
         // degenerate case: 1 or 2 (distinct) points
         if (hull.length <= 2 && hull.length > 0) {
             this.triangles = new Uint32Array(3).fill(-1);
-            this.halfedges = new Uint32Array(3).fill(-1);
+            this.halfedges = new Int32Array(3).fill(-1);
             this.triangles[0] = hull[0];
             this.triangles[1] = hull[1];
             this.triangles[2] = hull[1];
@@ -112,9 +115,10 @@ export default class Delaunay {
 
         const e0 = inedges[i];
         if (e0 === -1) return; // coincident point
-        let e = e0, p0 = -1;
+        let e = e0,
+            p0 = -1;
         do {
-            yield p0 = triangles[e];
+            yield (p0 = triangles[e]);
             e = e % 3 === 2 ? e - 2 : e + 1;
             if (triangles[e] !== i) return; // bad triangulation
             e = halfedges[e];
@@ -126,7 +130,8 @@ export default class Delaunay {
         } while (e !== e0);
     }
     find(x: number, y: number, i = 0) {
-        if ((x = +x, x !== x) || (y = +y, y !== y)) return -1;
+        if (!this.points.length || !Number.isFinite(x) || !Number.isFinite(y)) return -1;
+        if (!Number.isInteger(i) || i < 0 || i >= this.points.length / 2) i = 0;
         const i0 = i;
         let c;
         while ((c = this._step(i, x, y)) >= 0 && c !== i && c !== i0) i = c;
@@ -142,7 +147,7 @@ export default class Delaunay {
         do {
             let t = triangles[e];
             const dt = pow(x - points[t * 2], 2) + pow(y - points[t * 2 + 1], 2);
-            if (dt < dc) dc = dt, c = t;
+            if (dt < dc) ((dc = dt), (c = t));
             e = e % 3 === 2 ? e - 2 : e + 1;
             if (triangles[e] !== i) break; // bad triangulation
             e = halfedges[e];
@@ -156,8 +161,4 @@ export default class Delaunay {
         } while (e !== e0);
         return c;
     }
-
-
-
 }
-

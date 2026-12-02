@@ -1,0 +1,42 @@
+# 快速开始
+
+cga.js 提供距离与最近点、求交、平面切割、多边形布尔、三角剖分和点集算法。核心计算可在 Node.js 与浏览器运行。
+
+```sh
+npm install @xort/cga
+```
+
+```ts
+import { v3, Segment, Plane, distance } from '@xort/cga';
+
+const point = v3(1, 2, 0);
+const segment = new Segment(v3(), v3(4, 0, 0));
+const result = distance(point, segment);
+console.log(result.distance); // 2
+console.log(result.parameters); // [0, 0.25]
+
+const plane = new Plane(v3(0, 1, 0), -1); // y = 1
+console.log(plane.signedDistanceToPoint(point)); // 1
+```
+
+所有距离结果均包含 `distance / distanceSqr / closests / parameters`。最近点顺序始终是调用者、参数对象；`Plane` 方程统一为 `n·p + w = 0`。
+
+- [算法与接口](./api.md)：构造、参数约定、算法范围与边界。
+- [迁移说明](./migration.md)：平面数字距离、线段参数和旧方法名。
+- [代码审核记录](./audit.md)：修复内容、测试方式和实验模块。
+
+点、直线、射线、线段、平面、三角形、矩形、球体、胶囊体和轴对齐包围盒支持通过 `distance(a, b)` 查询全部两两组合。圆圈、圆盘目前提供点距离，不支持的组合明确抛出 `RangeError`。
+
+## 浏览器版本
+
+从仓库执行 `npm ci && npm run build` 后引入 UMD 文件：
+
+```html
+<script src="./build/@xort_cga.js"></script>
+<script>
+    const result = cga.distance(cga.v3(1, 2, 0), new cga.Segment(cga.v3(), cga.v3(4, 0, 0)));
+    console.log(result.distance);
+</script>
+```
+
+旧的交互演示可从侧边栏访问；接口规则以本页链接的 API 和迁移说明为准。

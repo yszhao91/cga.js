@@ -6,33 +6,30 @@
  * @FilePath     : \cesium-taji-dabaod:\github\cga.js\src\struct\3d\Path.ts
  */
 
-
+import { clamp } from '../../math/Math';
 import { Vec3, v3 } from '../../math/Vec3';
-import { Point } from './Point';
-import { clamp, delta6 } from '../../math/Math';
-import { Polyline } from './Polyline';
 import { isDefined } from '../../utils/types';
+import { Point } from './Point';
 // import { Polyline } from './PolyLine';
-import { Polygon } from './Polygon';
-import { ArrayList } from '../data/ArrayList';
-import { Mat4 } from '../../math/Mat4';
-import { applyMat4 } from '../../alg/pointset';
 import { scale } from '../../alg/common';
+import { applyMat4 } from '../../alg/pointset';
+import { Mat4 } from '../../math/Mat4';
+import { ArrayList } from '../data/ArrayList';
 
 export interface IDistanceResut {
-    isNode: boolean;//是否在节点上
+    isNode: boolean; //是否在节点上
     point: Vec3;
     direction: Vec3;
 }
 
 export class Path<T extends Vec3> extends ArrayList<T> {
     _closed: boolean;
-    _calcNoraml: boolean = false
+    _calcNoraml: boolean = false;
     /**
-     * 
+     *
      * @param vs  假定是没有重复的点集
-     * @param closed 
-     * @param calcNormal 
+     * @param closed
+     * @param calcNormal
      */
     constructor(vs: Array<T> | ArrayList<T>, closed: boolean = false, calcNormal: boolean = false) {
         super(vs);
@@ -41,8 +38,7 @@ export class Path<T extends Vec3> extends ArrayList<T> {
     }
 
     init(calcNormal: boolean) {
-        if (this.length === 0)
-            return
+        if (this.length === 0) return;
         this.get(0).len = 0;
         this.get(0).tlen = 0;
 
@@ -53,7 +49,10 @@ export class Path<T extends Vec3> extends ArrayList<T> {
                 e.len = this.get(i).distanceTo(this.get(i - 1));
                 e.tlen = this.get(i - 1).tlen + e.len;
             }
-            this.get(i).direction = this.get((i + 1) % this.length).clone().sub(this.get(i)).normalize();
+            this.get(i).direction = this.get((i + 1) % this.length)
+                .clone()
+                .sub(this.get(i))
+                .normalize();
         }
         if (!this._closed) {
             this.get(-1).direction.copy(this.get(-2).direction);
@@ -64,7 +63,7 @@ export class Path<T extends Vec3> extends ArrayList<T> {
                 const d1: Vec3 = this.get(i - 1).direction;
                 const d2: Vec3 = this.get(i).direction;
                 // if (Math.abs(d1.dot(d2) - 1) > delta6) {
-                //应该同时考虑长度差        
+                //应该同时考虑长度差
                 //normal是两条线段所在的平面的法线
                 //bdirection是两条方向线的等分线
                 //TODO
@@ -77,30 +76,27 @@ export class Path<T extends Vec3> extends ArrayList<T> {
                 // }
             }
 
-            if (!this._closed) { //不闭合路径 最后一个点没有
-                this.get(-1).bdirection = v3()
-                this.get(-1).normal = v3()
-                this.get(-1).bnormal = v3()
+            if (!this._closed) {
+                //不闭合路径 最后一个点没有
+                this.get(-1).bdirection = v3();
+                this.get(-1).normal = v3();
+                this.get(-1).bnormal = v3();
             }
 
             if (!this._closed) {
                 // 不闭合的情况下怎么样去计算端点的up和normal
-                this.get(0).normal.copy(this.get(1).normal)
-                this.get(0).bdirection.copy(this.get(0).direction)
+                this.get(0).normal.copy(this.get(1).normal);
+                this.get(0).bdirection.copy(this.get(0).direction);
                 let bdir = this.get(0).bdirection;
-                this.get(0).bnormal.crossVecs(bdir, this.get(0).normal)
+                this.get(0).bnormal.crossVecs(bdir, this.get(0).normal);
 
-                this.get(-1).normal.copy(this.get(-2).normal)
-                this.get(-1).bdirection.copy(this.get(-1).direction)
+                this.get(-1).normal.copy(this.get(-2).normal);
+                this.get(-1).bdirection.copy(this.get(-1).direction);
                 bdir = this.get(-1).bdirection;
                 this.get(-1).bnormal.crossVecs(bdir, this.get(-1).normal).normalize();
             }
         }
-
-
-
     }
-
 
     set closed(val: boolean) {
         this._closed = val;
@@ -111,8 +107,7 @@ export class Path<T extends Vec3> extends ArrayList<T> {
     }
 
     get tlen() {
-        if (this.length === 0)
-            return 0;
+        if (this.length === 0) return 0;
         return Math.max(this.get(-1).tlen, this.get(0).tlen);
     }
 
@@ -124,22 +119,23 @@ export class Path<T extends Vec3> extends ArrayList<T> {
         scale(this._array, v3(x, y, z), true);
     }
 
-
-
     /**
      * 截取一段从from到to的path
-     * @param {Number} from 
+     * @param {Number} from
      * @param {Number} to
      */
     splitByFromToDistance(from: number = 0, to: number = 0) {
-        if (to <= from)
-            return null;
+        if (to <= from) return null;
         var newPath = new Path([]);
         for (let i = 0; i < this.length - 1; i++) {
             const pt = this.get(i);
             const ptnext = this.get(i + 1);
             if (pt.tlen <= from && ptnext.tlen >= from) {
-                var v3 = new Vec3().lerpVecs(pt, ptnext, (from - pt.tlen) / (ptnext.tlen - pt.tlen));
+                var v3 = new Vec3().lerpVecs(
+                    pt,
+                    ptnext,
+                    (from - pt.tlen) / (ptnext.tlen - pt.tlen),
+                );
                 newPath.add(v3);
             }
             if (pt.tlen > from && pt.tlen < to) {
@@ -158,45 +154,62 @@ export class Path<T extends Vec3> extends ArrayList<T> {
      * 从起点出发到距离等于distance位置  的坐标 二分查找
      * @param {Number} distance
      */
-    getPointByDistance(arg_distance: number, left: number = 0, right: number = this.length - 1): IDistanceResut | null {
+    getPointByDistance(
+        arg_distance: number,
+        left: number = 0,
+        right: number = this.length - 1,
+    ): IDistanceResut | null {
         const distance = clamp(arg_distance, 0, this.get(-1).tlen);
-        if (distance !== arg_distance)
-            return null;
+        if (distance !== arg_distance) return null;
 
         if (right - left === 1) {
             return {
-                isNode: false,//是否在节点上
-                point: new Vec3().lerpVecs(this.get(left), this.get(right), (distance - this.get(left).tlen) / this.get(right).len),
+                isNode: false, //是否在节点上
+                point: new Vec3().lerpVecs(
+                    this.get(left),
+                    this.get(right),
+                    (distance - this.get(left).tlen) / this.get(right).len,
+                ),
                 direction: this.get(left).direction,
-            }
+            };
         }
         var mid = (left + right) >> 1;
-        if (this.get(mid).tlen > distance)
-            return this.getPointByDistance(distance, left, mid);
+        if (this.get(mid).tlen > distance) return this.getPointByDistance(distance, left, mid);
         else if (this.get(mid).tlen < distance)
             return this.getPointByDistance(distance, mid, right);
-        else return {
-            isNode: true,//是否在节点上
-            point: new Vec3().lerpVecs(this.get(left), this.get(right), (distance - this.get(left).tlen) / this.get(right).len),
-            direction: this.get(left).direction
-        }
+        else
+            return {
+                isNode: true, //是否在节点上
+                point: new Vec3().lerpVecs(
+                    this.get(left),
+                    this.get(right),
+                    (distance - this.get(left).tlen) / this.get(right).len,
+                ),
+                direction: this.get(left).direction,
+            };
     }
     /**
      * 从起点出发到距离等于distance位置  的坐标 二分查找
-     * @param {Number} distance 
+     * @param {Number} distance
      */
-    getPointByDistancePure(arg_distance: number, left: number = 0, right: number = this.length - 1): Vec3 | null {
+    getPointByDistancePure(
+        arg_distance: number,
+        left: number = 0,
+        right: number = this.length - 1,
+    ): Vec3 | null {
         const distance = clamp(arg_distance, 0, this.get(-1).tlen);
-        if (distance !== arg_distance)
-            return null;
+        if (distance !== arg_distance) return null;
 
         if (right - left === 1) {
-            return new Vec3().lerpVecs(this.get(left), this.get(right), (distance - this.get(left).tlen) / this.get(right).len);
+            return new Vec3().lerpVecs(
+                this.get(left),
+                this.get(right),
+                (distance - this.get(left).tlen) / this.get(right).len,
+            );
         }
 
         var mid = (left + right) >> 1;
-        if (this.get(mid).tlen > distance)
-            return this.getPointByDistancePure(distance, left, mid);
+        if (this.get(mid).tlen > distance) return this.getPointByDistancePure(distance, left, mid);
         else if (this.get(mid).tlen < distance)
             return this.getPointByDistancePure(distance, mid, right);
         else return this.get(mid).clone();
@@ -204,7 +217,7 @@ export class Path<T extends Vec3> extends ArrayList<T> {
 
     /**
      * 平均切割为 splitCount 段
-     * @param {Number} splitCount 
+     * @param {Number} splitCount
      * @returns {Path} 新的path
      */
     splitAverage(splitCount: number): Path<T> {
@@ -212,12 +225,16 @@ export class Path<T extends Vec3> extends ArrayList<T> {
         var perlen = tlen / splitCount;
 
         var res: Vec3[] = [];
-        var curJ = 0
+        var curJ = 0;
         for (var i = 0; i <= splitCount; i++) {
             var plen = i * perlen;
             for (let j = curJ; j < this.length - 1; j++) {
                 if (this.get(j).tlen <= plen && this.get(j + 1).tlen >= plen) {
-                    var p = new Vec3().lerpVecs(this.get(j), this.get(j + 1), (plen - this.get(j).tlen) / (this.get(j + 1).len))
+                    var p = new Vec3().lerpVecs(
+                        this.get(j),
+                        this.get(j + 1),
+                        (plen - this.get(j).tlen) / this.get(j + 1).len,
+                    );
                     res.push(p);
                     curJ = j;
                     break;
@@ -229,22 +246,21 @@ export class Path<T extends Vec3> extends ArrayList<T> {
 
     /**
      * 通过测试
-    * 平均切割为 splitCount 段
-    * @param {Number} splitCount 
-    * @param {Boolean} integer 是否取整
-    * @returns {Path} 新的path
-    */
+     * 平均切割为 splitCount 段
+     * @param {Number} splitCount
+     * @param {Boolean} integer 是否取整
+     * @returns {Path} 新的path
+     */
     splitAverageLength(splitLength: number, integer = true) {
         var tlen = this.last.tlen;
         var count = tlen / splitLength;
-        if (integer)
-            count = Math.round(count);
+        if (integer) count = Math.round(count);
         return this.splitAverage(count);
     }
 
     /**
-     * 
-     * @param  {...any} ps 
+     *
+     * @param  {...any} ps
      */
     add(...ps: Vec3[] | Point[]) {
         if (this.length == 0) {
@@ -252,7 +268,6 @@ export class Path<T extends Vec3> extends ArrayList<T> {
             this.push(firstpt);
             this.get(0).len = 0;
             this.get(0).tlen = 0;
-
         }
         for (let i = 0; i < ps.length; i++) {
             const pt: any = ps[i];
@@ -261,14 +276,10 @@ export class Path<T extends Vec3> extends ArrayList<T> {
             pt.direction = pt.clone().sub(this.get(-1)).normalize();
             if (!this.get(-1).direction)
                 this.get(-1).direction = pt.clone().sub(this.get(-1)).normalize();
-            else
-                this.get(-1).direction.copy(pt.direction);
+            else this.get(-1).direction.copy(pt.direction);
             this.push(pt);
         }
-
-
     }
-
 
     /**
      * @description : 计算一段线段的总长度
@@ -276,7 +287,7 @@ export class Path<T extends Vec3> extends ArrayList<T> {
      * @return       {number}   总长度
      */
     static totalMileages(ps: ArrayLike<Vec3>): number {
-        var alldisance = 0
+        var alldisance = 0;
         for (let i = 0, len = ps.length - 1; i < len; i++) {
             alldisance += ps[i + 1].distanceTo(ps[i]);
         }
@@ -288,13 +299,17 @@ export class Path<T extends Vec3> extends ArrayList<T> {
      * @description : 获取没一点的里程  里程是指从第一个点出发的长度
      * @param        {ArrayLike} ps 里程上的点集
      * @param        {boolean} normalize 是否归一化
-     * @return       {number[]}  每一个点的里程数组 
-     * @example     : 
+     * @return       {number[]}  每一个点的里程数组
+     * @example     :
      */
-    static getPerMileages(ps: ArrayLike<Vec3>, normalize: boolean = false, totalMileage?: number): number[] {
+    static getPerMileages(
+        ps: ArrayLike<Vec3>,
+        normalize: boolean = false,
+        totalMileage?: number,
+    ): number[] {
         const res: number[] = [];
 
-        let mileages = 0
+        let mileages = 0;
         res.push(mileages);
         for (let i = 0, len = ps.length - 1; i < len; i++) {
             mileages += ps[i + 1].distanceTo(ps[i]);

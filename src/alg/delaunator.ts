@@ -37,16 +37,18 @@ export class Delaunator {
     static fromVecs(points: Vec2[] | Vec3[]) {
         var ps: number[] = [];
         for (let i = 0; i < points.length; i++) {
-            ps.push(points[i].x, points[i].y)
+            ps.push(points[i].x, points[i].y);
         }
-        return Delaunator.from(ps)
+        return Delaunator.from(ps);
     }
-
 
     constructor(coords: Float64Array) {
         const n = coords.length >> 1;
-        if (n > 0 && typeof coords[0] !== 'number') throw new Error('Expected coords to contain numbers.');
+        if (n > 0 && typeof coords[0] !== 'number')
+            throw new Error('Expected coords to contain numbers.');
 
+        if (coords.length % 2 || Array.from(coords).some((v) => !Number.isFinite(v)))
+            throw new RangeError('Coordinates must be finite x/y pairs');
         this.coords = coords;
 
         // arrays that will store the triangulation graph
@@ -69,7 +71,13 @@ export class Delaunator {
     }
 
     update() {
-        const { coords, _hullPrev: hullPrev, _hullNext: hullNext, _hullTri: hullTri, _hullHash: hullHash } = this;
+        const {
+            coords,
+            _hullPrev: hullPrev,
+            _hullNext: hullNext,
+            _hullTri: hullTri,
+            _hullHash: hullHash,
+        } = this;
         const n = coords.length >> 1;
 
         // populate an array of point indices; calculate input data bbox
@@ -91,7 +99,9 @@ export class Delaunator {
         const cy = (minY + maxY) / 2;
 
         let minDist = Infinity;
-        let i0 = 0, i1 = 0, i2 = 0;
+        let i0 = 0,
+            i1 = 0,
+            i2 = 0;
 
         // pick a seed point close to the center
         for (let i = 0; i < n; i++) {
@@ -136,7 +146,7 @@ export class Delaunator {
             // order collinear points by dx (or dy if all x are identical)
             // and return the list as a hull
             for (let i = 0; i < n; i++) {
-                this._dists[i] = (coords[2 * i] - coords[0]) || (coords[2 * i + 1] - coords[1]);
+                this._dists[i] = coords[2 * i] - coords[0] || coords[2 * i + 1] - coords[1];
             }
             quicksort(this._ids, this._dists, 0, n - 1);
             const hull = new Uint32Array(n);
@@ -207,9 +217,7 @@ export class Delaunator {
             if (k > 0)
                 if (xp !== undefined && yp !== undefined) {
                     if (Math.abs(x - xp) <= EPSILON && Math.abs(y - yp) <= EPSILON) continue;
-                }
-                else
-                    continue;
+                } else continue;
             xp = x;
             yp = y;
 
@@ -224,8 +232,12 @@ export class Delaunator {
             }
 
             start = hullPrev[start];
-            let e = start, q;
-            while (q = hullNext[e], !orient(x, y, coords[2 * e], coords[2 * e + 1], coords[2 * q], coords[2 * q + 1])) {
+            let e = start,
+                q;
+            while (
+                ((q = hullNext[e]),
+                !orient(x, y, coords[2 * e], coords[2 * e + 1], coords[2 * q], coords[2 * q + 1]))
+            ) {
                 e = q;
                 if (e === start) {
                     e = -1;
@@ -244,7 +256,10 @@ export class Delaunator {
 
             // walk forward through the hull, adding more triangles and flipping recursively
             let n = hullNext[e];
-            while (q = hullNext[n], orient(x, y, coords[2 * n], coords[2 * n + 1], coords[2 * q], coords[2 * q + 1])) {
+            while (
+                ((q = hullNext[n]),
+                orient(x, y, coords[2 * n], coords[2 * n + 1], coords[2 * q], coords[2 * q + 1]))
+            ) {
                 t = this._addTriangle(n, i, q, hullTri[i], -1, hullTri[n]);
                 hullTri[i] = this._legalize(t + 2);
                 hullNext[n] = n; // mark as removed
@@ -254,7 +269,17 @@ export class Delaunator {
 
             // walk backward from the other side, adding more triangles and flipping
             if (e === start) {
-                while (q = hullPrev[e], orient(x, y, coords[2 * q], coords[2 * q + 1], coords[2 * e], coords[2 * e + 1])) {
+                while (
+                    ((q = hullPrev[e]),
+                    orient(
+                        x,
+                        y,
+                        coords[2 * q],
+                        coords[2 * q + 1],
+                        coords[2 * e],
+                        coords[2 * e + 1],
+                    ))
+                ) {
                     t = this._addTriangle(q, i, e, -1, hullTri[e], hullTri[q]);
                     this._legalize(t + 2);
                     hullTri[q] = t;
@@ -286,7 +311,9 @@ export class Delaunator {
     }
 
     _hashKey(x: number, y: number) {
-        return Math.floor(pseudoAngle(x - this._cx, y - this._cy) * this._hashSize) % this._hashSize;
+        return (
+            Math.floor(pseudoAngle(x - this._cx, y - this._cy) * this._hashSize) % this._hashSize
+        );
     }
 
     _legalize(a: number) {
@@ -314,18 +341,19 @@ export class Delaunator {
              *          \||/                  \  /
              *           pr                    pr
              */
-            const a0 = a - a % 3;
-            ar = a0 + (a + 2) % 3;
+            const a0 = a - (a % 3);
+            ar = a0 + ((a + 2) % 3);
 
-            if (b === -1) { // convex hull edge
+            if (b === -1) {
+                // convex hull edge
                 if (i === 0) break;
                 a = EDGE_STACK[--i];
                 continue;
             }
 
-            const b0 = b - b % 3;
-            const al = a0 + (a + 1) % 3;
-            const bl = b0 + (b + 2) % 3;
+            const b0 = b - (b % 3);
+            const al = a0 + ((a + 1) % 3);
+            const bl = b0 + ((b + 2) % 3);
 
             const p0 = triangles[ar];
             const pr = triangles[a];
@@ -333,10 +361,15 @@ export class Delaunator {
             const p1 = triangles[bl];
 
             const illegal = inCircle(
-                coords[2 * p0], coords[2 * p0 + 1],
-                coords[2 * pr], coords[2 * pr + 1],
-                coords[2 * pl], coords[2 * pl + 1],
-                coords[2 * p1], coords[2 * p1 + 1]);
+                coords[2 * p0],
+                coords[2 * p0 + 1],
+                coords[2 * pr],
+                coords[2 * pr + 1],
+                coords[2 * pl],
+                coords[2 * pl + 1],
+                coords[2 * p1],
+                coords[2 * p1 + 1],
+            );
 
             if (illegal) {
                 triangles[a] = p1;
@@ -359,7 +392,7 @@ export class Delaunator {
                 this._link(b, halfedges[ar]);
                 this._link(ar, bl);
 
-                const br = b0 + (b + 1) % 3;
+                const br = b0 + ((b + 1) % 3);
 
                 // don't worry about hitting the cap: it can only happen on extremely degenerate input
                 if (i < EDGE_STACK.length) {
@@ -418,12 +451,23 @@ function orientIfSure(px: number, py: number, rx: number, ry: number, qx: number
 
 // a more robust orientation test that's stable in a given triangle (to fix robustness issues)
 function orient(rx: number, ry: number, qx: number, qy: number, px: number, py: number) {
-    return (orientIfSure(px, py, rx, ry, qx, qy) ||
-        orientIfSure(rx, ry, qx, qy, px, py) ||
-        orientIfSure(qx, qy, px, py, rx, ry)) < 0;
+    return (
+        (orientIfSure(px, py, rx, ry, qx, qy) ||
+            orientIfSure(rx, ry, qx, qy, px, py) ||
+            orientIfSure(qx, qy, px, py, rx, ry)) < 0
+    );
 }
 
-function inCircle(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, px: number, py: number) {
+function inCircle(
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    cx: number,
+    cy: number,
+    px: number,
+    py: number,
+) {
     const dx = ax - px;
     const dy = ay - py;
     const ex = bx - px;
@@ -435,9 +479,7 @@ function inCircle(ax: number, ay: number, bx: number, by: number, cx: number, cy
     const bp = ex * ex + ey * ey;
     const cp = fx * fx + fy * fy;
 
-    return dx * (ey * cp - bp * fy) -
-        dy * (ex * cp - bp * fx) +
-        ap * (ex * fy - ey * fx) < 0;
+    return dx * (ey * cp - bp * fy) - dy * (ex * cp - bp * fx) + ap * (ex * fy - ey * fx) < 0;
 }
 
 function circumradius(ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
@@ -493,8 +535,10 @@ function quicksort(ids: any[] | Uint32Array, dists: Float64Array, left: number, 
         const temp = ids[i];
         const tempDist = dists[temp];
         while (true) {
-            do i++; while (dists[ids[i]] < tempDist);
-            do j--; while (dists[ids[j]] > tempDist);
+            do i++;
+            while (dists[ids[i]] < tempDist);
+            do j--;
+            while (dists[ids[j]] > tempDist);
             if (j < i) break;
             swap(ids, i, j);
         }
@@ -511,9 +555,8 @@ function quicksort(ids: any[] | Uint32Array, dists: Float64Array, left: number, 
     }
 }
 
-function swap(arr: { [x: string]: any; }, i: number, j: string | number) {
+function swap(arr: { [x: string]: any }, i: number, j: string | number) {
     const tmp = arr[i];
     arr[i] = arr[j];
     arr[j] = tmp;
 }
- 

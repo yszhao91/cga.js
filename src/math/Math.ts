@@ -101,14 +101,12 @@ export const DEGREES_PER_RADIAN = 180.0 / Math.PI;
  */
 export const RADIANS_PER_ARCSECOND = RADIANS_PER_DEGREE / 3600.0;
 
-
-
 export function sign(value: number) {
     return value >= 0 ? 1 : -1;
 }
 
 export function approximateEqual(v1: number, v2: number, precision = delta4) {
-    return Math.abs(v1 - v2) < precision
+    return Math.abs(v1 - v2) < precision;
 }
 
 export function clamp(value: number, min: number, max: number) {
@@ -146,8 +144,8 @@ export function randInt(low: number, high: number) {
 // Random float from <low, high> interval
 /**
  * 生成一个low~high之间的浮点数
- * @param {*} low 
- * @param {*} high 
+ * @param {*} low
+ * @param {*} high
  */
 export function randFloat(low: number, high: number) {
     return low + Math.random() * (high - low);
@@ -173,41 +171,40 @@ export function ToDegrees(radians: number) {
     return radians * DEGREES_PER_RADIAN;
 }
 
-
-
 /**
  * 数字或者向量固定位数
  * @param {Object} obj 数字或者向量
- * @param {*} fractionDigits 
+ * @param {*} fractionDigits
  */
-export function toFixed(obj: { toFixed: (arg0: any) => string; x: number | undefined; y: number | undefined; z: number | undefined; }, fractionDigits: number | undefined) {
-    if (obj instanceof Number)
-        return parseFloat(obj.toFixed(fractionDigits))
+export function toFixed(
+    obj: {
+        toFixed: (arg0: any) => string;
+        x: number | undefined;
+        y: number | undefined;
+        z: number | undefined;
+    },
+    fractionDigits: number | undefined,
+) {
+    if (obj instanceof Number) return parseFloat(obj.toFixed(fractionDigits));
     else {
-        if (obj.x !== undefined)
-            obj.x = parseFloat(obj.x.toFixed(fractionDigits))
+        if (obj.x !== undefined) obj.x = parseFloat(obj.x.toFixed(fractionDigits));
 
-        if (obj.y !== undefined)
-            obj.y = parseFloat(obj.y.toFixed(fractionDigits))
+        if (obj.y !== undefined) obj.y = parseFloat(obj.y.toFixed(fractionDigits));
 
-        if (obj.z !== undefined)
-            obj.z = parseFloat(obj.z.toFixed(fractionDigits))
-
+        if (obj.z !== undefined) obj.z = parseFloat(obj.z.toFixed(fractionDigits));
     }
     return obj;
 }
 
-/** 
+/**
  * 数组中所有数字或者向量固定位数
- * @param {Array} array 
- * @param {Number} precision 
+ * @param {Array} array
+ * @param {Number} precision
  */
 export function toFixedAry(array: Array<any>, precision: number = delta4) {
     for (let i = 0; i < array.length; i++) {
         const e = array[i];
-        if (e instanceof Array)
-            toFixedAry(e);
-        else
-            array[i] = toFixed(e, precision);
+        if (e instanceof Array) toFixedAry(e);
+        else array[i] = toFixed(e, precision);
     }
 }

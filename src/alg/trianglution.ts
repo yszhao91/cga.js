@@ -1,9 +1,7 @@
-import earcut from "earcut";
+import earcut from 'earcut';
+import { Quat } from '../math/Quat';
 import { Vec3 } from '../math/Vec3';
-import { flat } from '../utils/array';
-import { clone, rotateByUnitVectors } from './common';
-import { delta4 } from '../math/Math';
-import { vecs } from '../math/vecs';
+import { recognitionPlane } from './common';
 
 export type AxisPlane = 'xy' | 'xz' | 'yz' | 'xyz';
 
@@ -13,41 +11,34 @@ export interface ITriangulationOption {
     normal?: Vec3;
 }
 
-/** 
+/**
  * 三角剖分  earcut.js
  * @param {Array} boundary 边界
  * @param {Array<Array>} holes 洞的数组
- * @param {options:{feature,dim,normal}} feature 选择平平面 
+ * @param {options:{feature,dim,normal}} feature 选择平平面
  * @returns {Array<Number>} 三角形索引数组
  */
-export function triangulation(inboundary: any, holes: any[] = [], options: ITriangulationOption = { normal: Vec3.UnitZ }) {
-    options = { feature: 'xyz', dim: 3, ...options }
-    if (options.feature !== 'xyz')
-        options.dim = 2;
-    let boundary = null;
-    let feature = options.feature;
-    let dim = options.dim;
-    let normal = options.normal;
-    if (normal && normal.dot(Vec3.UnitZ) < 1 - delta4) {
-        boundary = clone(inboundary);
-        rotateByUnitVectors(boundary, normal, Vec3.UnitZ);
-    } else {
-        boundary = inboundary;
+export function triangulation(
+    boundary: Vec3[],
+    holes: Vec3[][] = [],
+    options: ITriangulationOption = {},
+): number[] {
+    if (boundary.length < 3) return [];
+    const feature = options.feature || 'xyz';
+    let rings = [boundary, ...holes];
+    if (feature === 'xyz') {
+        const normal = (options.normal || recognitionPlane(boundary).normal).clone().normalize();
+        if (!normal.lengthSq()) throw new RangeError('Triangulation normal must be non-zero');
+        rings = rings.map((ring) =>
+            ring.map((p) => p.clone().applyQuat(new Quat().setFromUnitVecs(normal, Vec3.UnitZ))),
+        );
     }
-
-    var allV = [...boundary, ...flat(holes)];
-    var vertextNumbers: any | number[] = vecs.verctorToNumbers(allV, feature);
-
-    var holesIndex = [];
-    var baseIndex = boundary.length;
-    for (let i = -1; i < holes.length - 1; i++) {
-        holesIndex.push(baseIndex);
-        const hole = holes[i + 1];
-        // holesIndex.push(baseIndex + hole.length);
-        baseIndex += hole.length;
+    const axes = feature === 'xyz' ? 'xy' : feature,
+        coordinates: number[] = [],
+        holeIndices: number[] = [];
+    for (let i = 0; i < rings.length; i++) {
+        if (i) holeIndices.push(coordinates.length / 2);
+        for (const p of rings[i]) coordinates.push((p as any)[axes[0]], (p as any)[axes[1]]);
     }
-
-    var result = earcut(vertextNumbers, holesIndex, dim);
-
-    return result;
+    return earcut(coordinates, holeIndices, 2);
 }

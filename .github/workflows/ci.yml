@@ -1,0 +1,27 @@
+name: CI
+permissions:
+    contents: read
+on:
+    push:
+    pull_request:
+jobs:
+    test:
+        strategy:
+            matrix:
+                os: [ubuntu-latest, windows-latest]
+                node: [22, 24]
+        runs-on: ${{ matrix.os }}
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node }}
+                  cache: npm
+            - run: npm ci
+            - run: npm run typecheck
+            - run: npm run format:check
+            - run: npm test
+            - run: npm run docs:build
+            - run: npm run build:demo
+            - run: npm audit
+            - run: npm pack --dry-run

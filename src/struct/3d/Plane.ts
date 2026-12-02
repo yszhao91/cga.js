@@ -1,341 +1,232 @@
-/*
- * @Description  : 
- * @Author       : 赵耀圣
- * @Q群           : 632839661
- * @Date         : 2020-12-10 15:01:42
- * @LastEditTime : 2021-03-12 10:13:55
- * @FilePath     : \cga.js\src\struct\3d\Plane.ts
- */
-import { Vec3 } from '../../math/Vec3';
-import { approximateEqual, sign, delta4 } from "../../math/Math";
-import { Segment } from './Segment';
+import { distanceResult, reverseDistance } from '../../alg/queries';
+import { type DistanceResult } from '../../alg/result';
+import { type ISplitResult } from '../../alg/split';
+import { delta4 } from '../../math/Math';
+import { Vec3, v3 } from '../../math/Vec3';
+import { type IGeometry } from '../../render/geometry';
 import { Orientation } from '../data/type';
-import { Triangle } from './Triangle';
-import { IGeometry } from '../../render/geometry';
-import { ISplitResult } from '../../alg/split';
+import type { GeometryQuery } from './GeometryQuery';
 import { Line } from './Line';
-import { MeshTool } from '../../render/mesh';
-import { Polygon } from './Polygon';
+import { Ray } from './Ray';
+import { Segment } from './Segment';
+import { Triangle } from './Triangle';
 
-class Plane {
-
+/** Plane equation: normal.dot(point) + w = 0. */
+export class Plane implements GeometryQuery<Plane> {
     normal: Vec3;
     w: number;
-    origin: Vec3;
-    constructor(normal = Vec3.UnitZ, w = 0) {
-        this.normal = normal;
+    constructor(normal: Vec3 = Vec3.UnitZ, w: number = 0) {
+        this.normal = normal.clone();
         this.w = w;
-        this.origin = this.normal.clone().multiplyScalar(w)
-        // this.w = this.normal.dot(this.origin)
+        this.validate();
     }
-
-    static setFromPointNormal(p: Vec3, normal: Vec3) {
-        const plane = new Plane();
-        plane.setFromPointNormal(p, normal)
-        return plane;
+    private validate() {
+        if (
+            !(this.normal.lengthSq() > 0) ||
+            !Number.isFinite(this.normal.lengthSq()) ||
+            !Number.isFinite(this.w)
+        )
+            throw new RangeError('Plane requires a finite non-zero normal and finite w');
     }
-
-    setFromPointNormal(p: Vec3, normal: Vec3) {
-        this.normal = normal;
-        this.w = -p.dot(normal)
+    get origin(): Vec3 {
+        return this.normal.clone().multiplyScalar(-this.w / this.normal.lengthSq());
     }
-    set(normal: Vec3, w: number) {
-        this.normal = normal;
+    static setFromPointNormal(point: Vec3, normal: Vec3): Plane {
+        return new Plane().setFromPointNormal(point, normal);
+    }
+    setFromPointNormal(point: Vec3, normal: Vec3): this {
+        return this.set(normal, -point.dot(normal));
+    }
+    set(normal: Vec3, w: number): this {
+        this.normal.copy(normal);
         this.w = w;
-    }
-
-
-    setComponents(x: number, y: number, z: number, w: number) {
-        this.normal.set(x, y, z);
-        this.w = w;
+        this.validate();
         return this;
     }
-
-    normalize() {
-        const inverseNormalLength = 1.0 / this.normal.length();
-        this.normal.multiplyScalar(inverseNormalLength);
-        this.w *= inverseNormalLength;
-
+    copy(plane: Plane): this {
+        return this.set(plane.normal, plane.w);
+    }
+    clone(): Plane {
+        return new Plane().copy(this);
+    }
+    setComponents(x: number, y: number, z: number, w: number): this {
+        return this.set(v3(x, y, z), w);
+    }
+    normalize(): this {
+        const length = this.normal.length();
+        this.validate();
+        this.normal.multiplyScalar(1 / length);
+        this.w /= length;
         return this;
     }
-
-    setFromThreePoint(p0: Vec3, p1: Vec3, p2: Vec3) {
-        this.normal = p1.clone().sub(p0).cross(p2.clone().sub(p0)).normalize();
-        this.w = -p0.dot(this.normal);
+    setFromThreePoint(a: Vec3, b: Vec3, c: Vec3): this {
+        return this.setFromPointNormal(a, b.clone().sub(a).cross(c.clone().sub(a)).normalize());
     }
-
-    negate() {
-        this.w *= - 1;
+    negate(): this {
         this.normal.negate();
+        this.w = -this.w;
+        return this;
     }
-
-    /**
-     * 判断一个点在平面的正面或者反面
-     * @param  {Vec3} point
-     * @returns {Number} -1 or 1 or z
-     */
-    frontback(point: any) {
-        let value = this.normal.dot(point);
-        if (approximateEqual(value, 0))
-            return 0;
-        return sign(this.normal.dot(point));
+    signedDistanceToPoint(point: Vec3): number {
+        this.validate();
+        return (this.normal.dot(point) + this.w) / this.normal.length();
     }
-
-    //---Distance-------------------------------------------------------------------------------
-    distancePoint(point: any) {
-        return this.normal.dot(point) + this.w;
+    frontback(point: Vec3): number {
+        const d = this.signedDistanceToPoint(point);
+        return Math.abs(d) < delta4 ? 0 : d < 0 ? -1 : 1;
     }
-
-    distanceRay(ray: any) {
-
+    distancePoint(point: Vec3): DistanceResult {
+        return reverseDistance(point.distancePlane(this));
     }
-
-    distanceLine(line: any) {
-
+    distanceRay(ray: Ray): DistanceResult {
+        return reverseDistance(ray.distancePlane(this));
     }
-
-    distanceSegment(segment: any) {
-
+    distanceLine(line: Line): DistanceResult {
+        return reverseDistance(line.distancePlane(this));
     }
-
-    distancePlane(plane: any) {
-
+    distanceSegment(segment: Segment): DistanceResult {
+        return reverseDistance(segment.distancePlane(this));
     }
-
-    //---Intersect-----------------------------------
-    /**
-     * 只返回交点
-     * Lw --Lightweight
-     * @param {Segment|Array<Vec3> segment 
-     */
-    intersectSegmentLw(segment: Segment | Vec3[]) {
-        let orientation0 = this.orientationPoint(segment[0]);
-        let orientation1 = this.orientationPoint(segment[0]);
-
-        let orientation = orientation0 | orientation1;
-
-        if (orientation === Orientation.Common)
-            return segment;
-
-        if (orientation === Orientation.Intersect) {
-            var dist = segment[0].clone().sub(this.origin).dot(this.normal);
-            var intersectPoint = this.normal.clone().multiplyScalar(dist).add(segment[0]);
-            return intersectPoint;
-        }
-        return null;
+    distanceTriangle(triangle: Triangle): DistanceResult {
+        return reverseDistance(triangle.distancePlane(this));
     }
-
-
-    intersectLine(line: Line, result?: Vec3) {
-        return line.intersectPlane(this, result)
+    distancePlane(plane: Plane): DistanceResult {
+        const n = this.normal.clone().cross(plane.normal),
+            n2 = n.lengthSq();
+        if (n2 === 0) return this.origin.distancePlane(plane);
+        const point = plane.normal
+            .clone()
+            .multiplyScalar(-this.w)
+            .add(this.normal.clone().multiplyScalar(plane.w))
+            .cross(n)
+            .multiplyScalar(1 / n2);
+        return distanceResult(point, point.clone(), [0, 0]);
     }
-
-
-    /**
-       * 切割线段 代码完成  等待测试
-       * @param {Segment} segment 
-       * @returns {
-          *       positive: [], //正面点
-          *       negative: [],// 反面位置点
-          *       common: [], 在平面上的点
-          *       orientation: Orientation.None 线段的总体位置
-          *   };
-          */
+    intersectSegmentLw(segment: Segment | Vec3[]): Vec3 | Vec3[] | null {
+        const a = segment[0],
+            b = segment[1],
+            da = this.signedDistanceToPoint(a),
+            db = this.signedDistanceToPoint(b);
+        if (Math.abs(da) < delta4 && Math.abs(db) < delta4) return [a.clone(), b.clone()];
+        if (Math.abs(da) < delta4) return a.clone();
+        if (Math.abs(db) < delta4) return b.clone();
+        return da < 0 === db < 0 ? null : a.clone().lerp(b, da / (da - db));
+    }
+    intersectLine(line: Line, result?: Vec3): Vec3 | undefined {
+        return line.intersectPlane(this, result);
+    }
+    intersectRay(ray: Ray, result?: Vec3): Vec3 | undefined {
+        return ray.intersectPlane(this, result);
+    }
     splitSegment(segment: Segment | Vec3[]) {
-        const result: any = {
+        const result = this.splitConvexPolygon([segment[0], segment[1]]),
+            hit = this.intersectSegmentLw(segment);
+        return { ...result, intersectPoint: hit && !Array.isArray(hit) ? hit : undefined };
+    }
+    splitTriangle(triangle: Triangle | Vec3[]): ISplitResult {
+        return this.splitConvexPolygon([triangle[0], triangle[1], triangle[2]]);
+    }
+    /** Ordered polygons on either side; cut vertices are included in both. */
+    splitConvexPolygon(polygon: Vec3[]): ISplitResult {
+        const result: ISplitResult = {
             positive: [],
             negative: [],
             common: [],
-            orientation: Orientation.None
+            orientation: Orientation.None,
         };
-        let orientation0 = this.orientationPoint(segment[0]);
-        let orientation1 = this.orientationPoint(segment[1]);
-
-        let orientation = orientation0 | orientation1;
-        result.orientation = orientation;
-
-        if (orientation0 === Orientation.Positive)
-            result.positive.push(segment[0]);
-        else if (orientation0 === Orientation.Negative)
-            result.negative.push(segment[0]);
-        else
-            result.common.push(segment[0]);
-
-        if (orientation1 === Orientation.Positive)
-            result.positive.push(segment[1]);
-        else if (orientation1 === Orientation.Negative)
-            result.negative.push(segment[1]);
-        else
-            result.common.push(segment[1]);
-
-
-        if (orientation === Orientation.Intersect) {
-            var dist = segment[0].clone().sub(this.origin).dot(this.normal);
-            var intersectPoint = this.normal.clone().multiplyScalar(dist).add(segment[0]);
-            result.positive.push(intersectPoint);
-            result.negative.push(intersectPoint);
-            result.intersectPoint = intersectPoint;
+        if (!polygon.length) return result;
+        const distances = polygon.map((p) => this.signedDistanceToPoint(p));
+        const hasPositive = distances.some((d) => d >= delta4),
+            hasNegative = distances.some((d) => d <= -delta4);
+        result.orientation =
+            hasPositive && hasNegative
+                ? Orientation.Intersect
+                : hasPositive
+                  ? Orientation.Positive
+                  : hasNegative
+                    ? Orientation.Negative
+                    : Orientation.Common;
+        const pushUnique = (array: Vec3[], point: Vec3) => {
+            if (!array.some((p) => p.distanceToSquared(point) < 1e-20)) array.push(point.clone());
+        };
+        for (let i = 0; i < polygon.length; i++) {
+            const a = polygon[i],
+                da = distances[i],
+                j = (i + 1) % polygon.length,
+                db = distances[j];
+            if (da > -delta4 && hasPositive) pushUnique(result.positive, a);
+            if (da < delta4 && hasNegative) pushUnique(result.negative, a);
+            if (Math.abs(da) < delta4) pushUnique(result.common, a);
+            if ((da >= delta4 && db <= -delta4) || (da <= -delta4 && db >= delta4)) {
+                const hit = a.clone().lerp(polygon[j], da / (da - db));
+                pushUnique(result.positive, hit);
+                pushUnique(result.negative, hit);
+                pushUnique(result.common, hit);
+            }
         }
-
         return result;
     }
-
-    /**
-     * 切割三角形 编码完成  等待测试
-     * @param {Triangle} triangle 
-     */
-    splitTriangle(triangle: Triangle | Vec3[]): ISplitResult {
-        const result: ISplitResult = {
-            negative: [],
-            positive: [], common: [], orientation: Orientation.None
-        };
-        var scope = this;
-        const orientations: Orientation[] = (triangle as Vec3[]).map((p: Vec3) => scope.orientationPoint(p));
-
-        var consis = 0;
-        var pos = 0;
-        var neg = 0;
-
-        for (let i = 0; i < triangle.length; i++) {
-            var orientation = orientations[i];
-            if (orientation === Orientation.Positive)
-                pos++;
-            else if (orientation === Orientation.Negative)
-                neg++;
-            else
-                consis++
-        }
-
-        var hasConsis = consis > 0;
-        var hasFront = pos > 0;
-        var hasBack = neg > 0;
-
-        const negTris = result.positive,
-            posTris = result.negative;
-        if (hasBack && !hasFront) {
-            //反面
-            result.orientation = Orientation.Negative;
-            result.negative.push(...triangle)
-        } else if (!hasBack && hasFront) {
-            //正面 
-            result.orientation = Orientation.Positive;
-            result.positive.push(...triangle)
-        } else if (hasFront && hasBack) {
-            //相交 共面点最多只有一个
-            result.orientation = Orientation.Intersect;
-            for (var i = 0; i < 3; i++) {
-                if (orientations[i] || orientations[(i + 1) % 3] === Orientation.Intersect) {
-                    if (orientations[i] === Orientation.Positive) {
-                        posTris.push(triangle[i]);
-                    } else if (orientations[i] == Orientation.Negative) {
-                        negTris.push(triangle[i]);
-                    } else {
-                        negTris.push(triangle[i]);
-                        posTris.push(triangle[i]);
-                        result.common.push(triangle[i]);
-                    }
-
-                    var intersectPoint = this.intersectSegmentLw([triangle[i],
-                    triangle[(i + 1) % 3]]);
-                    if (intersectPoint) {
-                        if (!Array.isArray(intersectPoint))
-                            result.common.push(intersectPoint);
-                    }
-                }
-            }
-        } else {
-            // 三点共面
-            result.orientation = Orientation.Common;
-            result.common.push(...triangle)
-        }
-
-        return result;
-    }
-
-    /**
-     * 平面切割线段
-     * @param polygon 
-     */
-    splitConvexPolygon(polygon: Vec3[]) {
-        polygon = [...polygon];
-        MeshTool.indexable(polygon);
-
-        let jd0 = -1;//找出第一个交点 
-        let jdp0: any;//找出第一个交点 
-        let lastOriention = this.orientationPoint(polygon[0]);
-        const plen = polygon.length;
-        //分割点   
-        const splitPoints = [];
-        const pVs = [];
-        const nVs = [];
-        for (let i = 1; i <= plen; i++) {
-            const v = polygon[i % plen];
-            const oriention = this.orientationPoint(v);
-            if (oriention === Orientation.Common ) {
-                jd0 = i;
-                jdp0 = v.clone(); 
-            }
-            lastOriention = oriention;
-            //TODO
-        }
-
-
-    }
-
-    //---orientation------------------------------
-    /**
-     * 点在平面的位置判断
-     * @param {Point} point 
-     * @returns {Orientation} 方位
-     */
     orientationPoint(point: Vec3): Orientation {
-        let signDistance = this.normal.clone().dot(point) + this.w;
-        if (Math.abs(signDistance) < delta4)
-            return Orientation.Intersect;
-        else if (signDistance < 0)
-            return Orientation.Negative;
-        else /* if (signDistance > 0) */
-            return Orientation.Positive;
+        const d = this.signedDistanceToPoint(point);
+        return Math.abs(d) < delta4
+            ? Orientation.Common
+            : d < 0
+              ? Orientation.Negative
+              : Orientation.Positive;
     }
-
-
-    //静态API
-
-
-    /**
-     * @description : 平面分割几何体
-     * @param        {Plane} plane
-     * @param        {IGeometry} geometry
-     * @return       {IGeometry[]} 返回多个几何体  
-     * @example     : 
-     */
-    static splitGeometry(plane: Plane, geometry: IGeometry) {
-        var indices = geometry.index!;
-        var positions = geometry.position!;
+    /** Split a triangle mesh surface, interpolating attributes. Does not cap cuts. */
+    static splitGeometry(
+        plane: Plane,
+        geometry: IGeometry,
+    ): { positive: IGeometry; negative: IGeometry; common: IGeometry } {
+        const output = {
+            positive: { position: [], index: [] } as IGeometry,
+            negative: { position: [], index: [] } as IGeometry,
+            common: { position: [], index: [] } as IGeometry,
+        };
+        const indices =
+            geometry.index || Array.from({ length: geometry.position.length / 3 }, (_, i) => i);
+        if (indices.length % 3)
+            throw new RangeError('Triangle indices must be a multiple of three');
+        const channels: Array<['normal' | 'uv' | 'uv2' | 'tangent', number]> = [
+            ['normal', 3],
+            ['uv', 2],
+            ['uv2', 2],
+            ['tangent', 4],
+        ];
         for (let i = 0; i < indices.length; i += 3) {
-            const index_a = indices[i * 3] * 3;
-            const index_b = indices[i * 3 + 1] * 3;
-            const index_c = indices[i * 3 + 2] * 3;
-            _v1.set(positions[index_a], positions[index_a + 1], positions[index_a + 2]);
-            _v2.set(positions[index_b], positions[index_b + 1], positions[index_b + 2]);
-            _v3.set(positions[index_c], positions[index_c + 1], positions[index_c + 2]);
-            var data: ISplitResult = plane.splitTriangle(_tris);
-            if (data.common.length > 0) {
-                //共面处理
-            }
-            if (data.negative.length > 0) {
-
-            }
-            if (data.positive.length > 0) {
-
+            const ids = indices.slice(i, i + 3),
+                points = ids.map((index) => v3().fromArray(geometry.position, index * 3));
+            const triangle = new Triangle(points[0], points[1], points[2]),
+                split = plane.splitTriangle(triangle);
+            for (const key of ['positive', 'negative', 'common'] as const) {
+                const polygon = split[key],
+                    target = output[key];
+                for (let j = 1; j + 1 < polygon.length; j++)
+                    for (const point of [polygon[0], polygon[j], polygon[j + 1]]) {
+                        target.index!.push(target.position.length / 3);
+                        target.position.push(point.x, point.y, point.z);
+                        const weights = point.distanceTriangle(triangle).triangleParameters!;
+                        for (const [channel, dim] of channels)
+                            if (geometry[channel]) {
+                                const values = target[channel] || (target[channel] = []);
+                                for (let k = 0; k < dim; k++)
+                                    values.push(
+                                        ids.reduce(
+                                            (sum, index, t) =>
+                                                sum +
+                                                weights[t] * geometry[channel]![index * dim + k],
+                                            0,
+                                        ),
+                                    );
+                            }
+                    }
             }
         }
+        return output;
     }
-
+    readonly kind: import('./GeometryQuery').GeometryKind = 'Plane';
+    toJSON(): import('./GeometryQuery').GeometryData {
+        return { kind: this.kind, vertices: [], normal: this.normal.toArray(), w: this.w };
+    }
 }
-
-const _v1 = new Vec3();
-const _v2 = new Vec3();
-const _v3 = new Vec3();
-const _tris = [_v1, _v2, _v3];
-export { Plane }

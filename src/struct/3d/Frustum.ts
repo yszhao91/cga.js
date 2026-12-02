@@ -1,57 +1,69 @@
-import { Plane } from './Plane'
-import { Vec3 } from '../../math/Vec3';
 import { Mat4 } from '../../math/Mat4';
+import { Vec3 } from '../../math/Vec3';
 import { BufferGeometry } from '../../render/geometry';
-import { Sphere } from './Sphere';
-import { applyMat4 } from '../../alg/pointset';
+import { Plane } from './Plane';
 import { Segment } from './Segment';
-import { Path } from './Path';
+import { Sphere } from './Sphere';
 
-const _sphere = new Sphere()
+const _sphere = new Sphere();
 /**
  * 视锥体
  */
 export class Frustum {
+    planes: Plane[] = [
+        new Plane(),
+        new Plane(),
+        new Plane(),
+        new Plane(),
+        new Plane(),
+        new Plane(),
+    ];
 
-    planes: Plane[] = [new Plane(), new Plane(), new Plane(), new Plane(), new Plane(), new Plane()];
-
-
-    constructor() {
-
-    }
+    constructor() {}
 
     get front(): Plane {
-        return this.planes[0]
+        return this.planes[0];
     }
     get back(): Plane {
-        return this.planes[1]
+        return this.planes[1];
     }
     get top(): Plane {
-        return this.planes[2]
+        return this.planes[2];
     }
     get bottom(): Plane {
-        return this.planes[3]
+        return this.planes[3];
     }
     get left(): Plane {
-        return this.planes[4]
+        return this.planes[4];
     }
     get right(): Plane {
-        return this.planes[5]
+        return this.planes[5];
     }
 
     /**
      * 从投影矩阵计算视锥体
-     * @param m 
-     * @returns 
+     * @param m
+     * @returns
      */
     setFromProjectionMatrix(m: Mat4) {
-
         const planes = this.planes;
         const me = m.elements;
-        const me0 = me[0], me1 = me[1], me2 = me[2], me3 = me[3];
-        const me4 = me[4], me5 = me[5], me6 = me[6], me7 = me[7];
-        const me8 = me[8], me9 = me[9], me10 = me[10], me11 = me[11];
-        const me12 = me[12], me13 = me[13], me14 = me[14], me15 = me[15];
+        const me0 = me[0],
+            me1 = me[1],
+            me2 = me[2],
+            me3 = me[3];
+        const me4 = me[4],
+            me5 = me[5],
+            me6 = me[6],
+            me7 = me[7];
+        const me8 = me[8],
+            me9 = me[9],
+            me10 = me[10],
+            me11 = me[11];
+        const me12 = me[12],
+            me13 = me[13],
+            me14 = me[14],
+            me15 = me[15];
 
         planes[0].setComponents(me3 - me0, me7 - me4, me11 - me8, me12 - me15).normalize();
         planes[1].setComponents(me3 + me0, me7 + me4, me11 + me8, me12 + me15).normalize();
@@ -61,26 +73,30 @@ export class Frustum {
         planes[5].setComponents(me3 + me2, me7 + me6, me11 + me10, me14 + me15).normalize();
 
         return this;
-
     }
-
 
     static fromProjectionMatrix(m: Mat4) {
         return new Frustum().setFromProjectionMatrix(m);
     }
 
-    setFromPerspective(position: Vec3, target: Vec3, up: Vec3, fov: number, aspect: number, near: number, far: number) {
+    setFromPerspective(
+        position: Vec3,
+        target: Vec3,
+        up: Vec3,
+        fov: number,
+        aspect: number,
+        near: number,
+        far: number,
+    ) {
         const direction = target.clone().sub(position);
     }
 
     intersectsObject(geometry: BufferGeometry, mat: Mat4) {
-
         if (!geometry.boundingSphere) geometry.computeBoundingSphere();
 
         _sphere.copy(geometry.boundingSphere!).applyMat4(mat);
 
         return this.intersectsSphere(_sphere);
-
     }
 
     // intersectsSprite(sprite) {
@@ -94,57 +110,43 @@ export class Frustum {
     // }
 
     intersectsSphere(sphere: Sphere) {
-
         const planes = this.planes;
         const center = sphere.center;
-        const negRadius = - sphere.radius;
+        const negRadius = -sphere.radius;
 
         for (let i = 0; i < 6; i++) {
-
-            const distance = planes[i].distancePoint(center);
+            const distance = planes[i].signedDistanceToPoint(center);
 
             if (distance < negRadius) {
-
                 return false;
-
             }
-
         }
 
         return true;
-
     }
 
     intersectsSphereComponents(cx: number, cy: number, cz: number, radius: number) {
+        _sphere.setComponents(cx, cy, cz, radius);
 
-        _sphere.setComponents(cx, cy, cz, radius)
-
-        return this.intersectsSphere(_sphere)
+        return this.intersectsSphere(_sphere);
     }
 
-
     containsPoint(point: Vec3) {
-
         const planes = this.planes;
 
         for (let i = 0; i < 6; i++) {
-
-            if (planes[i].distancePoint(point) < 0) {
-
+            if (planes[i].signedDistanceToPoint(point) < 0) {
                 return false;
-
             }
-
         }
 
         return true;
-
     }
 
     intersectSegment(segment: Segment | Vec3[]) {
         const planes = this.planes;
         for (let i = 0; i < 6; i++) {
-            const intersectPoint = planes[i].intersectSegmentLw(segment)
+            const intersectPoint = planes[i].intersectSegmentLw(segment);
             if (intersectPoint !== null) {
                 return intersectPoint;
             }
@@ -153,9 +155,9 @@ export class Frustum {
     }
 
     simpleIntersectVS(vs: Vec3[]) {
-        const contains: boolean[] = vs.map(v => this.containsPoint(v))
-        const res = []
-        let oneres: Vec3[] = []
+        const contains: boolean[] = vs.map((v) => this.containsPoint(v));
+        const res = [];
+        let oneres: Vec3[] = [];
         for (let i = 0; i < vs.length; i++) {
             const p: Vec3 = vs[i];
             const c0 = contains[i];
@@ -168,22 +170,18 @@ export class Frustum {
         if (res.length > 0) {
             const startI = (res[0] as any).index;
             const endI = (res[res.length - 1] as any).index;
-            if (startI > 0)
-                res.unshift(vs[startI - 1])
-            if (endI < vs.length - 2)
-                res.push(vs[endI + 1])
+            if (startI > 0) res.unshift(vs[startI - 1]);
+            if (endI < vs.length - 2) res.push(vs[endI + 1]);
         }
         return res;
     }
 
-    copy(frustum: Frustum) {
-
+    copy(frustum: Frustum): this {
+        this.planes.forEach((plane, i) => plane.copy(frustum.planes[i]));
+        return this;
     }
 
     clone() {
-
         return new (this as any).constructor().copy(this);
-
     }
-
 }

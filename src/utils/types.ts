@@ -22,11 +22,9 @@ export type Nullable<T> = null | T;
  */
 export type Undefinable<T> = undefined | T;
 
-
 export function isDefined(value: any) {
     return value !== undefined && value !== null;
 }
-
 
 //Method
 export function isUndefined(value: any): boolean {

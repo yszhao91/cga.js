@@ -7,54 +7,51 @@
  * @FilePath     : \cesium-taji-dabaod:\github\cga.js\src\alg\extrude.ts
  */
 
-import { Vec3, v3, IVec3, IVec2 } from '../math/Vec3';
+import { Distance } from '../basic/distance';
+import { m4 } from '../math/Mat4';
+import { RADIANS_PER_DEGREE } from '../math/Math';
+import { quat } from '../math/Quat';
 import { Vec2 } from '../math/Vec2';
-import { quat, Quat } from '../math/Quat';
-import { Path } from '../struct/3d/Path';
-import { clone, rotateByUnitVectors, angle } from './common';
-import { applyMat4, translate } from './pointset';
+import { v3, Vec3, type IVec2, type IVec3 } from '../math/Vec3';
+import { vecs } from '../math/vecs';
+import { type IGeometry } from '../render/geometry';
 import { MeshTool } from '../render/mesh';
-import { AxisPlane, triangulation } from './trianglution';
+import { Path } from '../struct/3d/Path';
+import { ArrayList } from '../struct/data/ArrayList';
 import { flat, unique } from '../utils/array';
 import { isDefined, isUndefined } from '../utils/types';
-import { m4 } from '../math/Mat4';
-import { IGeometry } from '../render/geometry';
-import { RADIANS_PER_DEGREE } from '../math/Math';
-import { vecs } from '../math/vecs';
-import { ArrayList } from '../struct/data/ArrayList';
-import { Distance } from '../basic/distance';
+import { clone, rotateByUnitVectors } from './common';
+import { applyMat4, translate } from './pointset';
+import { triangulation, type AxisPlane } from './trianglution';
 
 export interface ILinkSideOption {
-    side0: { x: number, y: number, z: number, index?: number }[] | number[];//可能是点  也可能是索引
-    side1: { x: number, y: number, z: number, index?: number }[] | number[];
+    side0: { x: number; y: number; z: number; index?: number }[] | number[]; //可能是点  也可能是索引
+    side1: { x: number; y: number; z: number; index?: number }[] | number[];
     holes0?: Array<Array<Vec3>>;
     holes1?: Array<Array<Vec3>>;
     shapeClosed?: boolean;
     autoUV?: boolean;
-    uvScalars?: number[],
-    segs?: []
+    uvScalars?: number[];
+    segs?: [];
 }
 /**
  *  常用shape几何操作
  */
 
-
-/**  
+/**
  * @description : 缝合两个边 不提供uv生成  uv有@linkSides 生成
  * @param        { ILinkSideOption } options
  * @returns      { Array<Vec3>} 三角形数组，每三个为一个三角形
- * @example     : 
+ * @example     :
  */
 export function linkSide(options: ILinkSideOption) {
     options = { shapeClosed: true, autoUV: true, ...options };
     const side0: any = options.side0;
     const side1: any = options.side1;
     const shapeClosed = options.shapeClosed;
-    if (side0.length !== side1.length)
-        throw ("拉伸两边的点数量不一致  linkSide");
+    if (side0.length !== side1.length) throw '拉伸两边的点数量不一致  linkSide';
 
-    if (side0.length < 2 || side1.length < 2)
-        return [];
+    if (side0.length < 2 || side1.length < 2) return [];
 
     var orgLen = side0.length;
     var length = shapeClosed ? side0.length : side0.length - 1;
@@ -116,7 +113,7 @@ export function linkSide(options: ILinkSideOption) {
         const holes0 = options.holes0;
         const holes1 = options.holes1;
         for (let h = 0; h < holes0.length; h++) {
-            const holeTriangles: any = linkSide({ side0: holes0[h], side1: holes1[h] })
+            const holeTriangles: any = linkSide({ side0: holes0[h], side1: holes1[h] });
             holeTriangles.reverse();
             triangles.push(...holeTriangles);
         }
@@ -129,7 +126,7 @@ export function linkSide(options: ILinkSideOption) {
  * 缝合shape集合
  * @param {Array<Array<Point|Vec3>} shapes  路基 点集的集合， 每个shape的点数量一致
  * @param {Boolean} sealStart 每一个shape是否是封闭的界面 默认false
- * @param {Boolean} isClosed 每一个shape是否是封闭的界面 默认false 
+ * @param {Boolean} isClosed 每一个shape是否是封闭的界面 默认false
  * @param {Boolean} isClosed2 每一个shape是否是封闭的首尾 默认false
  * @returns {Array} 返回三角形集合 如果有所用范围索引，否则返回顶点
  */
@@ -137,15 +134,15 @@ export interface ILinkSideOptions {
     shapes: Array<Array<IVec3 | any | IVec3>>;
     orgShape?: Array<IVec3 | any | IVec3>;
     orgHoles?: any;
-    sealStart?: boolean,//开始封面
-    sealEnd?: boolean;//结束封面
-    shapeClosed?: boolean,//shape是否闭合
-    pathClosed?: boolean,//路径是否闭合
-    index?: { index: number },
-    autoIndex?: boolean
-    generateUV?: boolean
-    axisPlane?: AxisPlane
-    holes?: Array<Array<IVec3 | any | IVec3>>[]
+    sealStart?: boolean; //开始封面
+    sealEnd?: boolean; //结束封面
+    shapeClosed?: boolean; //shape是否闭合
+    pathClosed?: boolean; //路径是否闭合
+    index?: { index: number };
+    autoIndex?: boolean;
+    generateUV?: boolean;
+    axisPlane?: AxisPlane;
+    holes?: Array<Array<IVec3 | any | IVec3>>[];
 }
 
 /**
@@ -161,20 +158,22 @@ export interface ILinkSideOptions {
  *   }
  *
  * @return       {*}
- * @example     : 
- * 
+ * @example     :
+ *
  */
 export function linkSides(options: ILinkSideOptions): IGeometry {
     options = {
-        sealEnd: false, sealStart: false, shapeClosed: true, pathClosed: false,
+        sealEnd: false,
+        sealStart: false,
+        shapeClosed: true,
+        pathClosed: false,
         generateUV: true,
         autoIndex: true,
         axisPlane: 'xyz',
-        ...options
-    }
+        ...options,
+    };
 
-    if (options.autoIndex)
-        options.index = options.index || { index: 0 };
+    if (options.autoIndex) options.index = options.index || { index: 0 };
 
     const shapes = options.shapes;
     const holess = options.holes;
@@ -186,42 +185,53 @@ export function linkSides(options: ILinkSideOptions): IGeometry {
     const index = options.index;
 
     var allVertics = [shapes];
-    if (hasHole)
-        allVertics.push(holess as any);
+    if (hasHole) allVertics.push(holess as any);
 
     var orgShape = options.orgShape || shapes[0];
     var orgHoles = options.orgHoles || (holess && holess[0]);
 
-    if (index)
-        MeshTool.indexable(allVertics, index);
+    if (index) MeshTool.indexable(allVertics, index);
 
     for (var i = 0; i < length; i++) {
         if (holess)
-            triangles.push(...linkSide({ side0: shapes[i], side1: shapes[(i + 1) % shapes.length], holes0: holess[i], holes1: holess[(i + 1) % shapes.length], shapeClosed: options.shapeClosed }));
+            triangles.push(
+                ...linkSide({
+                    side0: shapes[i],
+                    side1: shapes[(i + 1) % shapes.length],
+                    holes0: holess[i],
+                    holes1: holess[(i + 1) % shapes.length],
+                    shapeClosed: options.shapeClosed,
+                }),
+            );
         else
-            triangles.push(...linkSide({ side0: shapes[i], side1: shapes[(i + 1) % shapes.length], shapeClosed: options.shapeClosed }));
+            triangles.push(
+                ...linkSide({
+                    side0: shapes[i],
+                    side1: shapes[(i + 1) % shapes.length],
+                    shapeClosed: options.shapeClosed,
+                }),
+            );
     }
-
 
     if (options.sealStart) {
         const startShape = clone(shapes[0]);
         allVertics.push(startShape);
         if (holess && holess[0]) {
-            var startHoles = clone(holess[0])
-            allVertics.push(startHoles)
+            var startHoles = clone(holess[0]);
+            allVertics.push(startHoles);
         }
 
         var startTris = triangulation(orgShape, orgHoles, { feature: options.axisPlane });
         if (index) {
             startTris.forEach((v: number, i: number) => {
                 startTris[i] = v + index?.index;
-            })
+            });
 
-            index.index += startShape.length
+            index.index += startShape.length;
             if (holess && holess[0])
                 startHoles.forEach((h: any) => {
-                    index.index += h.length
-                })
+                    index.index += h.length;
+                });
         }
         triangles.push(...startTris.reverse());
     }
@@ -232,27 +242,27 @@ export function linkSides(options: ILinkSideOptions): IGeometry {
 
         if (holess && holess[0]) {
             var endHoles = clone(clone(holess[holess.length - 1]));
-            allVertics.push(endHoles)
+            allVertics.push(endHoles);
         }
         var endTris = triangulation(orgShape, orgHoles, { feature: options.axisPlane });
         if (index) {
             endTris.forEach((v: number, i: number) => {
                 endTris[i] = v + index?.index;
-            })
+            });
 
-            index.index += endShape.length
+            index.index += endShape.length;
             if (holess && holess[0])
                 endHoles.forEach((h: any) => {
                     index.index += h.length;
-                })
+                });
         }
         triangles.push(...endTris);
     }
     triangles.shapes = allVertics;
 
-    var uvs = []
+    var uvs = [];
     if (options.generateUV) {
-        //生成UV 
+        //生成UV
         // let uBasicScalar = new Array(shapes[0].length).fill(0);
         let uBasicScalar = 0;
         for (let i = 0; i < shapes.length; i++) {
@@ -269,18 +279,13 @@ export function linkSides(options: ILinkSideOptions): IGeometry {
                 // else
                 //     uScalar = new Array(shapes[0].length).fill(0);
 
-                if (i > 0)
-                    uScalar = uBasicScalar + shape[0].distanceTo(lastshape[0]);
-
+                if (i > 0) uScalar = uBasicScalar + shape[0].distanceTo(lastshape[0]);
 
                 for (let l = 0; l < shape.length; l++) {
                     uvs.push(uScalar, vScalar[l]);
                 }
                 uBasicScalar = uScalar;
-
-            }
-            else
-                console.error("索引无法生成纹理")
+            } else console.error('索引无法生成纹理');
         }
 
         if (holess) {
@@ -289,8 +294,7 @@ export function linkSides(options: ILinkSideOptions): IGeometry {
                 const holes = holess[i];
                 const lastHole: any = holess[i - 1];
                 var uScalar = 0;
-                if (i > 0)
-                    uScalar = uBasicScalar + holes[0][0].distanceTo(lastHole[0][0]);
+                if (i > 0) uScalar = uBasicScalar + holes[0][0].distanceTo(lastHole[0][0]);
 
                 for (let j = 0; j < holes.length; j++) {
                     const hole: any = holes[j];
@@ -305,40 +309,40 @@ export function linkSides(options: ILinkSideOptions): IGeometry {
         }
 
         //前后纹理
-        var sealUvs: any = []
+        var sealUvs: any = [];
         switch (options.axisPlane) {
             case 'xy':
-                orgShape.map(e => {
-                    sealUvs.push(e.x, e.y)
-                })
+                orgShape.map((e) => {
+                    sealUvs.push(e.x, e.y);
+                });
                 if (orgHoles)
                     orgHoles.forEach((h: any) => {
                         h.forEach((e: any) => {
-                            sealUvs.push(e.x, e.y)
-                        })
-                    })
+                            sealUvs.push(e.x, e.y);
+                        });
+                    });
                 break;
             case 'xz':
-                orgShape.map(e => {
-                    sealUvs.push(e.x, e.z)
-                })
+                orgShape.map((e) => {
+                    sealUvs.push(e.x, e.z);
+                });
                 if (orgHoles)
                     orgHoles.forEach((h: any) => {
                         h.forEach((e: any) => {
-                            sealUvs.push(e.x, e.z)
-                        })
-                    })
+                            sealUvs.push(e.x, e.z);
+                        });
+                    });
                 break;
             case 'yz':
-                orgShape.map(e => {
-                    sealUvs.push(e.y, e.z)
-                })
+                orgShape.map((e) => {
+                    sealUvs.push(e.y, e.z);
+                });
                 if (orgHoles)
                     orgHoles.forEach((h: any) => {
                         h.forEach((e: any) => {
-                            sealUvs.push(e.y, e.z)
-                        })
-                    })
+                            sealUvs.push(e.y, e.z);
+                        });
+                    });
                 break;
 
             default:
@@ -367,47 +371,46 @@ export function linkSides(options: ILinkSideOptions): IGeometry {
     return { position: positions, index: indices, uv: uvs };
 }
 
-
 export interface IExtrudeOptions {
     fixedY?: boolean;
-    shapeClosed?: boolean;//闭合为多边形 界面
-    isClosed2?: boolean;//首尾闭合为圈
+    shapeClosed?: boolean; //闭合为多边形 界面
+    isClosed2?: boolean; //首尾闭合为圈
     textureEnable?: boolean;
     textureScale?: Vec2;
     smoothAngle?: number;
     sealStart?: boolean;
     sealEnd?: boolean;
-    normal?: Vec3,
+    normal?: Vec3;
 }
 
 const defaultExtrudeOption: IExtrudeOptions = {
     textureEnable: true,
     textureScale: new Vec2(1, 1),
-    smoothAngle: Math.PI / 180 * 30,
+    smoothAngle: (Math.PI / 180) * 30,
     sealStart: false,
     sealEnd: false,
     normal: Vec3.UnitZ,
-}
+};
 
 export interface IExtrudeOptionsEx {
-    shape: Array<Vec3 | IVec3 | Vec2 | IVec2>;//shape默认的矩阵为正交矩阵
+    shape: Array<Vec3 | IVec3 | Vec2 | IVec2>; //shape默认的矩阵为正交矩阵
     path: Array<Vec3 | IVec3>;
     ups?: Array<Vec3 | IVec3>;
     up?: Vec3 | IVec3;
     right?: Vec3;
-    shapeClosed?: boolean;//闭合为多边形 界面
-    pathClosed?: boolean;//首尾闭合为圈
+    shapeClosed?: boolean; //闭合为多边形 界面
+    pathClosed?: boolean; //首尾闭合为圈
     textureEnable?: boolean;
     smoothAngle?: number;
     enableSmooth?: boolean;
     sealStart?: boolean;
     sealEnd?: boolean;
-    normal?: Vec3,
-    autoIndex?: boolean,
-    axisPlane?: AxisPlane,
-    generateUV?: boolean,
-    index?: { index: number },
-    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[]
+    normal?: Vec3;
+    autoIndex?: boolean;
+    axisPlane?: AxisPlane;
+    generateUV?: boolean;
+    index?: { index: number };
+    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[];
 }
 
 const _matrix = m4();
@@ -433,44 +436,51 @@ const _vec2 = v3();
  *    normal?: Vec3,//面的法线
  *    autoIndex?: boolean,
  *    index?: { index: number }
- *    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[] 
+ *    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[]
  *}
- * @return       {IGeometry} 
- * @example     : 
- *  
+ * @return       {IGeometry}
+ * @example     :
+ *
  */
 export function extrude(options: IExtrudeOptionsEx): IGeometry {
     options = {
-        sealEnd: true, sealStart: true, shapeClosed: true, pathClosed: false,
+        sealEnd: true,
+        sealStart: true,
+        shapeClosed: true,
+        pathClosed: false,
         generateUV: true,
         autoIndex: true,
         axisPlane: 'xy',
         up: Vec3.Up,
         smoothAngle: 30 * RADIANS_PER_DEGREE,
         enableSmooth: false,
-        ...options
-    }
+        ...options,
+    };
 
-    if (!vecs.isCCW(options.shape))
-        options.shape.reverse();
+    if (!vecs.isCCW(options.shape)) options.shape.reverse();
     if (options.holes)
         options.holes.forEach((hole) => {
-            if (!vecs.isCCW(hole))
-                hole.reverse();
-        })
+            if (!vecs.isCCW(hole)) hole.reverse();
+        });
 
     const path = new Path(options.path as any);
     const shapes = [];
     let shape: any = options.shape;
 
     if (options.shapeClosed && !shape[0].equals(shape[shape.length - 1]))
-        shape.push(shape[0].clone())
+        shape.push(shape[0].clone());
 
     let shapePath: Path<Vec3> | any = new Path(shape, options.shapeClosed);
 
     if (options.enableSmooth)
-        for (let i = 1; i < shapePath.length; i++) { //大角度插入点 角度过大为了呈现flat shader的效果
-            if (shapePath.get(i).direction.dot(shapePath.get((i + 1) % shapePath.length).direction) < Math.cos(options.smoothAngle!)) {
+        for (let i = 1; i < shapePath.length; i++) {
+            //大角度插入点 角度过大为了呈现flat shader的效果
+            if (
+                shapePath
+                    .get(i)
+                    .direction.dot(shapePath.get((i + 1) % shapePath.length).direction) <
+                Math.cos(options.smoothAngle!)
+            ) {
                 shapePath.splice(i + 1, 0, shapePath.get(i).clone());
                 i++;
             }
@@ -493,8 +503,7 @@ export function extrude(options: IExtrudeOptionsEx): IGeometry {
 
         upi = ups[i] || up || v3().crossVecs(right, direction);
         let righti = right;
-        if (!right)
-            righti = v3().crossVecs(upi, direction).normalize();
+        if (!right) righti = v3().crossVecs(upi, direction).normalize();
 
         _matrix.makeBasis(righti, upi, direction);
         _matrix.setPosition(point);
@@ -509,7 +518,7 @@ export function extrude(options: IExtrudeOptionsEx): IGeometry {
         }
     }
     const geo: IGeometry = linkSides({
-        shapes: shapes.map(e => e._array),
+        shapes: shapes.map((e) => e._array),
         holes: newholes,
         orgShape: shapePath._array,
         orgHoles: options.holes,
@@ -520,7 +529,7 @@ export function extrude(options: IExtrudeOptionsEx): IGeometry {
         axisPlane: options.axisPlane,
         autoIndex: options.autoIndex,
         generateUV: options.generateUV,
-    })
+    });
 
     return geo;
 }
@@ -538,24 +547,33 @@ export function extrude(options: IExtrudeOptionsEx): IGeometry {
  *      sealStart: true, 是否密封开始面
  *      sealEnd: true,是否密封结束面}
  */
-export function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, arg_path: Array<Vec3> | any, options: IExtrudeOptions = defaultExtrudeOption) {
+export function extrude_obsolete<T extends Vec3>(
+    shape: ArrayList<T>,
+    arg_path: Array<Vec3> | any,
+    options: IExtrudeOptions = defaultExtrudeOption,
+) {
     options = {
         ...defaultExtrudeOption,
-        ...options
+        ...options,
+    };
+    if (arg_path.length < 2) {
+        throw '路径节点数必须大于2';
     }
-    if (arg_path.length < 2) { throw ("路径节点数必须大于2") }
 
     var isCCW = vecs.isCCW(shape);
-    if (!isCCW)
-        shape.reverse();
+    if (!isCCW) shape.reverse();
 
     var normal = options.normal;
 
     var startSeal = clone(shape);
     var shapepath = new Path(shape as any);
     var insertNum = 0;
-    for (let i = 1; i < shapepath.length - 1; i++) { //大角度插入点 角度过大为了呈现flat shader的效果
-        if (Math.acos(shapepath.get(i).tangent.dot(shapepath.get(i + 1).tangent)) > options.smoothAngle!)
+    for (let i = 1; i < shapepath.length - 1; i++) {
+        //大角度插入点 角度过大为了呈现flat shader的效果
+        if (
+            Math.acos(shapepath.get(i).tangent.dot(shapepath.get(i + 1).tangent)) >
+            options.smoothAngle!
+        )
             shape.splice(i + insertNum++, 0, shapepath.get(i).clone());
     }
 
@@ -569,13 +587,10 @@ export function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, arg_path: 
         shape.unshift(shape.first.clone());
     }
 
-
     let path = arg_path;
-    if (!(path instanceof Path) && path instanceof Array)
-        path = new Path(arg_path);
+    if (!(path instanceof Path) && path instanceof Array) path = new Path(arg_path);
 
     const shapeArray = [];
-
 
     for (let i = 0; i < path.length; i++) {
         const node = path[i];
@@ -596,20 +611,26 @@ export function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, arg_path: 
     const gindex = { index: 0 };
     var vertices = flat(shapeArray);
     MeshTool.indexable(vertices, gindex);
-    var { index } = linkSides({ shapes: shapeArray, shapeClosed: options.shapeClosed, pathClosed: options.isClosed2, orgShape: shape as any });
+    var { index } = linkSides({
+        shapes: shapeArray,
+        shapeClosed: options.shapeClosed,
+        pathClosed: options.isClosed2,
+        orgShape: shape as any,
+    });
     shapepath = new Path(shape as any);
     var uvs = [];
 
     for (let i = 0; i < path.length; i++) {
         for (let j = 0; j < shapepath.length; j++) {
-            uvs.push(shapepath.get(j).tlen * options.textureScale!.x, path.get(i).tlen * options.textureScale!.y);
+            uvs.push(
+                shapepath.get(j).tlen * options.textureScale!.x,
+                path.get(i).tlen * options.textureScale!.y,
+            );
         }
     }
 
-
     var sealUv = clone(startSeal);
-    if (normal!.dot(Vec3.UnitZ) < 1 - 1e-4)
-        rotateByUnitVectors(sealUv, normal!, Vec3.UnitZ);
+    if (normal!.dot(Vec3.UnitZ) < 1 - 1e-4) rotateByUnitVectors(sealUv, normal!, Vec3.UnitZ);
 
     var endSeal = clone(startSeal);
     rotateByUnitVectors(startSeal, normal!, path[0].tangent);
@@ -620,7 +641,7 @@ export function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, arg_path: 
         v1.y = 0;
         rotateByUnitVectors(startSeal, v, v1);
     }
-    translate(startSeal, path[0])
+    translate(startSeal, path[0]);
     rotateByUnitVectors(endSeal, normal!, path.get(-1).tangent);
     if (options.fixedY) {
         var v = Vec3.UnitX;
@@ -634,11 +655,9 @@ export function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, arg_path: 
     var sealStartTris = triangulation(sealUv, [], { normal: normal! });
     sealStartTris.reverse();
 
-    if (options.sealStart)
-        MeshTool.indexable(startSeal, gindex);
-    if (options.sealEnd)
-        MeshTool.indexable(endSeal, gindex);
-    var sealEndTris = []
+    if (options.sealStart) MeshTool.indexable(startSeal, gindex);
+    if (options.sealEnd) MeshTool.indexable(endSeal, gindex);
+    var sealEndTris = [];
     var hasVLen = vertices.length;
     if (options.sealStart)
         for (let i = 0; i < sealStartTris.length; i++) {
@@ -657,27 +676,22 @@ export function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, arg_path: 
     if (options.sealStart) {
         vertices.push(...startSeal);
         index!.push(...sealStartTris);
-        for (let i = 0; i < sealUv.length; i++)
-            uvs.push(sealUv[i].x, sealUv[i].y);
+        for (let i = 0; i < sealUv.length; i++) uvs.push(sealUv[i].x, sealUv[i].y);
     }
 
     if (options.sealEnd) {
         vertices.push(...endSeal);
         sealEndTris.reverse();
         index!.push(...sealEndTris);
-        for (let i = 0; i < sealUv.length; i++)
-            uvs.push(sealUv[i].x, sealUv[i].y);
+        for (let i = 0; i < sealUv.length; i++) uvs.push(sealUv[i].x, sealUv[i].y);
     }
 
     return {
         vertices,
         index,
-        uvs
+        uvs,
     };
-
 }
-
-
 
 export enum JoinType {
     Square = 0,
@@ -692,54 +706,57 @@ export enum EndType {
     etClosedLine,
     etClosedPolygon,
     etOpenButt,
-    etOpenSquare
+    etOpenSquare,
 }
 
-
 export interface IExtrudeOptionsNext {
-    shape: Array<Vec3>;//shape默认的矩阵为正交矩阵
+    shape: Array<Vec3>; //shape默认的矩阵为正交矩阵
     path: Array<Vec3 | IVec3>;
     up?: Array<Vec3 | IVec3> | Vec3 | IVec3;
     right?: Array<Vec3> | Vec3;
-    shapeClosed?: boolean;//闭合为多边形 界面
-    pathClosed?: boolean;//首尾闭合为圈
+    shapeClosed?: boolean; //闭合为多边形 界面
+    pathClosed?: boolean; //首尾闭合为圈
     textureEnable?: boolean;
     shapeCenter?: Vec3; //shape的中心点  模型是零点
     smoothAngle?: number;
     enableSmooth?: boolean;
     sealStart?: boolean;
     sealEnd?: boolean;
-    normal?: Vec3,
-    autoIndex?: boolean,
-    axisPlane?: AxisPlane,
-    generateUV?: boolean,
-    index?: { index: number },
-    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[]
+    normal?: Vec3;
+    autoIndex?: boolean;
+    axisPlane?: AxisPlane;
+    generateUV?: boolean;
+    index?: { index: number };
+    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[];
     jtType?: JoinType;
-    etType?: EndType
+    etType?: EndType;
     bevelSize?: any;
 }
 
-
 /**
  * 将路径看做挤压操作中心
- *  
- * @param shape 
- * @param followPath 
- * @param options 
+ *
+ * @param shape
+ * @param followPath
+ * @param options
  */
 export function extrudeNext(options: IExtrudeOptionsNext) {
     options = {
-        sealEnd: true, sealStart: true, shapeClosed: true, pathClosed: false,
+        sealEnd: true,
+        sealStart: true,
+        shapeClosed: true,
+        pathClosed: false,
         generateUV: true,
         autoIndex: true,
         axisPlane: 'xy',
         smoothAngle: 30 * RADIANS_PER_DEGREE,
         enableSmooth: false,
-        ...options
-    }
+        ...options,
+    };
 
-    const path = options.shapeCenter ? translate(options.path, options.shapeCenter!, false) : options.path;
+    const path = options.shapeCenter
+        ? translate(options.path, options.shapeCenter!, false)
+        : options.path;
     const shape = options.shape;
     unique(path, (a, b) => a.equals(b));
     unique(shape, (a, b) => a.equals(b));
@@ -751,8 +768,14 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
     let shapePath: Path<Vec3> | any = new Path(shape, options.shapeClosed);
 
     if (options.enableSmooth)
-        for (let i = 1; i < shapePath.length; i++) { //大角度插入点 角度过大为了呈现flat shader的效果
-            if (shapePath.get(i).direction.dot(shapePath.get((i + 1) % shapePath.length).direction) < options.smoothAngle!) {
+        for (let i = 1; i < shapePath.length; i++) {
+            //大角度插入点 角度过大为了呈现flat shader的效果
+            if (
+                shapePath
+                    .get(i)
+                    .direction.dot(shapePath.get((i + 1) % shapePath.length).direction) <
+                options.smoothAngle!
+            ) {
                 shapePath.splice(i + 1, 0, shapePath.get(i).clone());
                 i++;
             }
@@ -766,18 +789,18 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
     var up = options.up;
     var right = options.right;
 
-    const shapes = [], newholes: any = [];
+    const shapes = [],
+        newholes: any = [];
     const accMat = m4();
     /**
      * 如果路径闭合  要考虑首尾shape矩阵变化后还能一致吻合
      */
     switch (options.jtType) {
         case JoinType.Square: //切角
-
             break;
-        case JoinType.Round://圆角
+        case JoinType.Round: //圆角
             /**
-             * 原理，计算所有交点处的平分面， 
+             * 原理，计算所有交点处的平分面，
              * 两条相接不共线的的线段可以确定一个平面，平面法线与
              */
             for (let i = 0; i < pathPath.length; i++) {
@@ -794,22 +817,22 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
                 //相邻两个向量发生的旋转
                 if (i === 0) {
                     _quat.setFromUnitVecs(Vec3.UnitZ, dir);
+                } else {
+                    _quat.setFromUnitVecs(pathPath.get(i - 1).direction, dir);
                 }
-                else { _quat.setFromUnitVecs(pathPath.get(i - 1).direction, dir); }
 
                 let new_shape: Path<Vec3> = shapePath.clone();
 
-                //旋转 
+                //旋转
                 _quat.setFromUnitVecs(dir, bdir);
                 _matrix.makeRotationFromQuat(_quat);
                 _matrix.multiply(accMat);
-
 
                 //位置
                 _matrix.setPosition(p);
                 new_shape.applyMat4(_matrix);
 
-                // 找出最近一个点  绕此点旋转 
+                // 找出最近一个点  绕此点旋转
                 let min = Infinity;
                 let anchor = 0;
                 for (let i = 0; i < new_shape.array.length; i++) {
@@ -825,8 +848,16 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
                 //找出距离连个线段最近的点
                 // 垂直的两个点  这两个点与
                 if (i !== 0 && i !== pathPath.length - 1) {
-                    const P0 = Distance.Point2Line_Vec3(minPoint, pLast, _vec1.copy(p).sub(pLast).normalize());
-                    const P1 = Distance.Point2Line_Vec3(minPoint, p, _vec1.copy(pNext).sub(p).normalize());
+                    const P0 = Distance.Point2Line_Vec3(
+                        minPoint,
+                        pLast,
+                        _vec1.copy(p).sub(pLast).normalize(),
+                    );
+                    const P1 = Distance.Point2Line_Vec3(
+                        minPoint,
+                        p,
+                        _vec1.copy(pNext).sub(p).normalize(),
+                    );
 
                     _vec1.copy(P0).sub(minPoint);
                     _vec2.copy(P1).sub(minPoint);
@@ -843,27 +874,22 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
                             const np = new_shape.get(j);
                             const v = new Vec3().slerpVecs(_vec1, _vec2, cAngle);
                             const t = np.clone().sub(minPoint);
-
                         }
-
                     }
 
                     // if (options.holes) {
                     //     const mholes = applyMat4(options.holes, _matrix1, false);
                     //     applyMat4(mholes, _matrix, true);
                     //     newholes.push(mholes);
-                    // } 
+                    // }
                 }
 
                 shapes.push(new_shape);
-
             }
 
             break;
 
-
-
-        case JoinType.Miter://直角
+        case JoinType.Miter: //直角
             for (let i = 0; i < pathPath.length; i++) {
                 const p: Vec3 = pathPath.get(i);
                 const dir: Vec3 = (p as any).direction;
@@ -874,15 +900,15 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
                 //相邻两个向量发生的旋转
                 if (i === 0) {
                     _quat.setFromUnitVecs(Vec3.UnitZ, dir);
+                } else {
+                    _quat.setFromUnitVecs(pathPath.get(i - 1).direction, dir);
                 }
-                else { _quat.setFromUnitVecs(pathPath.get(i - 1).direction, dir); }
 
                 let new_shape: Path<Vec3> = shapePath.clone();
 
                 //旋转
                 _matrix.makeRotationFromQuat(_quat);
                 accMat.premultiply(_matrix);
-
 
                 _quat.setFromUnitVecs(dir, bdir);
                 _matrix.makeRotationFromQuat(_quat);
@@ -898,7 +924,7 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
                 _matrix1.invert();
                 _vec1.applyMat4(_matrix1);
 
-                _quat.setFromUnitVecs(_vec1, Vec3.Up)
+                _quat.setFromUnitVecs(_vec1, Vec3.Up);
                 _matrix1.makeRotationFromQuat(_quat);
                 new_shape.applyMat4(_matrix1);
                 new_shape.scale(1, shear, 1);
@@ -913,7 +939,7 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
                 //     const mholes = applyMat4(options.holes, _matrix1, false);
                 //     applyMat4(mholes, _matrix, true);
                 //     newholes.push(mholes);
-                // }  
+                // }
 
                 shapes.push(new_shape);
             }
@@ -935,7 +961,7 @@ export function extrudeNext(options: IExtrudeOptionsNext) {
         axisPlane: options.axisPlane,
         autoIndex: options.autoIndex,
         generateUV: options.generateUV,
-    })
+    });
 
     return geo;
 }

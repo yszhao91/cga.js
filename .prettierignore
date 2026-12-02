@@ -1,0 +1,10 @@
+node_modules
+dist
+build
+.build
+demo-dist
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/public
+src/clipper
+package-lock.json
