@@ -1,0 +1,115 @@
+{
+    "previousVersion": "0.1.1",
+    "version": "0.1.2",
+    "status": "ready",
+    "date": "2026-12-02",
+    "scope": "修复线上文档与旧距离演示；为全部公开算法及实验模块提供可操作示例、覆盖清单和部署验证；检查并升级全部可升级依赖和工具链；移除 Earcut 依赖，使用自有 TypeScript 三角剖分和多边形裁剪/偏移内核",
+    "gaps": [
+        {
+            "id": "inventory",
+            "title": "线上旧页面、无效演示与公开算法逐项清点",
+            "status": "done",
+            "evidence": [".release/demo-coverage.json", "docs/guide/demo-coverage.md"]
+        },
+        {
+            "id": "geometry",
+            "title": "15 类几何体与全部组合的可视化、输入和真实交互",
+            "status": "done",
+            "evidence": [
+                "docs/.vitepress/theme/demos/geometry.ts",
+                "scripts/gallery-check.mjs",
+                "tests/coverage-matrix.test.cjs"
+            ]
+        },
+        {
+            "id": "algorithms",
+            "title": "全部公开算法与领域模块的可运行可视化示例",
+            "status": "done",
+            "evidence": [
+                "docs/.vitepress/theme/demos/catalog.ts",
+                "docs/guide/demo-coverage.md",
+                "scripts/demo-coverage.mjs"
+            ]
+        },
+        {
+            "id": "docs",
+            "title": "目录、代码示例、覆盖表与版本文档同步",
+            "status": "done",
+            "evidence": ["readme.md", "docs/guide/migration-0.1.2.md", "docs/guide/index.md"]
+        },
+        {
+            "id": "deployment",
+            "title": "Pages 自动部署实现、产物清单与预检；推送后记录线上核验",
+            "status": "done",
+            "evidence": [
+                "scripts/deploy-docs.mjs",
+                "scripts/docs-manifest.mjs",
+                ".github/workflows/docs-deploy.yml"
+            ]
+        },
+        {
+            "id": "verification",
+            "title": "本地全部案例、旧链接、交互、GPU、移动布局回归；发布后另记线上回执",
+            "status": "done",
+            "evidence": [
+                "scripts/browser-check.mjs",
+                "scripts/gallery-check.mjs",
+                "tests/native-kernels.test.cjs"
+            ]
+        },
+        {
+            "id": "upgrades",
+            "title": "所有依赖、TypeScript、Vue 类型工具及 CI 版本升级和兼容回归",
+            "status": "done",
+            "evidence": [
+                "package.json",
+                "package-lock.json",
+                "docs/guide/upgrades-0.1.2.md",
+                ".github/workflows/ci.yml"
+            ]
+        },
+        {
+            "id": "native-kernels",
+            "status": "done",
+            "title": "自有 TypeScript 三角剖分与多边形裁剪、偏移，边界与随机差分验证",
+            "evidence": [
+                "src/alg/ear-triangulation.ts",
+                "src/alg/polygon-kernel.ts",
+                "tests/native-kernels.test.cjs",
+                "tests/fixtures/polygon-reference.json"
+            ]
+        }
+    ],
+    "verification": {
+        "unitTests": 80,
+        "demoCases": 88,
+        "publicEntries": 183,
+        "geometryCombinations": 225,
+        "referenceClippingOperations": 1200,
+        "publication": "verified: official registry install, tag, CI and live site"
+    },
+    "publication": {
+        "version": "0.1.2",
+        "latest": "0.1.2",
+        "publisher": "xort",
+        "gitHead": "bd3061b9f2451e0bfc49791663b74687565f8086",
+        "shasum": "7270924fba7a8c5e8791025c66158ad746c48154",
+        "install": "official registry ESM/CJS, native polygon kernels, frustum, domains and shaders passed",
+        "registry": "https://registry.npmjs.org/",
+        "tag": "v0.1.2",
+        "verifiedAt": "2026-12-02T13:16:38.163Z",
+        "ciRunId": 46888574666
+    },
+    "deployment": {
+        "version": "0.1.2",
+        "releaseSource": "bd3061b9f2451e0bfc49791663b74687565f8086",
+        "pagesCommit": "67593afbfc53b1ec3569969209fe894184a1ccec",
+        "workflowRunId": 46889090935,
+        "url": "https://yszhao91.github.io/cga.js/guide/playground.html",
+        "cases": 88,
+        "publicEntries": 183,
+        "geometryPairs": 225,
+        "oldRoutes": 6,
+        "verification": "live browser cases, parameter boundaries, pixel changes, legacy routes and manifest passed"
+    }
+}
