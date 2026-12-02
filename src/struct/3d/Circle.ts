@@ -1,11 +1,60 @@
+import { distance as queryGeometryDistance } from '../../alg/query';
+import { circleDistance, type CurvedQueryOptions } from '../../alg/curved';
 import { angle } from '../../alg/common';
 import { reverseDistance } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
+import type { DistanceResult } from '../../alg/result';
 import { quat } from '../../math/Quat';
 import { Vec3 } from '../../math/Vec3';
 import type { GeometryQuery } from './GeometryQuery';
 
 export class Circle implements GeometryQuery<Circle> {
+    queryCurved(other: GeometryQuery<any>, options: CurvedQueryOptions = {}) {
+        return circleDistance(this, other, options);
+    }
+    queryDistance(
+        other: import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+        options: import('../../alg/curved').CurvedQueryOptions = {},
+    ): import('../../alg/result').DistanceResult {
+        return queryGeometryDistance(
+            this as unknown as import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+            other,
+            options,
+        );
+    }
+
+    basis(): [Vec3, Vec3] {
+        const u = Vec3.UnitX.sub(this.normal.clone().multiplyScalar(this.normal.x));
+        if (u.lengthSq() < 1e-20)
+            u.copy(Vec3.UnitY).sub(this.normal.clone().multiplyScalar(this.normal.y));
+        u.normalize();
+        return [u, this.normal.clone().cross(u)];
+    }
+    pointAt(angle: number): Vec3 {
+        const [u, v] = this.basis();
+        return this.center
+            .clone()
+            .add(u.multiplyScalar(this.radius * Math.cos(angle)))
+            .add(v.multiplyScalar(this.radius * Math.sin(angle)));
+    }
+    containsAngle(angle: number): boolean {
+        if (![this.startAngle, this.lengthAngle, angle].every(Number.isFinite))
+            throw new RangeError('Arc angles must be finite');
+        if (Math.abs(this.lengthAngle) >= Math.PI * 2 - 1e-14) return true;
+        const direction = Math.sign(this.lengthAngle) || 1,
+            delta =
+                ((((angle - this.startAngle) * direction) % (Math.PI * 2)) + Math.PI * 2) %
+                (Math.PI * 2);
+        return delta <= Math.abs(this.lengthAngle) + 1e-14 || Math.PI * 2 - delta < 1e-14;
+    }
+    closestPoint(point: Vec3): Vec3 {
+        const offset = point.clone().sub(this.center),
+            [u, v] = this.basis(),
+            angle = Math.atan2(offset.dot(v), offset.dot(u));
+        if (this.containsAngle(angle)) return this.pointAt(angle);
+        const a = this.pointAt(this.startAngle),
+            b = this.pointAt(this.startAngle + this.lengthAngle);
+        return point.distanceToSquared(a) <= point.distanceToSquared(b) ? a : b;
+    }
     startAngle: number = 0;
     lengthAngle: number = Math.PI * 2;
     radiusSqr: number = 0;
@@ -42,12 +91,18 @@ export class Circle implements GeometryQuery<Circle> {
      */
     arc1(fixp0: Vec3, fixp1: Vec3, movep: Vec3, normal?: Vec3) {
         this.setFrom3Points(fixp0, fixp1, movep);
-        this.startAngle = 0;
-        this.lengthAngle = angle(
-            fixp0.clone().sub(this.center).normalize(),
-            fixp1.clone().sub(this.center).normalize(),
-            this.normal || normal,
-        );
+        if (normal) this.normal.copy(normal).normalize();
+        const [u, v] = this.basis(),
+            theta = (point: Vec3) => {
+                const p = point.clone().sub(this.center);
+                return Math.atan2(p.dot(v), p.dot(u));
+            },
+            positive = (value: number) => ((value % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        this.startAngle = theta(fixp0);
+        const end = positive(theta(fixp1) - this.startAngle),
+            middle = positive(theta(movep) - this.startAngle);
+        this.lengthAngle = middle <= end ? end : end - Math.PI * 2;
+        return this;
     }
     /**
      * 全两个点确定半径，后面点确定 弧度 ,只需要检测鼠标移动时鼠标是否跨过第一条半径即可确定顺逆时针
@@ -62,7 +117,8 @@ export class Circle implements GeometryQuery<Circle> {
         let angle = Math.atan2(this.normal.dot(a.clone().cross(b)), a.dot(b));
         if (ccw && angle < 0) angle += 2 * Math.PI;
         if (!ccw && angle > 0) angle -= 2 * Math.PI;
-        this.startAngle = 0;
+        const [u, v] = this.basis();
+        this.startAngle = Math.atan2(a.dot(v), a.dot(u));
         this.lengthAngle = angle;
         return this;
     }
@@ -99,21 +155,12 @@ export class Circle implements GeometryQuery<Circle> {
         up: Vec3 = Vec3.UnitY,
         segment: number = 16,
     ) {
-        const Xvec: Vec3 = Vec3.UnitX;
-        Xvec.multiplyScalar(radius);
-
-        const result: Vec3[] = [];
-
-        const perAngle = lengthAngle / segment;
-        for (let i = 0; i <= segment; i++) {
-            const langlei = perAngle * i + startAngle;
-
-            const vi = Xvec.clone().applyAxisAngle(up, langlei).add(center);
-
-            result.push(vi);
-        }
-
-        return result;
+        if (!Number.isSafeInteger(segment) || segment < 1)
+            throw new RangeError('Circle segments must be a positive integer');
+        const circle = new Circle(center, radius, startAngle, lengthAngle, up);
+        return Array.from({ length: segment + 1 }, (_, i) =>
+            circle.pointAt(startAngle + (lengthAngle * i) / segment),
+        );
     }
 
     /**
@@ -154,7 +201,15 @@ export class Circle implements GeometryQuery<Circle> {
     }
 
     set(center: Vec3, radius: number, normal: Vec3 = this.normal): this {
-        if (radius < 0 || !Number.isFinite(radius) || !normal.lengthSq())
+        if (
+            radius < 0 ||
+            !Number.isFinite(radius) ||
+            !Number.isFinite(normal.lengthSq()) ||
+            !normal.lengthSq() ||
+            ![center.x, center.y, center.z, this.startAngle, this.lengthAngle].every(
+                Number.isFinite,
+            )
+        )
             throw new RangeError('Circle requires non-negative radius and non-zero normal');
         this.center.copy(center);
         this.radius = radius;

@@ -1,12 +1,12 @@
 import { reverseDistance } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
-import { Vec3 } from '../../math/Vec3';
+import type { DistanceResult } from '../../alg/result';
+import type { Vec3 } from '../../math/Vec3';
 import { FixedVertices } from './FixedVertices';
 import type { GeometryQuery } from './GeometryQuery';
-import { Line } from './Line';
-import { Plane } from './Plane';
-import { Ray } from './Ray';
-import { Segment } from './Segment';
+import type { Line } from './Line';
+import type { Plane } from './Plane';
+import type { Ray } from './Ray';
+import type { Segment } from './Segment';
 import { Triangle } from './Triangle';
 export class Rectangle extends FixedVertices implements GeometryQuery<Rectangle> {
     constructor(a: Vec3, b: Vec3, c: Vec3, d: Vec3 = a.clone().add(c).sub(b)) {

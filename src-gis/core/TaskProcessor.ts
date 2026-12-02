@@ -1,222 +1,116 @@
-import { isDefined, Undefinable } from "src/utils/types";
-
-function canTransferArrayBuffer() {
-    if (!isDefined(TaskProcessor._canTransferArrayBuffer)) {
-        var worker = new Worker(getWorkerUrl("Workers/transferTypedArrayTest.js"));
-        worker.postMessage = (worker as any).webkitPostMessage || worker.postMessage
-
-        var value = 99;
-        var array = new Int8Array([value]);
-
-        try {
-            // postMessage might fail with a DataCloneError
-            // if transferring array buffers is not supported.
-            worker.postMessage(
-                {
-                    array: array,
-                },
-                [array.buffer]
+export interface TaskMessage<Result = unknown> {
+    id: number;
+    result?: Result;
+    error?: { name?: string; message?: string; stack?: string } | string;
+}
+export interface TaskWorker {
+    postMessage(message: unknown, transfer: Transferable[]): void;
+    addEventListener(type: 'message' | 'error', listener: (event: any) => void): void;
+    removeEventListener(type: 'message' | 'error', listener: (event: any) => void): void;
+    terminate(): unknown;
+}
+export type TaskExecutor<Input, Output> = (input: Input) => Output | Promise<Output>;
+export class TaskProcessor<Input = unknown, Output = unknown> {
+    private nextID = 0;
+    private worker?: TaskWorker;
+    private destroyed = false;
+    private pending = new Map<
+        number,
+        { resolve: (value: Output) => void; reject: (reason: unknown) => void }
+    >();
+    constructor(
+        private executor: string | URL | TaskExecutor<Input, Output> | TaskWorker,
+        private maximumActiveTasks = 5,
+        private workerFactory: (url: string | URL) => TaskWorker = (url) =>
+            new Worker(url, { type: 'module' }),
+    ) {
+        if (!Number.isSafeInteger(maximumActiveTasks) || maximumActiveTasks < 1)
+            throw new RangeError('Maximum tasks must be a positive integer');
+    }
+    get activeTasks() {
+        return this.pending.size;
+    }
+    private complete = (event: { data: TaskMessage<Output> }) => {
+        const data = event.data,
+            task = this.pending.get(data.id);
+        if (!task) return;
+        this.pending.delete(data.id);
+        if (data.error !== undefined) {
+            const error = new Error(
+                typeof data.error === 'string'
+                    ? data.error
+                    : (data.error.message ?? 'Worker task failed'),
             );
-        } catch (e) {
-            TaskProcessor._canTransferArrayBuffer = false;
-            return TaskProcessor._canTransferArrayBuffer;
-        }
-
-        var deferred = new Promise(() => { });
-
-        worker.onmessage = (event) => {
-            var array = event.data.array;
-
-            // some versions of Firefox silently fail to transfer typed arrays.
-            // https://bugzilla.mozilla.org/show_bug.cgi?id=841904
-            // Check to make sure the value round-trips successfully.
-            var result = isDefined(array) && array[0] === value;
-            new Promise((resolve, reject) => {
-                resolve(result);
-            }).then(() => {
-                TaskProcessor._canTransferArrayBuffer = true;
-            });
-
-            worker.terminate();
-
-            TaskProcessor._canTransferArrayBuffer = result;
-        };
-
-    }
-
-    return TaskProcessor._canTransferArrayBuffer;
-}
-
-
-function completeTask(processor: any, data: any) {
-    --processor._activeTasks;
-
-    var id = data.id;
-    if (!isDefined(id)) {
-        // This is not one of ours.
-        return;
-    }
-
-    var deferreds = processor._deferreds;
-    var deferred = deferreds[id];
-
-    if (isDefined(data.error)) {
-        var error = data.error;
-        if (error.name === "RuntimeError") {
-            error = console.log(data.error.message);
-        } else if (error.name === "DeveloperError") {
-            error = console.log(data.error.message);
-        }
-        // taskCompletedEvent.raiseEvent(error);
-        deferred.reject(error);
-    } else {
-        // taskCompletedEvent.raiseEvent();
-        deferred.resolve(data.result);
-    }
-
-    delete deferreds[id];
-}
-
-function getWorkerUrl(moduleID: any) {
-    var url = moduleID;
-
-    // if (isCrossOriginUrl(url)) {
-    //     //to load cross-origin, create a shim worker from a blob URL
-    //     var script = 'importScripts("' + url + '");';
-
-    //     var blob;
-    //     try {
-    //         blob = new Blob([script], {
-    //             type: "application/javascript",
-    //         });
-    //     } catch (e) {
-    //         var BlobBuilder =
-    //             (window as any).BlobBuilder ||
-    //             (window as any).WebKitBlobBuilder ||
-    //             (window as any).MozBlobBuilder ||
-    //             (window as any).MSBlobBuilder;
-    //         var blobBuilder = new BlobBuilder();
-    //         blobBuilder.append(script);
-    //         blob = blobBuilder.getBlob("application/javascript");
-    //     }
-
-    //     var URL = window.URL || window.webkitURL;
-    //     url = URL.createObjectURL(blob);
-    // }
-
-    return url;
-}
-
-var bootstrapperUrlResult: any;
-function getBootstrapperUrl() {
-    if (!isDefined(bootstrapperUrlResult)) {
-        bootstrapperUrlResult = getWorkerUrl("Workers/cesiumWorkerBootstrapper.js");
-    }
-    return bootstrapperUrlResult;
-}
-
-function createWorker(processor: TaskProcessor) {
-    var worker = new Worker(getBootstrapperUrl());
-    worker.postMessage = (<any>worker).webkitPostMessage || worker.postMessage;
-
-    var bootstrapMessage = {
-
-    };
-
-    worker.postMessage(bootstrapMessage);
-    worker.onmessage = function (event) {
-        completeTask(processor, event.data);
-    };
-
-    return worker;
-}
-
-var emptyTransferableObjectArray: any = [];
-/**
- * A wrapper around a web worker that allows scheduling tasks for a given worker,
- * returning results asynchronously via a promise.
- *
- * The Worker is not constructed until a task is scheduled.
- *
- * @alias TaskProcessor
- * @constructor
- *
- * @param {String} workerPath The Url to the worker. This can either be an absolute path or relative to the Cesium Workers folder.
- * @param {Number} [maximumActiveTasks=5] The maximum number of active tasks.  Once exceeded,
- *                                        scheduleTask will not queue any more tasks, allowing
- *                                        work to be rescheduled in future frames.
- */
-export class TaskProcessor {
-
-    static _defaultWorkerModulePrefix = "Workers/";
-    static _workerModulePrefix = TaskProcessor._defaultWorkerModulePrefix;
-    static _canTransferArrayBuffer: boolean = true;
-
-    private _workerPath: string = '';
-    private _maximumActiveTasks: number;
-    private _activeTasks: number;
-    _deferreds: any = {};
-    private _nextID: number;
-    private _worker: Undefinable<Worker>
-    constructor(workerPath: string, maximumActiveTasks: number = 5) {
-        this._workerPath = TaskProcessor._workerModulePrefix + workerPath;
-        this._maximumActiveTasks = maximumActiveTasks;
-        this._activeTasks = 0;
-        this._deferreds = {};
-        this._nextID = 0;
-    }
-
-    scheduleTask(parameters: any, transferableObjects: any) {
-        if (!isDefined(this._worker)) {
-            this._worker = createWorker(this);
-        }
-
-        if (this._activeTasks >= this._maximumActiveTasks) {
-            return undefined;
-        }
-
-        ++this._activeTasks;
-
-        var processor = this;
-        var deferred = new Promise((resolve, reject) => {
-            resolve(canTransferArrayBuffer())
-        }).then(function (canTransferArrayBuffer) {
-            if (!isDefined(transferableObjects)) {
-                transferableObjects = emptyTransferableObjectArray;
-            } else if (!canTransferArrayBuffer) {
-                transferableObjects.length = 0;
+            if (typeof data.error === 'object') {
+                error.name = data.error.name ?? 'Error';
+                if (data.error.stack) error.stack = data.error.stack;
             }
-
-            var id = processor._nextID++;
-            processor._deferreds[id] = deferred;
-
-            if (processor._worker)
-                processor._worker.postMessage(
-                    {
-                        id: id,
-                        parameters: parameters,
-                        canTransferArrayBuffer: canTransferArrayBuffer,
-                    },
-                    transferableObjects
-                );
+            task.reject(error);
+        } else task.resolve(data.result as Output);
+    };
+    private fail = (event: { message?: string }) => {
+        const error = new Error(event.message ?? 'Worker failed');
+        for (const task of this.pending.values()) task.reject(error);
+        this.pending.clear();
+        this.detachWorker();
+    };
+    private detachWorker() {
+        if (this.worker) {
+            this.worker.removeEventListener('message', this.complete);
+            this.worker.removeEventListener('error', this.fail);
+            this.worker.terminate();
+            this.worker = undefined;
+        }
+    }
+    scheduleTask(
+        parameters: Input,
+        transferableObjects: Transferable[] = [],
+    ): Promise<Output> | undefined {
+        if (this.destroyed) return Promise.reject(new Error('TaskProcessor has been destroyed'));
+        if (this.pending.size >= this.maximumActiveTasks) return undefined;
+        const id = this.nextID++;
+        return new Promise<Output>((resolve, reject) => {
+            this.pending.set(id, { resolve, reject });
+            if (typeof this.executor === 'function') {
+                Promise.resolve()
+                    .then(() => {
+                        if (this.destroyed) throw new Error('TaskProcessor has been destroyed');
+                        return (this.executor as TaskExecutor<Input, Output>)(parameters);
+                    })
+                    .then(
+                        (result) => this.complete({ data: { id, result } }),
+                        (error) => {
+                            const task = this.pending.get(id);
+                            this.pending.delete(id);
+                            task?.reject(error);
+                        },
+                    );
+            } else
+                try {
+                    if (!this.worker) {
+                        this.worker =
+                            typeof this.executor === 'string' || this.executor instanceof URL
+                                ? this.workerFactory(this.executor)
+                                : this.executor;
+                        this.worker.addEventListener('message', this.complete);
+                        this.worker.addEventListener('error', this.fail);
+                    }
+                    this.worker.postMessage({ id, parameters }, transferableObjects);
+                } catch (error) {
+                    this.pending.delete(id);
+                    reject(error);
+                }
         });
     }
-
     isDestroyed() {
-        return false;
-    };
-
-
-    /**
-     * Destroys this object.  This will immediately terminate the Worker.
-     * <br /><br />
-     * Once an object is destroyed, it should not be used; calling any function other than
-     * <code>isDestroyed</code> will result in a {@link DeveloperError} exception.
-     */
+        return this.destroyed;
+    }
     destroy() {
-        if (isDefined(this._worker)) {
-            this._worker!.terminate();
-        }
-    };
+        if (this.destroyed) return;
+        this.destroyed = true;
+        for (const task of this.pending.values())
+            task.reject(new Error('TaskProcessor has been destroyed'));
+        this.pending.clear();
+        this.detachWorker();
+    }
 }
-

@@ -12,7 +12,9 @@ const files = new Set(
         .filter(
             (source) =>
                 !source.isDeclarationFile &&
-                path.resolve(source.fileName).startsWith(path.resolve('src') + path.sep),
+                ['src', 'src-gis'].some((directory) =>
+                    path.resolve(source.fileName).startsWith(path.resolve(directory) + path.sep),
+                ),
         )
         .map((source) => path.resolve(source.fileName)),
 );
@@ -24,7 +26,7 @@ async function collect(directory) {
             files.add(file);
     }
 }
-for (const directory of ['tests', 'scripts', 'examples', 'docs/.vitepress'])
+for (const directory of ['tests', 'scripts', 'examples', 'docs/.vitepress', '.release'])
     await collect(directory);
 files.add('vite.config.ts');
 let failures = 0;

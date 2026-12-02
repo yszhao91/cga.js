@@ -1,4 +1,4 @@
-import { type TypedArrayLike } from '../render/types';
+import type { TypedArrayLike } from '../render/types';
 
 export class Vec4 {
     isVec4: boolean = true;

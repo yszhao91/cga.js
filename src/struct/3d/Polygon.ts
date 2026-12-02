@@ -1,11 +1,34 @@
 import { recognitionPlane } from '../../alg/common';
 import { offsetPaths } from '../../alg/planar';
-import { type DistanceResult } from '../../alg/result';
+import type { DistanceResult } from '../../alg/result';
 import { Vec3 } from '../../math/Vec3';
 import { Polyline } from './Polyline';
 import { Segment } from './Segment';
+import { Triangle } from './Triangle';
+import { triangulation } from '../../alg/trianglution';
+import { distance } from '../../alg/query';
+import type { GeometryQuery } from './GeometryQuery';
 
 export class Polygon<T> extends Polyline<T> {
+    override queryCompound(
+        other: GeometryQuery<any>,
+        options: import('../../alg/curved').CurvedQueryOptions = {},
+    ): DistanceResult {
+        const points = this.array as unknown as Vec3[],
+            indices = triangulation(points);
+        if (!indices.length) throw new RangeError('Polygon needs a nondegenerate contour');
+        let best: DistanceResult | undefined;
+        for (let i = 0; i < indices.length; i += 3) {
+            const result = distance(
+                new Triangle(points[indices[i]], points[indices[i + 1]], points[indices[i + 2]]),
+                other,
+                options,
+            );
+            result.parameters[0] = [i / 3, ...(result.parameters[0] as number[])];
+            if (!best || result.distance < best.distance) best = result;
+        }
+        return best!;
+    }
     readonly kind: import('./GeometryQuery').GeometryKind = 'Polygon';
     isPolygon: boolean = true;
     constructor(vs?: any[], normal: Vec3 = Vec3.UnitY) {

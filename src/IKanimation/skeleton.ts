@@ -1,30 +1,32 @@
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-03-22 17:38:38
- * @LastEditTime : 2021-03-23 16:45:35
- * @FilePath     : \cga.js\src\IKanimation\skeleton.ts
- */
+import { Bone } from './Bone';
+import { Joint } from './Joint';
+import type { Vec3 } from '../math/Vec3';
 
-import { Bone } from "./Bone"
-
-
-/**
- * @description : 骨架
- * @param        {*}
- * @return       {*}
- * @example     : 
- */
+/** One connected chain; distinct branches use distinct Skeleton instances. */
 export class Skeleton {
-    bones: Bone[][] = [[]];//多级骨骼
-    rootBone: Bone | undefined;
-
-    constructor() {
-
+    bones: Bone[][];
+    constructor(chain: readonly Bone[] = []) {
+        this.bones = [Array.from(chain)];
+        for (let i = 1; i < chain.length; i++) {
+            if (chain[i - 1].end.position.distanceTo(chain[i].start.position) > 1e-10)
+                throw new RangeError('Bones must form a connected chain');
+            chain[i].start = chain[i - 1].end;
+        }
     }
-
+    static fromPoints(points: readonly Vec3[]) {
+        const joints = points.map((p) => new Joint(p));
+        return new Skeleton(joints.slice(1).map((end, i) => new Bone(joints[i], end)));
+    }
+    get chain() {
+        return this.bones.flat();
+    }
+    get rootBone() {
+        return this.chain[0];
+    }
     get boneNum() {
-        return this.bones.length;
+        return this.chain.length;
+    }
+    get effector() {
+        return this.chain.at(-1)?.end.position;
     }
 }

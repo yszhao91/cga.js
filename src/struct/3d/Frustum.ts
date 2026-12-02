@@ -1,8 +1,8 @@
-import { Mat4 } from '../../math/Mat4';
-import { Vec3 } from '../../math/Vec3';
-import { BufferGeometry } from '../../render/geometry';
+import type { Mat4 } from '../../math/Mat4';
+import type { Vec3 } from '../../math/Vec3';
+import type { BufferGeometry } from '../../render/geometry';
 import { Plane } from './Plane';
-import { Segment } from './Segment';
+import type { Segment } from './Segment';
 import { Sphere } from './Sphere';
 
 const _sphere = new Sphere();

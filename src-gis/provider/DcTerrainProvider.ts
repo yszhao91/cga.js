@@ -1,36 +1,42 @@
-import { Ellipsoid } from "src-gis/math/ellipsoid";
-
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-08-05 10:14:25
- * @LastEditTime : 2021-08-05 13:43:47
- * @FilePath     : \cga.js\src-gis\provider\DcTerrainProvider.ts
- */
-
+import { TerrainProvider, type TileRequest } from './TerrainProvider';
+import { Ellipsoid } from '../math/ellipsoid';
+import { GeographicTilingScheme } from '../scene/GeographicTilingScheme';
+import { HeightmapTerrainData, type HeightmapOptions } from '../core/HeightmapTerrainData';
 export interface IDcTerrainProviderParamters {
     url: string;
-    ellipsoid: Ellipsoid;
+    ellipsoid?: Ellipsoid;
+    fetch?: typeof fetch;
+    minimumLevel?: number;
+    maximumLevel?: number;
 }
-
-export class DcTerrainProvider {
-    _heightmapWidth: number = 65;
-    _ellipsoid: Ellipsoid;
-    _heightmapStructure = undefined;
-    _hasWaterMask: boolean = false;
-    _hasVertexNormals: boolean = false;
-    _url: string;
-
-    constructor(options: IDcTerrainProviderParamters) {
-        this._ellipsoid = options.ellipsoid;
-        this._url = options.url;
-
-        fetch(options.url).then(() => {
-
+/** URL template returning JSON { width, height, buffer: number[], heightScale?, heightOffset? }. */
+export class DcTerrainProvider extends TerrainProvider {
+    readonly ready = true;
+    readonly tilingScheme: GeographicTilingScheme;
+    private fetcher: typeof fetch;
+    constructor(private options: IDcTerrainProviderParamters) {
+        super();
+        if (!options.url) throw new TypeError('Terrain URL is required');
+        this.fetcher = options.fetch ?? globalThis.fetch;
+        this.tilingScheme = new GeographicTilingScheme({
+            ellipsoid: options.ellipsoid ?? Ellipsoid.WGS84,
         });
     }
-
-    getTileDataAvailable(x: number, y: number, level: number) {
+    override getTileDataAvailable(x: number, y: number, level: number) {
+        return (
+            super.getTileDataAvailable(x, y, level) &&
+            level >= (this.options.minimumLevel ?? 0) &&
+            level <= (this.options.maximumLevel ?? 30)
+        );
+    }
+    async requestTileGeometry(x: number, y: number, level: number, request?: TileRequest) {
+        if (!this.getTileDataAvailable(x, y, level))
+            throw new RangeError('Terrain tile unavailable');
+        const url = this.options.url.replace(/\{([xyz])\}/g, (_, key: string) =>
+            String(key === 'x' ? x : key === 'y' ? y : level),
+        );
+        const response = await this.fetcher(url, { signal: request?.signal });
+        if (!response.ok) throw new Error(`Terrain request failed (${response.status}): ${url}`);
+        return new HeightmapTerrainData((await response.json()) as HeightmapOptions);
     }
 }

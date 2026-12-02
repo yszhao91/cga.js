@@ -7,15 +7,14 @@
  * @FilePath     : \cga.js\src\extends\geometryaid.ts
  */
 import { extrude_obsolete, type IExtrudeOptions, linkSides } from '../alg/extrude';
-import { type AxisPlane } from '../alg/trianglution';
-import { Vec3 } from '../math/Vec3';
+import type { AxisPlane } from '../alg/trianglution';
+import type { Vec3 } from '../math/Vec3';
 import { BufferGeometry, type IGeometry } from '../render/geometry';
-import { MeshTool } from '../render/mesh';
-import { ArrayList } from '../struct/data/ArrayList';
-import { flat } from '../utils/array';
+
+import type { ArrayList } from '../struct/data/ArrayList';
 
 export function toGeometryBuffer(geo: IGeometry) {
-    var buffer: BufferGeometry = MeshTool.toGeoBuffer(geo.position, geo.index!, geo.uv);
+    var buffer: BufferGeometry = new BufferGeometry().setFromGeometry(geo);
 
     return buffer;
 }
@@ -32,7 +31,7 @@ export function extrudeToGeometryBuffer(
     options: IExtrudeOptions,
 ) {
     var extrudeRes = extrude_obsolete(shape, arg_path, options);
-    return MeshTool.toGeoBuffer(extrudeRes.vertices, extrudeRes.index!, extrudeRes.uvs);
+    return toGeometryBuffer(extrudeRes);
 }
 
 /**
@@ -71,9 +70,7 @@ export function linksToGeometry(
     pathClosed: boolean = true,
     shapeClosed: boolean = true,
 ) {
-    const vertices = flat(shapes);
-    MeshTool.indexable(vertices);
-    const geo = linkSides({ shapes, shapeClosed: pathClosed, orgShape: shapes[0] });
+    const geo = linkSides({ shapes, shapeClosed, pathClosed, orgShape: shapes[0] });
 
     const geometry = toGeometryBuffer(geo);
 

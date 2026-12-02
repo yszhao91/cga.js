@@ -1,4 +1,4 @@
-import { Mat4 } from './Mat4';
+import type { Mat4 } from './Mat4';
 import { v3 } from './Vec3';
 
 var _Vec = v3();

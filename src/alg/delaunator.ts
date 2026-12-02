@@ -1,5 +1,5 @@
-import { Vec2 } from '../math/Vec2';
-import { Vec3 } from '../math/Vec3';
+import type { Vec2 } from '../math/Vec2';
+import type { Vec3 } from '../math/Vec3';
 const EPSILON = Math.pow(2, -52);
 const EDGE_STACK = new Uint32Array(512);
 

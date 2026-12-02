@@ -1,5 +1,5 @@
-import { type TypedArrayLike } from '../render/types';
-import { Mat3 } from './Mat3';
+import type { TypedArrayLike } from '../render/types';
+import type { Mat3 } from './Mat3';
 export class Vec2 {
     isVec2: boolean = true;
 

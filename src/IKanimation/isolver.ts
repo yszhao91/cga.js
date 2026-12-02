@@ -1,13 +1,15 @@
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-03-22 17:22:02
- * @LastEditTime : 2021-03-22 17:26:46
- * @FilePath     : \cga.js\src\IKanimation\solver.ts
- */
-
+import type { Vec3 } from '../math/Vec3';
+import type { Skeleton } from './skeleton';
+export interface SolveOptions {
+    iterations?: number;
+    tolerance?: number;
+}
+export interface SolveResult {
+    converged: boolean;
+    iterations: number;
+    distance: number;
+}
 export interface ISolver {
-    updateTarget: Function;
-    solveIK: Function;
+    updateTarget(target: Vec3): this;
+    solveIK(skeleton: Skeleton, target?: Vec3, options?: SolveOptions): SolveResult;
 }

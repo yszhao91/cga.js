@@ -8,6 +8,10 @@ export interface GeometryQuery<T> {
     copy(source: T): this;
     clone(): T;
     distancePoint(point: Vec3): DistanceResult;
+    queryDistance(
+        other: GeometryQuery<any>,
+        options?: import('../../alg/curved').CurvedQueryOptions,
+    ): DistanceResult;
     toJSON(): GeometryData;
 }
 
@@ -25,7 +29,8 @@ export type GeometryKind =
     | 'Capsule'
     | 'Box'
     | 'Polyline'
-    | 'Polygon';
+    | 'Polygon'
+    | 'Shape';
 
 export interface GeometryData {
     kind: GeometryKind;
@@ -36,4 +41,5 @@ export interface GeometryData {
     startAngle?: number;
     lengthAngle?: number;
     empty?: boolean;
+    holes?: number[][][];
 }

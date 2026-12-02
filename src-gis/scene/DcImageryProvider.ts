@@ -1,36 +1,20 @@
-import { UrlTemplateImageryProvider } from "./UrlTemplateImageryProvider";
-
-function createFactory(Type: any) {
-    return function (options: any) {
-        return new Type(options);
-    };
-}
-const ImageryProviderMapping = {
-    // ARCGIS_MAPSERVER: createFactory(ArcGisMapServerImageryProvider),
-    // BING: createFactory(BingMapsImageryProvider),
-    // GOOGLE_EARTH: createFactory(GoogleEarthEnterpriseMapsProvider),
-    // MAPBOX: createFactory(MapboxImageryProvider),
-    // SINGLE_TILE: createFactory(SingleTileImageryProvider),
-    // TMS: createFactory(TileMapServiceImageryProvider),
-    URL_TEMPLATE: createFactory(UrlTemplateImageryProvider),
-    // WMS: createFactory(WebMapServiceImageryProvider),
-    // WMTS: createFactory(WebMapTileServiceImageryProvider),
-};
-
-export class DcImageryProvider {
-    private _ready: any;
-    private _imageryProvider: any;
-    constructor() {
-
+import { ImageryProvider } from './ImageryProvider';
+import { UrlTemplateImageryProvider, type UrlTemplateOptions } from './UrlTemplateImageryProvider';
+import type { TileRequest } from '../provider/TerrainProvider';
+export class DcImageryProvider extends ImageryProvider {
+    private provider: ImageryProvider;
+    constructor(options: UrlTemplateOptions | ImageryProvider) {
+        super();
+        this.provider =
+            options instanceof ImageryProvider ? options : new UrlTemplateImageryProvider(options);
     }
-
-    requestImage(x: number, y: number, level: number, request: any) {
-        //>>includeStart('debug', pragmas.debug);
-        if (!this._ready) {
-            console.error("requestImage must not be called before the imagery provider is ready.");
-
-        }
-        //>>includeEnd('debug');
-        return this._imageryProvider.requestImage(x, y, level, request);
-    };
+    get ready() {
+        return this.provider.ready;
+    }
+    get tilingScheme() {
+        return this.provider.tilingScheme;
+    }
+    requestImage(x: number, y: number, level: number, request?: TileRequest) {
+        return this.provider.requestImage(x, y, level, request);
+    }
 }

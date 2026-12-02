@@ -6,18 +6,18 @@ import {
     reverseDistance,
     roundedDistance,
 } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
+import type { DistanceResult } from '../../alg/result';
 import { v3, Vec3 } from '../../math/Vec3';
-import { Box } from './Box';
-import { Capsule } from './Capsule';
+import type { Box } from './Box';
+import type { Capsule } from './Capsule';
 import { FixedVertices } from './FixedVertices';
 import type { GeometryQuery } from './GeometryQuery';
-import { Line } from './Line';
-import { Plane } from './Plane';
-import { Ray } from './Ray';
-import { Rectangle } from './Rectangle';
-import { Sphere } from './Sphere';
-import { Triangle } from './Triangle';
+import type { Line } from './Line';
+import type { Plane } from './Plane';
+import type { Ray } from './Ray';
+import type { Rectangle } from './Rectangle';
+import type { Sphere } from './Sphere';
+import type { Triangle } from './Triangle';
 
 export class Segment extends FixedVertices implements GeometryQuery<Segment> {
     normal: Vec3 | undefined;

@@ -1,35 +1,24 @@
-import { HeightmapTerrainData } from "src-gis/core/HeightmapTerrainData";
-import { Undefinable } from "src/utils/types";
-import { Ellipsoid } from "../math/ellipsoid";
-import { GeographicTilingScheme } from "../scene/GeographicTilingScheme";
-
+import { HeightmapTerrainData } from './HeightmapTerrainData';
+import type { Ellipsoid } from '../math/ellipsoid';
+import { GeographicTilingScheme } from '../scene/GeographicTilingScheme';
+import { TerrainProvider, type TileRequest } from '../provider/TerrainProvider';
 export interface IEllipsoidTerrainProviderOprion {
-    ellipsoid?: Ellipsoid
+    ellipsoid?: Ellipsoid;
 }
-export class EllipsoidTerrainProvider {
-    private _tilingScheme: Undefinable<GeographicTilingScheme>;
-
-    constructor(options: IEllipsoidTerrainProviderOprion) {
-        if (!this._tilingScheme) {
-
-            this._tilingScheme = new GeographicTilingScheme({
-                ellipsoid: options.ellipsoid ?? Ellipsoid.WGS84,
-            });
-        }
+export class EllipsoidTerrainProvider extends TerrainProvider {
+    readonly ready = true;
+    readonly tilingScheme: GeographicTilingScheme;
+    constructor(options: IEllipsoidTerrainProviderOprion = {}) {
+        super();
+        this.tilingScheme = new GeographicTilingScheme({ ellipsoid: options.ellipsoid });
     }
-
-
-    requestTileGeometry(x: number, y: number, level: number, request: any): Promise<HeightmapTerrainData> {
-        var width = 16;
-        var height = 16;
-
-        return new Promise((resolve, reject) => {
-            resolve(new HeightmapTerrainData({
-                buffer: new Uint8Array(width * height),
-                width: width,
-                height: height,
-            }))
-        })
+    async requestTileGeometry(x: number, y: number, level: number, request?: TileRequest) {
+        request?.signal?.throwIfAborted();
+        this.tilingScheme.tileXYToRectangle(x, y, level);
+        return new HeightmapTerrainData({
+            buffer: new Float32Array(16 * 16),
+            width: 16,
+            height: 16,
+        });
     }
-
 }

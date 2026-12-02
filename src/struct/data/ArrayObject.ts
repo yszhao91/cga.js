@@ -1,105 +1,56 @@
-export class ArrayObject extends Array {
-    constructor(...args: any) {
-        super(...args);
-
-        Object.setPrototypeOf(this, ArrayObject.prototype);
+/** @deprecated Use ArrayList for new collections. Native array behavior is retained. */
+export class ArrayObject<T = any> extends Array<T> {
+    static get [Symbol.species]() {
+        return Array;
     }
-
-    get last() {
-        return this.get(-1);
+    get(index: number): T | undefined {
+        return this.at(index);
     }
-
     get first() {
-        return this[0]
+        return this[0];
     }
-
-    get(index: number) {
-        if (index < 0)
-            index = this.length + index;
-        return this[index]
+    get last() {
+        return this.at(-1);
     }
-
-    /**
-     * 深度优先遍历
-     * @param {*} method 
-     */
-    forall(method: (arg0: any) => void) {
-        for (let i = 0; i < this.length; i++) {
-            method(this[i]);
-            if (this[i] instanceof Array)
-                this[i].forall(method);
-        }
-    }
-
-    /**
-     * 
-    */
-    clone() {
-        var result = new ArrayObject()
-        for (let i = 0; i < this.length; i++) {
-            var ele = this[i];
-            if (ele instanceof Number || ele instanceof String)
-                result[i] = ele;
-            else if (ele.clone) {
-                result[i] = ele.clone();
+    forall(callback: (value: T) => void) {
+        const seen = new WeakSet<object>();
+        const visit = (array: unknown[]) => {
+            if (seen.has(array)) return;
+            seen.add(array);
+            for (const value of array) {
+                callback(value as T);
+                if (Array.isArray(value)) visit(value);
             }
-            else
-                throw ("数组有元素不能clone")
-        }
+        };
+        visit(this);
+    }
+    clone(): ArrayObject<T> {
+        const copy = (value: any): any =>
+            value && typeof value.clone === 'function'
+                ? value.clone()
+                : Array.isArray(value)
+                  ? value.map(copy)
+                  : value !== null && typeof value === 'object'
+                    ? structuredClone(value)
+                    : value;
+        const result = new ArrayObject<T>();
+        for (const value of this) result.push(copy(value));
         return result;
     }
-    /**
-     * 分类
-     * example:
-     *      var arry = [1,2,3,4,5,6]
-     *      var result = classify(this,(a)={return a%2===0}) 
-     * 
-     * @param {Function} classifyMethod  分类方法
-     */
-    classify(classifyMethod: (arg0: any, arg1: any, arg2: any[]) => any) {
-        var result = [];
-        for (let i = 0; i < this.length; i++) {
-            for (let j = 0; j < result.length; j++) {
-                if (classifyMethod(this[i], result[j][0], result[j])) {
-                    result[j].push(this[i]);
-                } else {
-                    result.push([this[i]]);
-                }
-            }
+    classify(predicate: (value: T, representative: T, group: T[]) => boolean): T[][] {
+        const groups: T[][] = [];
+        for (const value of this) {
+            const group = groups.find((group) => predicate(value, group[0], group));
+            if (group) group.push(value);
+            else groups.push([value]);
         }
-        return result;
+        return groups;
     }
-
-    /**
-     * 去掉重复元素 
-     * @param {Function} uniqueMethod  去重复
-     * @param {Function} sortMethod 排序
-     */
-    unique(uniqueMethod: (arg0: any, arg1: any) => boolean, sortMethod: ((a: any, b: any) => number) | undefined) {
-        if (sortMethod) {
-            this.sort(sortMethod);
-            for (let i = 0; i < this.length; i++) {
-                for (let j = i + 1; j < this.length; j++) {
-                    if (uniqueMethod(this[i], this[j]) === true) {
-                        this.splice(j, 1);
-                        j--
-                    } else
-                        break;
-                }
-
-            }
-            return this;
-        }
-
-        for (let i = 0; i < this.length; i++) {
-            for (let j = i + 1; j < this.length; j++) {
-                if (uniqueMethod(this[i], this[j]) === true) {
-                    this.splice(j, 1);
-                    j--
-                }
-            }
-
-        }
+    unique(equal: (a: T, b: T) => boolean, compare?: (a: T, b: T) => number): this {
+        if (compare) this.sort(compare);
+        for (let i = 0; i < this.length; i++)
+            for (let j = i + 1; j < this.length; j++)
+                if (equal(this[i], this[j])) this.splice(j--, 1);
         return this;
     }
 }

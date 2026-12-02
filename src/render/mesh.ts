@@ -7,13 +7,13 @@
  * @FilePath     : \cga.js\src\render\mesh.ts
  */
 import { triangulation } from '../alg/trianglution';
-import { Vec2 } from '../math/Vec2';
+import type { Vec2 } from '../math/Vec2';
 import { Vec3 } from '../math/Vec3';
-import { Vec4 } from '../math/Vec4';
+import type { Vec4 } from '../math/Vec4';
 import { flat, forall } from '../utils/array';
-import { BufferAttribute } from './bufferAttribute';
+import type { BufferAttribute } from './bufferAttribute';
 import { BufferGeometry } from './geometry';
-import { type TypedArray } from './types';
+import type { TypedArray } from './types';
 
 /**
  * 网格工具

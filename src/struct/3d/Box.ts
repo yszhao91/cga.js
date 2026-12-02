@@ -1,21 +1,33 @@
+import { distance as queryGeometryDistance } from '../../alg/query';
 import { distanceResult, reverseDistance, roundedDistance } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
-import { Capsule } from './Capsule';
+import type { DistanceResult } from '../../alg/result';
+import type { Capsule } from './Capsule';
 import type { GeometryQuery } from './GeometryQuery';
-import { Line } from './Line';
-import { Plane } from './Plane';
-import { Ray } from './Ray';
-import { Rectangle } from './Rectangle';
+import type { Line } from './Line';
+import type { Plane } from './Plane';
+import type { Ray } from './Ray';
+import type { Rectangle } from './Rectangle';
 import { Segment } from './Segment';
-import { Sphere } from './Sphere';
+import type { Sphere } from './Sphere';
 import { Triangle } from './Triangle';
 
 import { v3, Vec3 } from '../../math/Vec3';
-import { BufferAttribute } from '../../render/bufferAttribute';
+import type { BufferAttribute } from '../../render/bufferAttribute';
 
 const _vector = new Vec3();
 
 export class Box implements GeometryQuery<Box> {
+    queryDistance(
+        other: import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+        options: import('../../alg/curved').CurvedQueryOptions = {},
+    ): import('../../alg/result').DistanceResult {
+        return queryGeometryDistance(
+            this as unknown as import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+            other,
+            options,
+        );
+    }
+
     min: Vec3;
     max: Vec3;
     _center: Vec3 = v3();

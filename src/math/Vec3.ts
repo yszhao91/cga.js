@@ -1,3 +1,4 @@
+import { distance as queryGeometryDistance } from '../alg/query';
 import {
     distanceResult,
     linearDistance,
@@ -6,25 +7,25 @@ import {
     reverseDistance,
     roundedDistance,
 } from '../alg/queries';
-import { type DistanceResult } from '../alg/result';
-import { type TypedArrayLike } from '../render/types';
-import { Box } from '../struct/3d/Box';
-import { Capsule } from '../struct/3d/Capsule';
-import { Circle } from '../struct/3d/Circle';
-import { Disk } from '../struct/3d/Disk';
-import { Line } from '../struct/3d/Line';
-import { Plane } from '../struct/3d/Plane';
+import type { DistanceResult } from '../alg/result';
+import type { TypedArrayLike } from '../render/types';
+import type { Box } from '../struct/3d/Box';
+import type { Capsule } from '../struct/3d/Capsule';
+import type { Circle } from '../struct/3d/Circle';
+import type { Disk } from '../struct/3d/Disk';
+import type { Line } from '../struct/3d/Line';
+import type { Plane } from '../struct/3d/Plane';
 import type { Polyline } from '../struct/3d/Polyline';
-import { Ray } from '../struct/3d/Ray';
-import { Rectangle } from '../struct/3d/Rectangle';
-import { Segment } from '../struct/3d/Segment';
-import { Sphere } from '../struct/3d/Sphere';
-import { Triangle } from '../struct/3d/Triangle';
-import { Euler } from './Euler';
-import { Mat3 } from './Mat3';
-import { Mat4 } from './Mat4';
+import type { Ray } from '../struct/3d/Ray';
+import type { Rectangle } from '../struct/3d/Rectangle';
+import type { Segment } from '../struct/3d/Segment';
+import type { Sphere } from '../struct/3d/Sphere';
+import type { Triangle } from '../struct/3d/Triangle';
+import type { Euler } from './Euler';
+import type { Mat3 } from './Mat3';
+import type { Mat4 } from './Mat4';
 import { clamp } from './Math';
-import { Quat, quat } from './Quat';
+import { type Quat, quat } from './Quat';
 // import { wgs84RadiiSquared } from '../gis/gis';
 export interface IVec2 {
     x: number;
@@ -38,6 +39,17 @@ export interface IVec4 extends IVec3 {
 }
 
 export class Vec3 implements IVec3 {
+    queryDistance(
+        other: import('../struct/3d/GeometryQuery').GeometryQuery<any>,
+        options: import('../alg/curved').CurvedQueryOptions = {},
+    ): import('../alg/result').DistanceResult {
+        return queryGeometryDistance(
+            this as unknown as import('../struct/3d/GeometryQuery').GeometryQuery<any>,
+            other,
+            options,
+        );
+    }
+
     constructor(
         private _x: number = 0,
         private _y: number = 0,
@@ -878,7 +890,7 @@ export class Vec3 implements IVec3 {
         const equidistant = radial.lengthSq() <= 1e-24 * Math.max(1, offset.lengthSq());
         if (equidistant)
             radial.crossVecs(normal, Math.abs(normal.x) < 0.9 ? Vec3.UnitX : Vec3.UnitY);
-        const closest = circle.center.clone().add(radial.normalize().multiplyScalar(circle.radius));
+        const closest = circle.closestPoint(this);
         return {
             ...distanceResult(this.clone(), closest, [0, 0]),
             circleClosest: closest,
@@ -911,7 +923,11 @@ export class Vec3 implements IVec3 {
      */
     distancePolyline(polyline: Polyline<Vec3> | Vec3[]): DistanceResult {
         return polylineDistance(Array.isArray(polyline) ? polyline : polyline.array, (a, b) =>
-            this.distanceSegment(new Segment(a, b)),
+            (() => {
+                const d = b.clone().sub(a),
+                    t = clamp(this.clone().sub(a).dot(d) / (d.lengthSq() || 1), 0, 1);
+                return distanceResult(this.clone(), a.clone().add(d.multiplyScalar(t)), [0, t]);
+            })(),
         );
     }
 

@@ -1,12 +1,23 @@
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-08-05 10:14:25
- * @LastEditTime : 2021-08-05 10:14:41
- * @FilePath     : \cga.js\src-gis\provider\TerrainProvider.ts
- */
-export class TerrainProvider {
-    constructor() {
+import type { GeographicTilingScheme } from '../scene/GeographicTilingScheme';
+import type { HeightmapTerrainData } from '../core/HeightmapTerrainData';
+export interface TileRequest {
+    signal?: AbortSignal;
+}
+export abstract class TerrainProvider {
+    abstract readonly tilingScheme: GeographicTilingScheme;
+    abstract readonly ready: boolean;
+    abstract requestTileGeometry(
+        x: number,
+        y: number,
+        level: number,
+        request?: TileRequest,
+    ): Promise<HeightmapTerrainData>;
+    getTileDataAvailable(x: number, y: number, level: number) {
+        try {
+            this.tilingScheme.tileXYToRectangle(x, y, level);
+            return true;
+        } catch {
+            return false;
+        }
     }
 }

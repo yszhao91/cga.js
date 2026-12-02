@@ -1,3 +1,5 @@
+import Decimal from 'decimal.js';
+
 declare class Quat {
     _x: number;
     _y: number;
@@ -82,6 +84,9 @@ declare function quat(x?: number, y?: number, z?: number, w?: number): Quat;
 
 type DistanceParameter = number | number[];
 interface DistanceResult {
+    /** Absolute bound on numerical distance error for iterative curved queries. */
+    errorBound?: number;
+    iterations?: number;
     rayParameter?: number;
     lineParameter?: number;
     closests: [Vec3, Vec3];
@@ -110,9 +115,10 @@ interface GeometryQuery<T> {
     copy(source: T): this;
     clone(): T;
     distancePoint(point: Vec3): DistanceResult;
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     toJSON(): GeometryData;
 }
-type GeometryKind = 'Point' | 'Line' | 'Ray' | 'Segment' | 'Triangle' | 'Plane' | 'Rectangle' | 'Circle' | 'Disk' | 'Sphere' | 'Capsule' | 'Box' | 'Polyline' | 'Polygon';
+type GeometryKind = 'Point' | 'Line' | 'Ray' | 'Segment' | 'Triangle' | 'Plane' | 'Rectangle' | 'Circle' | 'Disk' | 'Sphere' | 'Capsule' | 'Box' | 'Polyline' | 'Polygon' | 'Shape';
 interface GeometryData {
     kind: GeometryKind;
     vertices: number[][];
@@ -122,31 +128,102 @@ interface GeometryData {
     startAngle?: number;
     lengthAngle?: number;
     empty?: boolean;
+    holes?: number[][][];
 }
+
+declare class Circle implements GeometryQuery<Circle> {
+    center: Vec3;
+    radius: number;
+    normal: Vec3;
+    queryCurved(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
+    basis(): [Vec3, Vec3];
+    pointAt(angle: number): Vec3;
+    containsAngle(angle: number): boolean;
+    closestPoint(point: Vec3): Vec3;
+    startAngle: number;
+    lengthAngle: number;
+    radiusSqr: number;
+    /**
+     * 圆圈
+     * @param  {Vec3} center 中心点
+     * @param  {Vec3} normal 法线
+     * @param  {Number} radius 半径
+     */
+    constructor(center?: Vec3, radius?: number, startAngle?: number, lengthAngle?: number, normal?: Vec3);
+    area(): number;
+    /**
+     * 两个点
+     * @param fixp0
+     * @param fixp1
+     * @param movep
+     * @param normal
+     */
+    arc1(fixp0: Vec3, fixp1: Vec3, movep: Vec3, normal?: Vec3): this;
+    /**
+     * 全两个点确定半径，后面点确定 弧度 ,只需要检测鼠标移动时鼠标是否跨过第一条半径即可确定顺逆时针
+     * @param fixp0
+     * @param fixp1
+     * @param movep
+     */
+    arc2(center: Vec3, fixp1: Vec3, movep: Vec3, ccw?: boolean, normal?: Vec3): this;
+    setFrom3Points(p0: Vec3, p1: Vec3, p2: Vec3, normal?: Vec3): this;
+    /**
+     * 将圆环或者圆弧转化为路径点，生成XY平面上得三维点
+     * @param center 中心点
+     * @param radius 半径
+     * @param startAngle 起始角 右手坐标系 以X正坐标轴为起点 单位弧度
+     * @param lengthAngle 弧度长度   单位弧度
+     * @param segment 分段
+     */
+    static toVecs(center: Vec3, radius: number, startAngle?: number, lengthAngle?: number, up?: Vec3, segment?: number): Vec3[];
+    /**
+     * 在p点延伸a，b两个方向，生成半径为r的圆弧，圆弧所在位置在a,b向量的内夹角
+     * @param p 位置
+     * @param a a方向
+     * @param b b方向
+     * @param r 圆弧半径
+     */
+    static PAdBdtoVecs(p: Vec3, a: Vec3, b: Vec3, r: number, segment?: number): Vec3[];
+    static PApBptoVecs(p: Vec3, a: Vec3, b: Vec3, r: number, segment?: number): Vec3[];
+    set(center: Vec3, radius: number, normal?: Vec3): this;
+    copy(source: Circle): this;
+    clone(): Circle;
+    distancePoint(point: Vec3): DistanceResult;
+    readonly kind: GeometryKind;
+    toJSON(): GeometryData;
+}
+declare function circle(center?: Vec3, radius?: number): Circle;
+
+declare class Disk implements GeometryQuery<Disk> {
+    queryCurved(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
+    center: Vec3;
+    normal: Vec3;
+    radius: number;
+    w: number;
+    constructor(center: Vec3, radius: number, normal?: Vec3);
+    area(): number;
+    set(center: Vec3, radius: number, normal?: Vec3): this;
+    copy(source: Disk): this;
+    clone(): Disk;
+    distancePoint(point: Vec3): DistanceResult;
+    readonly kind: GeometryKind;
+    toJSON(): GeometryData;
+}
+declare function disk(center: Vec3, radius: number, normal: Vec3): Disk;
+
+type Geometry = GeometryQuery<any>;
+interface CurvedQueryOptions {
+    tolerance?: number;
+    maximumIterations?: number;
+}
+/** Certified adaptive arc/chord bounds. errorBound is an absolute distance bound. */
+declare function circleDistance(circle: Circle, other: Geometry, options?: CurvedQueryOptions): DistanceResult;
+declare function diskDistance(disk: Disk, other: Geometry, options?: CurvedQueryOptions): DistanceResult;
 
 type TypedArray = Int8Array | Uint8Array | Uint8ClampedArray | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array | Float64Array;
 type TypedArrayLike = number[] | Int8Array | Uint8Array | Int16Array | Uint16Array | Int32Array | Uint32Array | Float32Array | Float64Array;
-
-declare enum IntersectType {
-    None = 0,
-    Parallel = 1,
-    Perpendicular = 2,
-    Collineation = 3
-}
-declare enum Orientation {
-    None = -1,
-    Positive = 1,
-    Negative = 2,
-    Common = 3,//共面
-    Intersect = 3
-}
-
-interface ISplitResult {
-    negative: Vec3[];
-    positive: Vec3[];
-    common: Vec3[];
-    orientation: Orientation;
-}
 
 declare class Mat3 {
     elements: number[];
@@ -325,6 +402,22 @@ declare class Vec4 {
 }
 declare function v4(x?: number, y?: number, z?: number, w?: number): Vec4;
 
+declare enum JoinType {
+    Square = 0,
+    Round = 1,
+    Miter = 2,
+    Bevel = 0
+}
+declare enum EndType {
+    Square = 0,
+    Round = 1,
+    Butt = 2,
+    etClosedLine = 3,
+    etClosedPolygon = 4,
+    etOpenButt = 5,
+    etOpenSquare = 6
+}
+
 declare class ArrayList<T> {
     protected _array: Array<T>;
     isArrayList: boolean;
@@ -368,221 +461,12 @@ declare class ArrayList<T> {
     unique(uniqueMethod: (arg0: T, arg1: T) => boolean, sortMethod?: (a: T, b: T) => number): this;
 }
 
-type AxisPlane = 'xy' | 'xz' | 'yz' | 'xyz';
-interface ITriangulationOption {
-    feature?: AxisPlane;
-    dim?: number;
-    normal?: Vec3;
-}
-/**
- * 三角剖分  earcut.js
- * @param {Array} boundary 边界
- * @param {Array<Array>} holes 洞的数组
- * @param {options:{feature,dim,normal}} feature 选择平平面
- * @returns {Array<Number>} 三角形索引数组
- */
-declare function triangulation(boundary: Vec3[], holes?: Vec3[][], options?: ITriangulationOption): number[];
-
-interface ILinkSideOption {
-    side0: {
-        x: number;
-        y: number;
-        z: number;
-        index?: number;
-    }[] | number[];
-    side1: {
-        x: number;
-        y: number;
-        z: number;
-        index?: number;
-    }[] | number[];
-    holes0?: Array<Array<Vec3>>;
-    holes1?: Array<Array<Vec3>>;
-    shapeClosed?: boolean;
-    autoUV?: boolean;
-    uvScalars?: number[];
-    segs?: [];
-}
-/**
- *  常用shape几何操作
- */
-/**
- * @description : 缝合两个边 不提供uv生成  uv有@linkSides 生成
- * @param        { ILinkSideOption } options
- * @returns      { Array<Vec3>} 三角形数组，每三个为一个三角形
- * @example     :
- */
-declare function linkSide(options: ILinkSideOption): number[];
-/**
- * 缝合shape集合
- * @param {Array<Array<Point|Vec3>} shapes  路基 点集的集合， 每个shape的点数量一致
- * @param {Boolean} sealStart 每一个shape是否是封闭的界面 默认false
- * @param {Boolean} isClosed 每一个shape是否是封闭的界面 默认false
- * @param {Boolean} isClosed2 每一个shape是否是封闭的首尾 默认false
- * @returns {Array} 返回三角形集合 如果有所用范围索引，否则返回顶点
- */
-interface ILinkSideOptions {
-    shapes: Array<Array<IVec3 | any | IVec3>>;
-    orgShape?: Array<IVec3 | any | IVec3>;
-    orgHoles?: any;
-    sealStart?: boolean;
-    sealEnd?: boolean;
-    shapeClosed?: boolean;
-    pathClosed?: boolean;
-    index?: {
-        index: number;
-    };
-    autoIndex?: boolean;
-    generateUV?: boolean;
-    axisPlane?: AxisPlane;
-    holes?: Array<Array<IVec3 | any | IVec3>>[];
-}
-/**
- * @description : 链接多个shape 生成几何体
- * @param        {ILinkSideOptions} optionsILinkSideOptions {
- *   shapes: Array<Array<IVec3 | number | any>>;
- *   sealStart?: boolean,//开始封面
- *   sealEnd?: boolean;//结束封面
- *   shapeClosed?: boolean,//shape是否闭合
- *   pathClosed?: boolean,//路径是否闭合
- *   index?: { index: number },
- *   generateUV?: boolean
- *   }
- *
- * @return       {*}
- * @example     :
- *
- */
-declare function linkSides(options: ILinkSideOptions): IGeometry;
-interface IExtrudeOptions {
-    fixedY?: boolean;
-    shapeClosed?: boolean;
-    isClosed2?: boolean;
-    textureEnable?: boolean;
-    textureScale?: Vec2;
-    smoothAngle?: number;
-    sealStart?: boolean;
-    sealEnd?: boolean;
-    normal?: Vec3;
-}
-interface IExtrudeOptionsEx {
-    shape: Array<Vec3 | IVec3 | Vec2 | IVec2>;
-    path: Array<Vec3 | IVec3>;
-    ups?: Array<Vec3 | IVec3>;
-    up?: Vec3 | IVec3;
-    right?: Vec3;
-    shapeClosed?: boolean;
-    pathClosed?: boolean;
-    textureEnable?: boolean;
-    smoothAngle?: number;
-    enableSmooth?: boolean;
-    sealStart?: boolean;
-    sealEnd?: boolean;
-    normal?: Vec3;
-    autoIndex?: boolean;
-    axisPlane?: AxisPlane;
-    generateUV?: boolean;
-    index?: {
-        index: number;
-    };
-    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[];
-}
-/**
- * @description : 挤压形状生成几何体
- * @param        {IExtrudeOptionsEx} options
- *   IExtrudeOptionsEx {
- *    shape: Array<Vec3 | IVec3 | Vec2 | IVec2>;//shape默认的矩阵为正交矩阵
- *    path: Array<Vec3 | IVec3>;//挤压路径
- *    ups?: Array<Vec3 | IVec3>;
- *    up?: Vec3 | IVec3;
- *    shapeClosed?: boolean;//闭合为多边形 界面
- *    pathClosed?: boolean;//首尾闭合为圈
- *    textureEnable?: boolean;
- *    smoothAngle?: number;
- *    sealStart?: boolean;
- *    sealEnd?: boolean;
- *    normal?: Vec3,//面的法线
- *    autoIndex?: boolean,
- *    index?: { index: number }
- *    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[]
- *}
- * @return       {IGeometry}
- * @example     :
- *
- */
-declare function extrude(options: IExtrudeOptionsEx): IGeometry;
-/**
- * 挤压
- * @param {Polygon|Array<Point|Vec3> }  shape   多边形或顶点数组
- * @param {Path|Array<Point|Vec3> } path  路径或者或顶点数组
- * @param {Object} options {
- *      isClosed: false,闭合为多边形 界面
- *      isClosed2: false, 闭合为圈
- *      textureEnable: true, 计算纹理坐标
- *      textureScale: new Vec2(1, 1),纹理坐标缩放
- *      smoothAngle: Math.PI / 180 * 30,大于这个角度则不平滑
- *      sealStart: true, 是否密封开始面
- *      sealEnd: true,是否密封结束面}
- */
-declare function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, arg_path: Array<Vec3> | any, options?: IExtrudeOptions): {
-    vertices: any[];
-    index: number[] | undefined;
-    uvs: any[];
-};
-declare enum JoinType {
-    Square = 0,
-    Round = 1,
-    Miter = 2,
-    Bevel = 0
-}
-declare enum EndType {
-    Square = 0,
-    Round = 1,
-    Butt = 2,
-    etClosedLine = 3,
-    etClosedPolygon = 4,
-    etOpenButt = 5,
-    etOpenSquare = 6
-}
-interface IExtrudeOptionsNext {
-    shape: Array<Vec3>;
-    path: Array<Vec3 | IVec3>;
-    up?: Array<Vec3 | IVec3> | Vec3 | IVec3;
-    right?: Array<Vec3> | Vec3;
-    shapeClosed?: boolean;
-    pathClosed?: boolean;
-    textureEnable?: boolean;
-    shapeCenter?: Vec3;
-    smoothAngle?: number;
-    enableSmooth?: boolean;
-    sealStart?: boolean;
-    sealEnd?: boolean;
-    normal?: Vec3;
-    autoIndex?: boolean;
-    axisPlane?: AxisPlane;
-    generateUV?: boolean;
-    index?: {
-        index: number;
-    };
-    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[];
-    jtType?: JoinType;
-    etType?: EndType;
-    bevelSize?: any;
-}
-/**
- * 将路径看做挤压操作中心
- *
- * @param shape
- * @param followPath
- * @param options
- */
-declare function extrudeNext(options: IExtrudeOptionsNext): IGeometry;
-
-declare class Polygon<T> extends Polyline<T> {
+declare class Polygon$1<T> extends Polyline<T> {
+    queryCompound(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     readonly kind: GeometryKind;
     isPolygon: boolean;
     constructor(vs?: any[], normal?: Vec3);
-    offset(distance: number, normal?: Vec3): Polygon<T>;
+    offset(distance: number, normal?: Vec3): Polygon$1<T>;
     containPoint(point: Vec3, tolerance?: number): boolean;
     containsPoint(point: Vec3, tolerance?: number): boolean;
     distancePoint(point: Vec3): DistanceResult;
@@ -598,11 +482,13 @@ declare enum ClipType {
  *  线段正反原则：右手坐标系中，所在平面为XZ平面，把指向方向看着负Z轴，x正为正方向，x负为负方向
  */
 declare class Polyline<T> extends ArrayList<T> implements GeometryQuery<Polyline<T>> {
+    queryCompound(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     readonly kind: GeometryKind;
     isCoPlanar: boolean;
     isPolyline: boolean;
     normal: Vec3;
-    constructor(vs?: Array<T> | Polyline<T> | Polygon<T>, normal?: Vec3);
+    constructor(vs?: Array<T> | Polyline<T> | Polygon$1<T>, normal?: Vec3);
     static CleanPolygon(points: Vec3[], delta?: number): Vec3[];
     static OffsetPaths(paths: Vec3[][], delta: number, jointype?: JoinType, endtype?: EndType, limit?: number): Vec3[][];
     static SimplifyPolygon(points: Vec3[]): Vec3[][];
@@ -627,6 +513,7 @@ declare class Polyline<T> extends ArrayList<T> implements GeometryQuery<Polyline
 
 /** A fixed-size geometry owns its vertices; array operations cannot change its arity. */
 declare abstract class FixedVertices implements Iterable<Vec3> {
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     readonly [index: number]: Vec3;
     protected readonly vertices: Vec3[];
     protected constructor(points: readonly Vec3[]);
@@ -646,7 +533,7 @@ declare class Triangle extends FixedVertices implements GeometryQuery<Triangle> 
     distanceTriangle(triangle: Triangle): DistanceResult;
     distancePoint(point: Vec3): DistanceResult;
     distanceSegment(segment: Segment): DistanceResult;
-    distancePlane(plane: Plane): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
     set(a: Vec3, b: Vec3, c: Vec3): this;
     copy(source: Triangle): this;
     clone(): Triangle;
@@ -655,7 +542,7 @@ declare class Triangle extends FixedVertices implements GeometryQuery<Triangle> 
     readonly kind: GeometryKind;
     distanceSphere(sphere: Sphere): DistanceResult;
     distanceCapsule(capsule: Capsule): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     toJSON(): GeometryData;
 }
 
@@ -683,11 +570,13 @@ declare class Segment extends FixedVertices implements GeometryQuery<Segment> {
      * @param  {Segment} segment
      */
     distanceSegment(segment: Segment): DistanceResult;
-    distancePlane(plane: Plane): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
     intersectSegment(segment: Segment, tolerance?: number): {
         colinear: boolean;
         intersected: boolean;
         points: Vec3[];
+        errorBound?: number;
+        iterations?: number;
         rayParameter?: number;
         lineParameter?: number;
         closests: [Vec3, Vec3];
@@ -707,39 +596,40 @@ declare class Segment extends FixedVertices implements GeometryQuery<Segment> {
     distanceLine(line: Line): DistanceResult;
     distanceRay(ray: Ray): DistanceResult;
     distanceTriangle(triangle: Triangle): DistanceResult;
-    intersectPlane(plane: Plane): Vec3 | Vec3[] | null;
+    intersectPlane(plane: Plane$1): Vec3 | Vec3[] | null;
     distanceSphere(sphere: Sphere): DistanceResult;
     distanceCapsule(capsule: Capsule): DistanceResult;
     copy(source: Segment): this;
     clone(): Segment;
     readonly kind: GeometryKind;
     distanceBox(box: Box): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     toJSON(): GeometryData;
 }
 declare function segment(p0: Vec3, p1: Vec3): Segment;
 
-declare class Rectangle extends FixedVertices implements GeometryQuery<Rectangle> {
+declare class Rectangle$1 extends FixedVertices implements GeometryQuery<Rectangle$1> {
     constructor(a: Vec3, b: Vec3, c: Vec3, d?: Vec3);
     set(a: Vec3, b: Vec3, c: Vec3, d?: Vec3): this;
     get center(): Vec3;
     get axis(): Vec3[];
     get extent(): number[];
-    copy(source: Rectangle): this;
-    clone(): Rectangle;
+    copy(source: Rectangle$1): this;
+    clone(): Rectangle$1;
     distancePoint(point: Vec3): DistanceResult;
     private query;
     distanceLine(line: Line): DistanceResult;
     distanceRay(ray: Ray): DistanceResult;
     distanceSegment(segment: Segment): DistanceResult;
     distanceTriangle(triangle: Triangle): DistanceResult;
-    distancePlane(plane: Plane): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     readonly kind: GeometryKind;
     toJSON(): GeometryData;
 }
 
 declare class Ray implements GeometryQuery<Ray> {
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     origin: Vec3;
     direction: Vec3;
     constructor(origin: Vec3, direction: Vec3);
@@ -758,8 +648,8 @@ declare class Ray implements GeometryQuery<Ray> {
     distancePloyline(polyline: Polyline<Vec3> | Vec3[]): DistanceResult;
     distancePolyline(polyline: Polyline<Vec3> | Vec3[]): DistanceResult;
     distancePoint(point: Vec3): DistanceResult;
-    intersectPlane(plane: Plane, result?: Vec3): Vec3 | undefined;
-    distancePlane(plane: Plane): DistanceResult;
+    intersectPlane(plane: Plane$1, result?: Vec3): Vec3 | undefined;
+    distancePlane(plane: Plane$1): DistanceResult;
     distanceSphere(sphere: Sphere): DistanceResult;
     distanceCapsule(capsule: Capsule): DistanceResult;
     set(origin: Vec3, direction: Vec3): this;
@@ -768,11 +658,12 @@ declare class Ray implements GeometryQuery<Ray> {
     distanceLine(line: Line): DistanceResult;
     readonly kind: GeometryKind;
     distanceBox(box: Box): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     toJSON(): GeometryData;
 }
 
 declare class Sphere implements GeometryQuery<Sphere> {
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     applyMat4(mat: Mat4): this;
     center: Vec3;
     radius: number;
@@ -785,14 +676,14 @@ declare class Sphere implements GeometryQuery<Sphere> {
     distanceLine(line: Line): DistanceResult;
     distanceRay(ray: Ray): DistanceResult;
     distanceSegment(segment: Segment): DistanceResult;
-    distancePlane(plane: Plane): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
     distanceTriangle(triangle: Triangle): DistanceResult;
     distanceSphere(sphere: Sphere): DistanceResult;
     distanceCapsule(capsule: Capsule): DistanceResult;
     containsPoint(point: Vec3): boolean;
     readonly kind: GeometryKind;
     distanceBox(box: Box): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     toJSON(): GeometryData;
 }
 
@@ -918,6 +809,7 @@ interface IBufferGeometry {
  * BufferType 几何体，用于独立计算几何体
  */
 declare class BufferGeometry {
+    userData: Record<string, unknown>;
     name: string;
     boundingBox: Box | undefined;
     boundingSphere: Sphere | undefined;
@@ -973,23 +865,49 @@ declare class BufferGeometry {
     toFlat(): BufferGeometry;
     toNonIndexed(): BufferGeometry;
     toJSON(): any;
-    userData(userData: any): void;
     clone(): BufferGeometry;
     copy(source: BufferGeometry): this;
 }
 
+interface MeshSplitOptions {
+    cap?: boolean;
+    tolerance?: number;
+}
+
+declare enum IntersectType {
+    None = 0,
+    Parallel = 1,
+    Perpendicular = 2,
+    Collineation = 3
+}
+declare enum Orientation {
+    None = -1,
+    Positive = 1,
+    Negative = 2,
+    Common = 3,//共面
+    Intersect = 3
+}
+
+interface ISplitResult {
+    negative: Vec3[];
+    positive: Vec3[];
+    common: Vec3[];
+    orientation: Orientation;
+}
+
 /** Plane equation: normal.dot(point) + w = 0. */
-declare class Plane implements GeometryQuery<Plane> {
+declare class Plane$1 implements GeometryQuery<Plane$1> {
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     normal: Vec3;
     w: number;
     constructor(normal?: Vec3, w?: number);
     private validate;
     get origin(): Vec3;
-    static setFromPointNormal(point: Vec3, normal: Vec3): Plane;
+    static setFromPointNormal(point: Vec3, normal: Vec3): Plane$1;
     setFromPointNormal(point: Vec3, normal: Vec3): this;
     set(normal: Vec3, w: number): this;
-    copy(plane: Plane): this;
-    clone(): Plane;
+    copy(plane: Plane$1): this;
+    clone(): Plane$1;
     setComponents(x: number, y: number, z: number, w: number): this;
     normalize(): this;
     setFromThreePoint(a: Vec3, b: Vec3, c: Vec3): this;
@@ -1001,7 +919,7 @@ declare class Plane implements GeometryQuery<Plane> {
     distanceLine(line: Line): DistanceResult;
     distanceSegment(segment: Segment): DistanceResult;
     distanceTriangle(triangle: Triangle): DistanceResult;
-    distancePlane(plane: Plane): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
     intersectSegmentLw(segment: Segment | Vec3[]): Vec3 | Vec3[] | null;
     intersectLine(line: Line, result?: Vec3): Vec3 | undefined;
     intersectRay(ray: Ray, result?: Vec3): Vec3 | undefined;
@@ -1012,12 +930,12 @@ declare class Plane implements GeometryQuery<Plane> {
         common: Vec3[];
         orientation: Orientation;
     };
-    splitTriangle(triangle: Triangle | Vec3[]): ISplitResult;
+    splitTriangle(triangle: Triangle | Vec3[], tolerance?: number): ISplitResult;
     /** Ordered polygons on either side; cut vertices are included in both. */
-    splitConvexPolygon(polygon: Vec3[]): ISplitResult;
+    splitConvexPolygon(polygon: Vec3[], tolerance?: number): ISplitResult;
     orientationPoint(point: Vec3): Orientation;
-    /** Split a triangle mesh surface, interpolating attributes. Does not cap cuts. */
-    static splitGeometry(plane: Plane, geometry: IGeometry): {
+    /** Split a triangle mesh, interpolating attributes; optional closed manifold caps. */
+    static splitGeometry(plane: Plane$1, geometry: IGeometry, options?: MeshSplitOptions): {
         positive: IGeometry;
         negative: IGeometry;
         common: IGeometry;
@@ -1029,6 +947,7 @@ declare class Plane implements GeometryQuery<Plane> {
 declare class Line implements GeometryQuery<Line> {
     origin: Vec3;
     end: Vec3;
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     direction: Vec3;
     constructor(origin?: Vec3, end?: Vec3);
     set(origin: Vec3, end: Vec3): this;
@@ -1056,15 +975,15 @@ declare class Line implements GeometryQuery<Line> {
      * @param plane
      * @param result
      */
-    intersectPlane(plane: Plane, result?: Vec3): Vec3 | undefined;
-    distancePlane(plane: Plane): DistanceResult;
+    intersectPlane(plane: Plane$1, result?: Vec3): Vec3 | undefined;
+    distancePlane(plane: Plane$1): DistanceResult;
     distanceSphere(sphere: Sphere): DistanceResult;
     distanceCapsule(capsule: Capsule): DistanceResult;
     copy(source: Line): this;
     clone(): Line;
     readonly kind: GeometryKind;
     distanceBox(box: Box): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     toJSON(): GeometryData;
 }
 declare function line(start?: Vec3, end?: Vec3): Line;
@@ -1087,16 +1006,17 @@ declare class Capsule extends Segment implements GeometryQuery<Capsule> {
     distanceSegment(segment: Segment): DistanceResult;
     distanceLine(line: Line): DistanceResult;
     distanceRay(ray: Ray): DistanceResult;
-    distancePlane(plane: Plane): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
     distanceTriangle(triangle: Triangle): DistanceResult;
     containsPoint(point: Vec3): boolean;
     readonly kind: GeometryKind;
     distanceBox(box: Box): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     toJSON(): GeometryData;
 }
 
 declare class Box implements GeometryQuery<Box> {
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     min: Vec3;
     max: Vec3;
     _center: Vec3;
@@ -1126,85 +1046,11 @@ declare class Box implements GeometryQuery<Box> {
     distanceSegment(segment: Segment): DistanceResult;
     distanceSphere(sphere: Sphere): DistanceResult;
     distanceCapsule(capsule: Capsule): DistanceResult;
-    distancePlane(plane: Plane): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
     distanceTriangle(triangle: Triangle): DistanceResult;
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     toJSON(): GeometryData;
 }
-
-declare class Circle implements GeometryQuery<Circle> {
-    center: Vec3;
-    radius: number;
-    normal: Vec3;
-    startAngle: number;
-    lengthAngle: number;
-    radiusSqr: number;
-    /**
-     * 圆圈
-     * @param  {Vec3} center 中心点
-     * @param  {Vec3} normal 法线
-     * @param  {Number} radius 半径
-     */
-    constructor(center?: Vec3, radius?: number, startAngle?: number, lengthAngle?: number, normal?: Vec3);
-    area(): number;
-    /**
-     * 两个点
-     * @param fixp0
-     * @param fixp1
-     * @param movep
-     * @param normal
-     */
-    arc1(fixp0: Vec3, fixp1: Vec3, movep: Vec3, normal?: Vec3): void;
-    /**
-     * 全两个点确定半径，后面点确定 弧度 ,只需要检测鼠标移动时鼠标是否跨过第一条半径即可确定顺逆时针
-     * @param fixp0
-     * @param fixp1
-     * @param movep
-     */
-    arc2(center: Vec3, fixp1: Vec3, movep: Vec3, ccw?: boolean, normal?: Vec3): this;
-    setFrom3Points(p0: Vec3, p1: Vec3, p2: Vec3, normal?: Vec3): this;
-    /**
-     * 将圆环或者圆弧转化为路径点，生成XY平面上得三维点
-     * @param center 中心点
-     * @param radius 半径
-     * @param startAngle 起始角 右手坐标系 以X正坐标轴为起点 单位弧度
-     * @param lengthAngle 弧度长度   单位弧度
-     * @param segment 分段
-     */
-    static toVecs(center: Vec3, radius: number, startAngle?: number, lengthAngle?: number, up?: Vec3, segment?: number): Vec3[];
-    /**
-     * 在p点延伸a，b两个方向，生成半径为r的圆弧，圆弧所在位置在a,b向量的内夹角
-     * @param p 位置
-     * @param a a方向
-     * @param b b方向
-     * @param r 圆弧半径
-     */
-    static PAdBdtoVecs(p: Vec3, a: Vec3, b: Vec3, r: number, segment?: number): Vec3[];
-    static PApBptoVecs(p: Vec3, a: Vec3, b: Vec3, r: number, segment?: number): Vec3[];
-    set(center: Vec3, radius: number, normal?: Vec3): this;
-    copy(source: Circle): this;
-    clone(): Circle;
-    distancePoint(point: Vec3): DistanceResult;
-    readonly kind: GeometryKind;
-    toJSON(): GeometryData;
-}
-declare function circle(center?: Vec3, radius?: number): Circle;
-
-declare class Disk implements GeometryQuery<Disk> {
-    center: Vec3;
-    normal: Vec3;
-    radius: number;
-    w: number;
-    constructor(center: Vec3, radius: number, normal?: Vec3);
-    area(): number;
-    set(center: Vec3, radius: number, normal?: Vec3): this;
-    copy(source: Disk): this;
-    clone(): Disk;
-    distancePoint(point: Vec3): DistanceResult;
-    readonly kind: GeometryKind;
-    toJSON(): GeometryData;
-}
-declare function disk(center: Vec3, radius: number, normal: Vec3): Disk;
 
 interface IVec2 {
     x: number;
@@ -1220,6 +1066,7 @@ declare class Vec3 implements IVec3 {
     private _x;
     private _y;
     private _z;
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     constructor(_x?: number, _y?: number, _z?: number);
     get x(): number;
     set x(value: number);
@@ -1315,13 +1162,13 @@ declare class Vec3 implements IVec3 {
      * @param plane 平面
      * @returns
      */
-    projectOnPlane(plane: Plane): this;
+    projectOnPlane(plane: Plane$1): this;
     /**
      * 从指定方向线(斜线，也可能是法线)上投影到平面
      * @param planeNormal
      * @param dir
      */
-    projectDirectionOnPlane(plane: Plane, dir: Vec3): this;
+    projectDirectionOnPlane(plane: Plane$1, dir: Vec3): this;
     reflect(normal: any): this;
     /**
      * 两个向量的夹角
@@ -1394,7 +1241,7 @@ declare class Vec3 implements IVec3 {
      * 点与线段的距离
      * @param plane
      */
-    distancePlane(plane: Plane): DistanceResult;
+    distancePlane(plane: Plane$1): DistanceResult;
     /**
      * 点与圆圈的距离
      * @param {*} circle
@@ -1423,7 +1270,7 @@ declare class Vec3 implements IVec3 {
      * 点到矩形的距离
      * @param  {Rectangle} rectangle
      */
-    distanceRectangle(rectangle: Rectangle): DistanceResult;
+    distanceRectangle(rectangle: Rectangle$1): DistanceResult;
     /**
      * 点到胶囊的距离
      * @param {Capsule} capsule
@@ -1958,26 +1805,26 @@ declare function simplifyPointList(points: any | Vec3[], maxDistance?: number, m
  * @param {*} points  点集
  * @param {*} plane 对称镜像平面
  */
-declare function reverseOnPlane(points: Vec3[], plane: Plane, ref?: boolean): Vec3[];
+declare function reverseOnPlane(points: Vec3[], plane: Plane$1, ref?: boolean): Vec3[];
 /**
  * 投影到平面
  * @param {*} points 点集
  * @param {*} plane  投影平面
  * @param {*} projectDirect  默认是法线的方向
  */
-declare function projectOnPlane(points: Vec3[], plane: Plane, direction?: Vec3, ref?: boolean): Vec3[];
+declare function projectOnPlane(points: Vec3[], plane: Plane$1, direction?: Vec3, ref?: boolean): Vec3[];
 /**
  * 计算共面点集所在的平面
  * @param {Array<Vec3|Point>} points
  */
-declare function recognitionPlane(points: Vec3[]): Plane;
+declare function recognitionPlane(points: Vec3[]): Plane$1;
 /**
  * 判断所有点是否在同一个平面
  * @param {Array<Vec3|Point>} points
  * @param {*} precision
  * @returns {Boolean|Plane} 如果在同一个平面返回所在平面，否则返回false
  */
-declare function isInOnePlane(points: Vec3[], precision?: number): Plane | false;
+declare function isInOnePlane(points: Vec3[], precision?: number): Plane$1 | false;
 /**
  * 判断多边是否共线:
  * 考虑情况点之间的距离应该大于最小容忍值
@@ -2071,6 +1918,134 @@ declare class Delaunay {
     _step(i: number, x: number, y: number): number;
 }
 
+interface IDistanceResut {
+    isNode: boolean;
+    point: Vec3;
+    direction: Vec3;
+}
+/** Polyline with mileage and frame caches. Call init after editing coordinates through array. */
+declare class Path<T extends Vec3 = Vec3> extends ArrayList<T> {
+    _closed: boolean;
+    _calcNoraml: boolean;
+    constructor(vs?: T[] | ArrayList<T>, closed?: boolean, calcNormal?: boolean);
+    init(calcNormal?: boolean): this;
+    set closed(value: boolean);
+    get closed(): boolean;
+    get tlen(): any;
+    applyMat4(matrix: Mat4): this;
+    scale(x: number, y: number, z: number): this;
+    getPointByDistance(distance: number, left?: number, right?: number): IDistanceResut | null;
+    getPointByDistancePure(distance: number, left?: number, right?: number): Vec3 | null;
+    splitByFromToDistance(from?: number, to?: number): Path<Vec3> | null;
+    splitAverage(count: number): Path<T>;
+    splitAverageLength(length: number, integer?: boolean): Path<T>;
+    add(...points: T[]): this;
+    push(...points: T[]): void;
+    pop(): T | undefined;
+    unshift(...points: T[]): number;
+    insertAt(index: number, ...points: T[]): void;
+    splice(start: number, deleteCount: number, ...points: T[]): void;
+    reverse(): this;
+    clone(): Path<T>;
+    static totalMileages(points: ArrayLike<Vec3>): number;
+    static getPerMileages(points: ArrayLike<Vec3>, normalize?: boolean, totalMileage?: number): number[];
+}
+
+type AxisPlane = 'xy' | 'xz' | 'yz' | 'xyz';
+interface ITriangulationOption {
+    feature?: AxisPlane;
+    dim?: number;
+    normal?: Vec3;
+}
+/**
+ * 三角剖分  earcut.js
+ * @param {Array} boundary 边界
+ * @param {Array<Array>} holes 洞的数组
+ * @param {options:{feature,dim,normal}} feature 选择平平面
+ * @returns {Array<Number>} 三角形索引数组
+ */
+declare function triangulation(boundary: Vec3[], holes?: Vec3[][], options?: ITriangulationOption): number[];
+
+type Position = IVec3 | IVec2;
+interface ILinkSideOption {
+    side0: Position[] | number[];
+    side1: Position[] | number[];
+    holes0?: Vec3[][];
+    holes1?: Vec3[][];
+    shapeClosed?: boolean;
+    autoUV?: boolean;
+    uvScalars?: number[];
+    segs?: number[];
+}
+declare function linkSide(options: ILinkSideOption): Array<number | Vec3>;
+interface ILinkSideOptions {
+    shapes: Position[][];
+    orgShape?: Position[];
+    orgHoles?: Position[][];
+    sealStart?: boolean;
+    sealEnd?: boolean;
+    shapeClosed?: boolean;
+    pathClosed?: boolean;
+    index?: {
+        index: number;
+    };
+    autoIndex?: boolean;
+    generateUV?: boolean;
+    axisPlane?: AxisPlane;
+    holes?: Position[][][];
+    enableSmooth?: boolean;
+    smoothAngle?: number;
+}
+/** Stitch profiles and holes, adding oriented caps and complete vertex attributes. */
+declare function linkSides(options: ILinkSideOptions): IGeometry;
+interface IExtrudeOptions {
+    fixedY?: boolean;
+    shapeClosed?: boolean;
+    isClosed2?: boolean;
+    textureEnable?: boolean;
+    textureScale?: Vec2;
+    smoothAngle?: number;
+    sealStart?: boolean;
+    sealEnd?: boolean;
+    normal?: Vec3;
+}
+interface IExtrudeOptionsEx {
+    shape: Array<Vec3 | IVec3 | Vec2 | IVec2>;
+    path: Array<Vec3 | IVec3>;
+    holes?: Array<Vec3 | IVec3 | Vec2 | IVec2>[];
+    ups?: Array<Vec3 | IVec3>;
+    up?: Vec3 | IVec3;
+    right?: Vec3;
+    shapeClosed?: boolean;
+    pathClosed?: boolean;
+    textureEnable?: boolean;
+    smoothAngle?: number;
+    enableSmooth?: boolean;
+    sealStart?: boolean;
+    sealEnd?: boolean;
+    normal?: Vec3;
+    autoIndex?: boolean;
+    axisPlane?: AxisPlane;
+    generateUV?: boolean;
+    index?: {
+        index: number;
+    };
+}
+interface IExtrudeOptionsNext extends Omit<IExtrudeOptionsEx, 'up' | 'right'> {
+    up?: Array<Vec3 | IVec3> | Vec3 | IVec3;
+    right?: Vec3[] | Vec3;
+    shapeCenter?: Vec3;
+    jtType?: JoinType;
+    etType?: EndType;
+    bevelSize?: number;
+    roundSegments?: number;
+    miterLimit?: number;
+}
+declare function extrude(options: IExtrudeOptionsEx): IGeometry;
+declare function extrudeNext(options: IExtrudeOptionsNext): IGeometry;
+/** @deprecated Use extrude with explicit options. */
+declare function extrude_obsolete<T extends Vec3>(shape: ArrayList<T>, path: Vec3[] | Path<Vec3>, options?: IExtrudeOptions): IGeometry;
+
 /** Monotone-chain convex hull of coplanar points, without a repeated end point. */
 declare function convexHull(points: Vec3[], normal?: Vec3): Vec3[];
 /** Compatibility wrapper for the class historically shown in the README. */
@@ -2080,11 +2055,18 @@ declare class ConvexHull {
         planeNormal?: Vec3;
     });
 }
-/** Exact 3D closest pair. Sweep pruning; worst-case O(n²), O(n) storage. */
+/** 3D closest pair, divide-and-conquer with a packed YZ strip grid: O(n log n). */
 declare function closestPair(points: Vec3[]): DistanceResult;
+interface ConvexHull3DResult {
+    dimension: 0 | 1 | 2 | 3;
+    vertices: Vec3[];
+    faces: number[][];
+}
+/** Incremental outward oriented 3D hull. Degenerate inputs report their affine dimension. */
+declare function convexHull3D(points: readonly Vec3[], tolerance?: number): ConvexHull3DResult;
 
 /** Uniform entry point; also resolves symmetric queries defined on one operand. */
-declare function distance(a: GeometryQuery<any>, b: GeometryQuery<any>): DistanceResult;
+declare function distance(a: GeometryQuery<any>, b: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
 declare function intersects(a: GeometryQuery<any>, b: GeometryQuery<any>, tolerance?: number): boolean;
 
 /**
@@ -2134,14 +2116,14 @@ declare class MeshTool {
  * 视锥体
  */
 declare class Frustum {
-    planes: Plane[];
+    planes: Plane$1[];
     constructor();
-    get front(): Plane;
-    get back(): Plane;
-    get top(): Plane;
-    get bottom(): Plane;
-    get left(): Plane;
-    get right(): Plane;
+    get front(): Plane$1;
+    get back(): Plane$1;
+    get top(): Plane$1;
+    get bottom(): Plane$1;
+    get left(): Plane$1;
+    get right(): Plane$1;
     /**
      * 从投影矩阵计算视锥体
      * @param m
@@ -2163,78 +2145,6 @@ declare class Frustum {
 declare class Point extends Vec3 implements GeometryQuery<Point> {
     constructor(_x?: number, _y?: number, _z?: number);
     clone(): Point;
-}
-
-interface IDistanceResut {
-    isNode: boolean;
-    point: Vec3;
-    direction: Vec3;
-}
-declare class Path<T extends Vec3> extends ArrayList<T> {
-    _closed: boolean;
-    _calcNoraml: boolean;
-    /**
-     *
-     * @param vs  假定是没有重复的点集
-     * @param closed
-     * @param calcNormal
-     */
-    constructor(vs: Array<T> | ArrayList<T>, closed?: boolean, calcNormal?: boolean);
-    init(calcNormal: boolean): void;
-    set closed(val: boolean);
-    get closed(): boolean;
-    get tlen(): number;
-    applyMat4(mat4: Mat4): void;
-    scale(x: number, y: number, z: number): void;
-    /**
-     * 截取一段从from到to的path
-     * @param {Number} from
-     * @param {Number} to
-     */
-    splitByFromToDistance(from?: number, to?: number): Path<never> | null;
-    /**
-     * 从起点出发到距离等于distance位置  的坐标 二分查找
-     * @param {Number} distance
-     */
-    getPointByDistance(arg_distance: number, left?: number, right?: number): IDistanceResut | null;
-    /**
-     * 从起点出发到距离等于distance位置  的坐标 二分查找
-     * @param {Number} distance
-     */
-    getPointByDistancePure(arg_distance: number, left?: number, right?: number): Vec3 | null;
-    /**
-     * 平均切割为 splitCount 段
-     * @param {Number} splitCount
-     * @returns {Path} 新的path
-     */
-    splitAverage(splitCount: number): Path<T>;
-    /**
-     * 通过测试
-     * 平均切割为 splitCount 段
-     * @param {Number} splitCount
-     * @param {Boolean} integer 是否取整
-     * @returns {Path} 新的path
-     */
-    splitAverageLength(splitLength: number, integer?: boolean): Path<T>;
-    /**
-     *
-     * @param  {...any} ps
-     */
-    add(...ps: Vec3[] | Point[]): void;
-    /**
-     * @description : 计算一段线段的总长度
-     * @param        {ArrayLike} ps
-     * @return       {number}   总长度
-     */
-    static totalMileages(ps: ArrayLike<Vec3>): number;
-    /**
-     * @description : 获取没一点的里程  里程是指从第一个点出发的长度
-     * @param        {ArrayLike} ps 里程上的点集
-     * @param        {boolean} normalize 是否归一化
-     * @return       {number[]}  每一个点的里程数组
-     * @example     :
-     */
-    static getPerMileages(ps: ArrayLike<Vec3>, normalize?: boolean, totalMileage?: number): number[];
 }
 
 declare function toGeometryBuffer(geo: IGeometry): BufferGeometry;
@@ -2288,10 +2198,16 @@ declare class Tree<T = any> {
 /**
  *
  */
-declare class BSP extends Tree {
+declare class BSP$1<T = any> extends Tree<T> {
+    plane?: Plane$1;
     constructor();
-    get pos(): Tree<any> | undefined;
-    get neg(): Tree<any> | undefined;
+    /** Classify whole objects; straddling objects stay at the dividing node. */
+    partition(plane: Plane$1, classify: (value: T, plane: Plane$1) => number): this;
+    static fromPoints(points: readonly Vec3[], leafSize?: number): BSP$1<Vec3>;
+    /** Visit the containing leaf plus every ancestor's straddling objects. */
+    queryPoint(point: Vec3): T[];
+    get pos(): Tree<T> | undefined;
+    get neg(): Tree<T> | undefined;
     add(obj: any): this;
     remove(obj: any): boolean;
     find(condition: any): any[];
@@ -2323,7 +2239,17 @@ declare class KdTree extends Tree<Vec3> {
     range(min: Vec3, max: Vec3): Vec3[];
 }
 
+interface PolyNode {
+    contour: Vec3[];
+    parent?: PolyNode;
+    children: PolyNode[];
+    depth: number;
+    isHole: boolean;
+}
 declare class PolyTree extends Tree {
+    contours: PolyNode[];
+    buildContours(rings: readonly (readonly Vec3[])[], tolerance?: number): this;
+    containsPoint(point: Vec3, tolerance?: number): boolean;
     constructor();
     add(obj: any): this;
     remove(obj: any): boolean;
@@ -2354,5 +2280,897 @@ declare function simplifyPolygon(points: Vec3[], normal?: Vec3): Vec3[][];
 /** Restore owned geometry from plain data. Never trusts a serialized prototype. */
 declare function geometryFromJSON(data: GeometryData): GeometryQuery<any>;
 
-export { BSP, BTree, Box, BufferAttribute, BufferGeometry, Capsule, Circle, ClipType, Color, ConvexHull, DEGREES_PER_RADIAN, Delaunator, Delaunay, Disk, Distance, EndType, Euler, Float32BufferAttribute, Float64BufferAttribute, Frustum, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntersectType, JoinType, KdTree, Line, Mat3, Mat4, MeshTool, ONE_OVER_PI, ONE_OVER_TWO_PI, Orientation, PI, PI_OVER_FOUR, PI_OVER_SIX, PI_OVER_THREE, PI_OVER_TWO, PI_TWO, Path, Plane, Point, PolyTree, Polygon, Polyline, QuadTree, Quat, QuadTree as QuatTree, RADIANS_PER_ARCSECOND, RADIANS_PER_DEGREE, Ray, Rectangle, Segment, Sphere, THREE_PI_OVER_TWO, ToDegrees, Tree, Triangle, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Vec2, Vec3, Vec4, Voronoi, angle, applyMatrix4, applyQuat, approximateEqual, boundingBox, calcCircleFromThreePoint, calculateVolume, ceilPowerOfTwo, circle, clamp, classify, cleanPolygon, clipPolygons, clone, closestPair, convexHull, delta4, delta5, delta6, delta7, delta8, delta9, disk, distance, euler, extrude, extrudeNext, extrudeToGeometryBuffer, extrude_obsolete, flat, floorPowerOfTwo, forall, geometryFromJSON, intersects, isInOnePlane, isPowerOfTwo, lerp, line, linkSide, linkSides, linkToGeometry, linksToGeometry, m3, m4, offsetPaths, pointsCollinear, projectOnPlane, quat, randFloat, randInt, recognitionPlane, reverseOnPlane, rotate, rotateByUnitVectors, scale, segment, sign, simplifyPointList, simplifyPolygon, smootherstep, smoothstep, toFixed, toFixedAry, toGeometryBuffer, toRadians, translate, triangulation, unique, v2, v3, v4, vecs, vectorCompare };
-export type { AxisPlane, DistanceParameter, DistanceResult, GeometryData, GeometryKind, GeometryQuery, IBufferGeometry, IDistanceResut, IExtrudeOptions, IExtrudeOptionsEx, IExtrudeOptionsNext, IGeometry, ILinkSideOption, ILinkSideOptions, ITriangulationOption, IVec2, IVec3, IVec4, IntersectResult };
+interface IHVec2 {
+    x: Decimal;
+    y: Decimal;
+}
+interface IHVec3 extends IHVec2 {
+    z: Decimal;
+}
+interface IHVec4 extends IHVec3 {
+    w: Decimal;
+}
+/** Mutable decimal vector. Pass strings to preserve more precision than a JS number. */
+declare class HVec3 implements IHVec3 {
+    x: Decimal;
+    y: Decimal;
+    z: Decimal;
+    constructor(x?: Decimal.Value, y?: Decimal.Value, z?: Decimal.Value);
+    static isVec3(v: unknown): v is IHVec3;
+    get isVec3(): boolean;
+    static get Up(): HVec3;
+    static get Down(): HVec3;
+    static get UnitX(): HVec3;
+    static get UnitY(): HVec3;
+    static get UnitZ(): HVec3;
+    set(x: Decimal.Value, y: Decimal.Value, z: Decimal.Value): this;
+    setScalar(s: Decimal.Value): this;
+    setComponent(index: number, value: Decimal.Value): this;
+    getComponent(index: number): Decimal;
+    copy(v: IHVec3): this;
+    clone(): HVec3;
+    add(v: IHVec3, w?: IHVec3): this;
+    addVecs(a: IHVec3, b: IHVec3): this;
+    sub(v: IHVec3, w?: IHVec3): this;
+    subVecs(a: IHVec3, b: IHVec3): this;
+    multiplyScalar(s: Decimal.Value): this;
+    divideScalar(s: Decimal.Value): this;
+    cross(v: IHVec3, w?: IHVec3): this;
+    crossVecs(a: IHVec3, b: IHVec3): this;
+    dot(v: IHVec3): Decimal;
+    lengthSq(): Decimal;
+    length(): Decimal;
+    normalize(): this;
+    lerp(v: IHVec3, alpha: Decimal.Value): this;
+    distanceTo(v: IHVec3): Decimal;
+    equals(v: IHVec3): boolean;
+    toArray(): Decimal[];
+    toJSON(): string[];
+}
+
+declare class Vec {
+    _data: Decimal[];
+    constructor(...values: Decimal.Value[]);
+    get dim(): number;
+    check(v: Vec): boolean;
+    private requireDimension;
+    copy(v: Vec): this;
+    clone(): Vec;
+    add(v: Vec): this;
+    sub(v: Vec): this;
+    multiplyScalar(s: Decimal.Value): this;
+    cross(v: Vec): this;
+    get extentSq(): Decimal;
+    get extent(): Decimal;
+    normalize(): this;
+    dot(v: Vec): Decimal;
+    toJSON(): string[];
+}
+
+/** n·p + w = 0; normals are normalized on construction. */
+declare class Plane {
+    normal: Vec;
+    w: Decimal;
+    constructor(point: Vec, normal: Vec);
+    signedDistanceTo(point: Vec): Decimal;
+    projectPoint(point: Vec): Vec;
+    clone(): Plane;
+    flip(): this;
+}
+
+type index_d$3_HVec3 = HVec3;
+declare const index_d$3_HVec3: typeof HVec3;
+type index_d$3_Plane = Plane;
+declare const index_d$3_Plane: typeof Plane;
+type index_d$3_Vec = Vec;
+declare const index_d$3_Vec: typeof Vec;
+declare namespace index_d$3 {
+  export {
+    index_d$3_HVec3 as HVec3,
+    index_d$3_Plane as Plane,
+    index_d$3_Vec as Vec,
+  };
+}
+
+declare enum Side {
+    COPLANAR = 0,
+    FRONT = 1,
+    BACK = 2,
+    SPANNING = 3
+}
+declare class Polygon {
+    w: Decimal;
+    normal: HVec3;
+    vertices: HVec3[];
+    readonly epsilon: Decimal;
+    constructor(vertices?: readonly HVec3[], epsilon?: Decimal.Value);
+    calcPlane(): this;
+    flip(): this;
+    classifyVertex(v: HVec3): Side.COPLANAR | Side.FRONT | Side.BACK;
+    classifySide(p: Polygon): Side;
+    splitPolygon(p: Polygon, coplanarFront?: Polygon[], coplanarBack?: Polygon[], front?: Polygon[], back?: Polygon[]): void;
+    clone(): Polygon;
+}
+
+declare class Node {
+    front?: Node;
+    back?: Node;
+    divider?: Polygon;
+    polygons: Polygon[];
+    constructor(polygons?: readonly Polygon[]);
+    clone(): Node;
+    invert(): this;
+    clipPolygons(polygons: readonly Polygon[]): Polygon[];
+    clipTo(node: Node): this;
+    allPolygons(): Polygon[];
+    build(polygons: readonly Polygon[]): this;
+}
+
+/** BSP solid booleans on closed, consistently outward oriented convex polygon faces. */
+declare class BSP {
+    tree: Node;
+    constructor(faces?: readonly Polygon[]);
+    toPolygons(): Polygon[];
+    clone(): BSP;
+    inverse(): BSP;
+    sub(other: BSP): BSP;
+    subtract(other: BSP): BSP;
+    union(other: BSP): BSP;
+    intersect(other: BSP): BSP;
+}
+
+type index_d$2_BSP = BSP;
+declare const index_d$2_BSP: typeof BSP;
+type index_d$2_Node = Node;
+declare const index_d$2_Node: typeof Node;
+type index_d$2_Polygon = Polygon;
+declare const index_d$2_Polygon: typeof Polygon;
+type index_d$2_Side = Side;
+declare const index_d$2_Side: typeof Side;
+declare namespace index_d$2 {
+  export {
+    index_d$2_BSP as BSP,
+    BSP as CSG,
+    Polygon as CSGPolygon,
+    index_d$2_Node as Node,
+    index_d$2_Polygon as Polygon,
+    index_d$2_Side as Side,
+  };
+}
+
+declare class Joint {
+    position: Vec3;
+    rotation: Quat;
+    constructor(position?: Vec3);
+}
+
+declare enum ISpace {
+    Globe = 0,
+    Local = 1
+}
+declare abstract class TypedConstraint {
+    space: ISpace;
+    matrix: Mat4;
+    abstract readonly kind: 'hinge' | 'slider';
+    abstract axis: Vec3;
+    worldAxis(bone: Bone): Vec3;
+}
+
+declare class Bone {
+    constraints: TypedConstraint[];
+    matrix: Mat4;
+    rotation: Quat;
+    start: Joint;
+    end: Joint;
+    readonly restDirection: Vec3;
+    constructor(start?: Joint | Vec3, end?: Joint | Vec3);
+    /** @deprecated Typo retained for source compatibility. */
+    get contraints(): TypedConstraint[];
+    set contraints(value: TypedConstraint[]);
+    get length(): number;
+    updateMatrix(): this;
+}
+
+/** One connected chain; distinct branches use distinct Skeleton instances. */
+declare class Skeleton {
+    bones: Bone[][];
+    constructor(chain?: readonly Bone[]);
+    static fromPoints(points: readonly Vec3[]): Skeleton;
+    get chain(): Bone[];
+    get rootBone(): Bone;
+    get boneNum(): number;
+    get effector(): Vec3 | undefined;
+}
+
+interface SolveOptions {
+    iterations?: number;
+    tolerance?: number;
+}
+interface SolveResult {
+    converged: boolean;
+    iterations: number;
+    distance: number;
+}
+interface ISolver {
+    updateTarget(target: Vec3): this;
+    solveIK(skeleton: Skeleton, target?: Vec3, options?: SolveOptions): SolveResult;
+}
+
+declare class CCDSolver implements ISolver {
+    target: Vec3;
+    constructor(target?: Vec3);
+    updateTarget(target: Vec3): this;
+    projectPlane(v: Vec3, normal: Vec3): Vec3;
+    calcAngle(a: Vec3, b: Vec3, axis: Vec3): number;
+    solveTranslate(target: Vec3, zeroPos: Vec3, effector: Vec3): Vec3;
+    solveRotation(target: Vec3, origin: Vec3, effector: Vec3, constraints?: TypedConstraint[], bone?: Bone): Quat;
+    solveIK(skeleton: Skeleton, target?: Vec3, options?: SolveOptions): SolveResult;
+    solve(bones: Skeleton | readonly Bone[], target?: Vec3, options?: SolveOptions): SolveResult;
+}
+
+declare class HingeConstraint extends TypedConstraint {
+    axis: Vec3;
+    minAngle: number;
+    maxAngle: number;
+    readonly kind = "hinge";
+    angle: number;
+    constructor(axis?: Vec3, minAngle?: number, maxAngle?: number);
+    clampDelta(delta: number): number;
+}
+
+declare class SliderConstraint extends TypedConstraint {
+    axis: Vec3;
+    min: number;
+    max: number;
+    readonly kind = "slider";
+    position: number;
+    constructor(axis?: Vec3, min?: number, max?: number);
+    clampDelta(delta: number): number;
+}
+
+type index_d$1_Bone = Bone;
+declare const index_d$1_Bone: typeof Bone;
+type index_d$1_CCDSolver = CCDSolver;
+declare const index_d$1_CCDSolver: typeof CCDSolver;
+type index_d$1_HingeConstraint = HingeConstraint;
+declare const index_d$1_HingeConstraint: typeof HingeConstraint;
+type index_d$1_ISolver = ISolver;
+type index_d$1_ISpace = ISpace;
+declare const index_d$1_ISpace: typeof ISpace;
+type index_d$1_Joint = Joint;
+declare const index_d$1_Joint: typeof Joint;
+type index_d$1_Skeleton = Skeleton;
+declare const index_d$1_Skeleton: typeof Skeleton;
+type index_d$1_SliderConstraint = SliderConstraint;
+declare const index_d$1_SliderConstraint: typeof SliderConstraint;
+type index_d$1_SolveOptions = SolveOptions;
+type index_d$1_SolveResult = SolveResult;
+type index_d$1_TypedConstraint = TypedConstraint;
+declare const index_d$1_TypedConstraint: typeof TypedConstraint;
+declare namespace index_d$1 {
+  export { index_d$1_Bone as Bone, index_d$1_CCDSolver as CCDSolver, index_d$1_HingeConstraint as HingeConstraint, HingeConstraint as HingeContraint, index_d$1_ISpace as ISpace, index_d$1_Joint as Joint, index_d$1_Skeleton as Skeleton, index_d$1_SliderConstraint as SliderConstraint, index_d$1_TypedConstraint as TypedConstraint };
+  export type { index_d$1_ISolver as ISolver, index_d$1_SolveOptions as SolveOptions, index_d$1_SolveResult as SolveResult };
+}
+
+/** Earth centered, Earth fixed frame: X at 0°E, Y at 90°E, Z north. */
+declare class Ellipsoid {
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+    static readonly WGS84: Readonly<Ellipsoid>;
+    static readonly UNIT_SPHERE: Readonly<Ellipsoid>;
+    constructor(x: number, y: number, z: number);
+    get radii(): Vec3;
+    get radiiSquared(): Vec3;
+    get maximumRadius(): number;
+    get minimumRadius(): number;
+    geodeticSurfaceNormal(p: Vec3, result?: Vec3): Vec3;
+    cartographicToCartesian(c: Cartographic, result?: Vec3): Vec3;
+    scaleToGeodeticSurface(p: Vec3, result?: Vec3): Vec3 | undefined;
+    cartesianToCartographic(p: Vec3, result?: Cartographic): Cartographic | undefined;
+}
+
+declare const wgs84Radii: Vec3;
+declare const wgs84RadiiSquared: Vec3;
+declare const wgs84OneOverRadii: Vec3;
+declare const wgs84OneOverRadiiSquared: Vec3;
+
+/** Longitude / geodetic latitude in radians; height in meters for WGS84. */
+declare class Cartographic {
+    longitude: number;
+    latitude: number;
+    height: number;
+    constructor(longitude?: number, latitude?: number, height?: number);
+    validate(): this;
+    static fromRadians(longitude?: number, latitude?: number, height?: number, result?: Cartographic): Cartographic;
+    static fromDegrees(longitude?: number, latitude?: number, height?: number, result?: Cartographic): Cartographic;
+    static fromGVec3(vec: Vec3, ellipsoid?: Readonly<Ellipsoid>): Cartographic | undefined;
+    clone(): Cartographic;
+}
+
+/**
+ * A two dimensional region specified as longitude and latitude coordinates.
+ *
+ * @alias Rectangle
+ * @constructor
+ *
+ * @param {Number} [west=0.0] The westernmost longitude, in radians, in the range [-Pi, Pi].
+ * @param {Number} [south=0.0] The southernmost latitude, in radians, in the range [-Pi/2, Pi/2].
+ * @param {Number} [east=0.0] The easternmost longitude, in radians, in the range [-Pi, Pi].
+ * @param {Number} [north=0.0] The northernmost latitude, in radians, in the range [-Pi/2, Pi/2].
+ *
+ * @see Packable
+ */
+declare class Rectangle {
+    west: number;
+    south: number;
+    east: number;
+    north: number;
+    validate(): this;
+    clone(): Rectangle;
+    contains(position: Cartographic): boolean;
+    constructor(west?: number, south?: number, east?: number, north?: number);
+    /**
+     * 计算宽度 单位弧度
+     */
+    static computeWidth: (rectangle: Rectangle) => number;
+    /**
+     * 计算高度弧度
+     */
+    static computeHeight: (rectangle: Rectangle) => number;
+    static fromDegrees(west?: number, south?: number, east?: number, north?: number, result?: Rectangle): Rectangle;
+    static fromRadians(west?: number, south?: number, east?: number, north?: number, result?: Rectangle): Rectangle;
+    get width(): number;
+    get height(): number;
+    /**
+     * Computes the northeast corner of a rectangle.
+     *
+     * @param {Rectangle} rectangle The rectangle for which to find the corner
+     * @param {Cartographic} [result] The object onto which to store the result.
+     * @returns {Cartographic} The modified result parameter or a new Cartographic instance if none was provided.
+     */
+    northeast(result?: Cartographic): Cartographic;
+    /**
+     * Computes the southeast corner of a rectangle.
+     */
+    southeast(result?: Cartographic): Cartographic;
+}
+
+/** Karney geodesics via GeographicLib; antipodal inputs are supported. */
+declare class EllipsoidGeodesic {
+    ellipsoid: Ellipsoid;
+    start: Cartographic;
+    end: Cartographic;
+    surfaceDistance: number;
+    startHeading: number;
+    endHeading: number;
+    private geodesic;
+    constructor(ellipsoid?: Ellipsoid, start?: Cartographic, end?: Cartographic);
+    private createGeodesic;
+    setEndPoints(start: Cartographic, end: Cartographic): this;
+    computeProperties(ellipsoid?: Ellipsoid): this;
+    interpolateUsingSurfaceDistance(distance: number, result?: Cartographic): Cartographic;
+    interpolateUsingFraction(fraction: number, result?: Cartographic): Cartographic;
+}
+
+declare class GVec3 extends Vec3 {
+    static fromDegrees(longitude: number, latitude: number, height?: number, ellipsoid?: Vec3 | Ellipsoid): GVec3;
+    static fromRadians(longitude: number, latitude: number, height?: number, ellipsoid?: Vec3 | Ellipsoid): GVec3;
+    static toCartographic(point: Vec3, ellipsoid?: Readonly<Ellipsoid>): Cartographic | undefined;
+    toCartographic(ellipsoid?: Readonly<Ellipsoid>): Cartographic | undefined;
+}
+
+interface IGeographicTilingScheme {
+    ellipsoid?: Ellipsoid;
+    rectangle?: Rectangle;
+    numberOfLevelZeroTilesX?: number;
+    numberOfLevelZeroTilesY?: number;
+}
+declare class GeographicTilingScheme {
+    static readonly MAX_VALUE: Readonly<Rectangle>;
+    readonly ellipsoid: Ellipsoid;
+    readonly rectangle: Rectangle;
+    private nx;
+    private ny;
+    constructor(options?: IGeographicTilingScheme);
+    private count;
+    getNumberOfXTilesAtLevel(level: number): number;
+    getNumberOfYTilesAtLevel(level: number): number;
+    tileXYToRectangle(x: number, y: number, level: number, result?: Rectangle): Rectangle;
+    positionToTileXY(position: Cartographic, level: number): {
+        x: number;
+        y: number;
+    } | undefined;
+}
+
+interface TaskMessage<Result = unknown> {
+    id: number;
+    result?: Result;
+    error?: {
+        name?: string;
+        message?: string;
+        stack?: string;
+    } | string;
+}
+interface TaskWorker {
+    postMessage(message: unknown, transfer: Transferable[]): void;
+    addEventListener(type: 'message' | 'error', listener: (event: any) => void): void;
+    removeEventListener(type: 'message' | 'error', listener: (event: any) => void): void;
+    terminate(): unknown;
+}
+type TaskExecutor<Input, Output> = (input: Input) => Output | Promise<Output>;
+declare class TaskProcessor<Input = unknown, Output = unknown> {
+    private executor;
+    private maximumActiveTasks;
+    private workerFactory;
+    private nextID;
+    private worker?;
+    private destroyed;
+    private pending;
+    constructor(executor: string | URL | TaskExecutor<Input, Output> | TaskWorker, maximumActiveTasks?: number, workerFactory?: (url: string | URL) => TaskWorker);
+    get activeTasks(): number;
+    private complete;
+    private fail;
+    private detachWorker;
+    scheduleTask(parameters: Input, transferableObjects?: Transferable[]): Promise<Output> | undefined;
+    isDestroyed(): boolean;
+    destroy(): void;
+}
+
+interface HeightmapOptions {
+    buffer: ArrayLike<number>;
+    width: number;
+    height: number;
+    heightScale?: number;
+    heightOffset?: number;
+}
+/** Samples run west to east, rows north to south. Heights are meters on WGS84. */
+declare class HeightmapTerrainData {
+    readonly buffer: Float64Array;
+    readonly width: number;
+    readonly height: number;
+    constructor(options: HeightmapOptions);
+    interpolateHeight(rectangle: Rectangle, longitude: number, latitude: number): number | undefined;
+    createMesh(rectangle: Rectangle, ellipsoid?: Ellipsoid): IGeometry;
+}
+
+interface TileRequest {
+    signal?: AbortSignal;
+}
+declare abstract class TerrainProvider {
+    abstract readonly tilingScheme: GeographicTilingScheme;
+    abstract readonly ready: boolean;
+    abstract requestTileGeometry(x: number, y: number, level: number, request?: TileRequest): Promise<HeightmapTerrainData>;
+    getTileDataAvailable(x: number, y: number, level: number): boolean;
+}
+
+interface IEllipsoidTerrainProviderOprion {
+    ellipsoid?: Ellipsoid;
+}
+declare class EllipsoidTerrainProvider extends TerrainProvider {
+    readonly ready = true;
+    readonly tilingScheme: GeographicTilingScheme;
+    constructor(options?: IEllipsoidTerrainProviderOprion);
+    requestTileGeometry(x: number, y: number, level: number, request?: TileRequest): Promise<HeightmapTerrainData>;
+}
+
+interface IDcTerrainProviderParamters {
+    url: string;
+    ellipsoid?: Ellipsoid;
+    fetch?: typeof fetch;
+    minimumLevel?: number;
+    maximumLevel?: number;
+}
+/** URL template returning JSON { width, height, buffer: number[], heightScale?, heightOffset? }. */
+declare class DcTerrainProvider extends TerrainProvider {
+    private options;
+    readonly ready = true;
+    readonly tilingScheme: GeographicTilingScheme;
+    private fetcher;
+    constructor(options: IDcTerrainProviderParamters);
+    getTileDataAvailable(x: number, y: number, level: number): boolean;
+    requestTileGeometry(x: number, y: number, level: number, request?: TileRequest): Promise<HeightmapTerrainData>;
+}
+
+type ImageResource = ImageBitmap | HTMLImageElement | Blob;
+interface ImageLoaderOptions {
+    fetch?: typeof fetch;
+    decodeImage?: (blob: Blob, url: string) => ImageResource | Promise<ImageResource>;
+}
+declare abstract class ImageryProvider {
+    abstract readonly ready: boolean;
+    abstract readonly tilingScheme: GeographicTilingScheme;
+    abstract requestImage(x: number, y: number, level: number, request?: TileRequest): Promise<ImageResource>;
+    static loadImage(options: ImageLoaderOptions, url: string, request?: TileRequest): Promise<ImageResource>;
+}
+
+interface UrlTemplateOptions extends ImageLoaderOptions {
+    url: string;
+    tilingScheme?: GeographicTilingScheme;
+    tileWidth?: number;
+    tileHeight?: number;
+    minimumLevel?: number;
+    maximumLevel?: number;
+    subdomains?: readonly string[];
+}
+declare class UrlTemplateImageryProvider extends ImageryProvider {
+    readonly options: UrlTemplateOptions;
+    readonly ready = true;
+    readonly tilingScheme: GeographicTilingScheme;
+    readonly tileWidth: number;
+    readonly tileHeight: number;
+    constructor(options: UrlTemplateOptions);
+    get rectangle(): Rectangle;
+    buildImageUrl(x: number, y: number, level: number): string;
+    requestImage(x: number, y: number, level: number, request?: TileRequest): Promise<ImageResource>;
+}
+
+declare class DcImageryProvider extends ImageryProvider {
+    private provider;
+    constructor(options: UrlTemplateOptions | ImageryProvider);
+    get ready(): boolean;
+    get tilingScheme(): GeographicTilingScheme;
+    requestImage(x: number, y: number, level: number, request?: TileRequest): Promise<ImageResource>;
+}
+
+type EventListener<T = unknown> = (data: T) => void;
+declare class EventHandler<Events extends object = Record<string, unknown>> {
+    private listeners;
+    on<K extends keyof Events>(type: K, listener: EventListener<Events[K]>): () => this;
+    off<K extends keyof Events>(type: K, listener: EventListener<Events[K]>): this;
+    once<K extends keyof Events>(type: K, listener: EventListener<Events[K]>): () => this;
+    fire<K extends keyof Events>(type: K, data: Events[K]): this;
+    removeAllListeners(): void;
+}
+
+declare class ImageryLayer {
+    imageryProvider: ImageryProvider;
+    show: boolean;
+    alpha: number;
+    layerIndex: number;
+    constructor(imageryProvider: ImageryProvider);
+    destroy(): void;
+}
+interface LayerEvent {
+    layer: ImageryLayer;
+    index: number;
+    previousIndex?: number;
+}
+interface LayerEvents {
+    layerAdded: LayerEvent;
+    layerRemoved: LayerEvent;
+    layerMoved: LayerEvent;
+    layerShownOrHidden: LayerEvent;
+}
+declare class ImageryLayerCollection extends EventHandler<LayerEvents> {
+    static readonly EventType: {
+        readonly layerAdded: "layerAdded";
+        readonly layerRemoved: "layerRemoved";
+        readonly layerMoved: "layerMoved";
+        readonly layerShownOrHidden: "layerShownOrHidden";
+    };
+    private layers;
+    revision: number;
+    get length(): number;
+    get(index: number): ImageryLayer;
+    [Symbol.iterator](): ArrayIterator<ImageryLayer>;
+    add(layer: ImageryLayer, index?: number): ImageryLayer;
+    addImageryProvider(provider: ImageryProvider, index?: number): ImageryLayer;
+    remove(layer: ImageryLayer, destroy?: boolean): boolean;
+    removeAll(destroy?: boolean): void;
+    contains(layer: ImageryLayer): boolean;
+    indexOf(layer: ImageryLayer): number;
+    move(layer: ImageryLayer, index: number): void;
+    raise(layer: ImageryLayer): void;
+    lower(layer: ImageryLayer): void;
+    show(layer: ImageryLayer, value: boolean): void;
+    _update(): void;
+}
+
+/**
+ * Defines a member that can have a value or be undefined.
+ */
+type Undefinable<T> = undefined | T;
+
+declare enum QuadtreeTileLoadState {
+    /**
+     * The tile is new and loading has not yet begun.
+     */
+    START = 0,
+    /**
+     * Loading is in progress.
+     */
+    LOADING = 1,
+    /**
+     * Loading is complete.
+     */
+    DONE = 2,
+    /**
+     * The tile has failed to load.
+     */
+    FAILED = 3
+}
+interface IQuadtreeTileOptions {
+    tilingScheme: GeographicTilingScheme;
+    x: number;
+    y: number;
+    level: number;
+    parent?: QuadtreeTile;
+}
+declare class QuadtreeTile {
+    get x(): number;
+    get y(): number;
+    get level(): number;
+    get parent(): Undefinable<QuadtreeTile>;
+    get rectangle(): Rectangle;
+    get tilingScheme(): GeographicTilingScheme;
+    get key(): string;
+    private _tilingScheme;
+    private _x;
+    private _y;
+    private _level;
+    private _parent;
+    private _rectangle;
+    private _southwestChild;
+    private _southeastChild;
+    private _northwestChild;
+    private _northeastChild;
+    replacementPrevious: any;
+    replacementNext: any;
+    state: QuadtreeTileLoadState;
+    constructor(options: IQuadtreeTileOptions);
+    get northwestChild(): QuadtreeTile;
+    get southwestChild(): QuadtreeTile;
+    get southeastChild(): QuadtreeTile;
+    get northeastChild(): QuadtreeTile;
+    get children(): QuadtreeTile[];
+    static createLevelZeroTiles(tilingScheme: GeographicTilingScheme): QuadtreeTile[];
+}
+
+interface SurfaceShader {
+    vertex: string;
+    fragment: string;
+}
+/** GLSL ES 1.00 source; the host renderer owns compilation and GPU resources. */
+declare class GlobeSurfaceShaderSet {
+    baseVertexShaderSource: string;
+    baseFragmentShaderSource: string;
+    private cache;
+    getShader(textureCount?: number): SurfaceShader;
+    clear(): void;
+    destroy(): void;
+}
+
+interface SurfaceTile {
+    tile: QuadtreeTile;
+    terrain: HeightmapTerrainData;
+    mesh: IGeometry;
+    imagery: Array<{
+        layer: ImageryLayer;
+        image: ImageResource;
+    }>;
+}
+interface IGlobeSurfaceTileProviderOption {
+    terrainProvider: TerrainProvider;
+    imageryLayers: ImageryLayerCollection;
+    surfaceShaderSet?: GlobeSurfaceShaderSet;
+}
+declare class GlobeSurfaceTileProvider {
+    quadtree?: QuadtreePrimitive;
+    readonly imageryLayers: ImageryLayerCollection;
+    readonly surfaceShaderSet: GlobeSurfaceShaderSet;
+    private terrain;
+    private cache;
+    private pending;
+    private controller;
+    private revision;
+    private generation;
+    private destroyed;
+    constructor(options: IGlobeSurfaceTileProviderOption);
+    get terrainProvider(): TerrainProvider;
+    set terrainProvider(provider: TerrainProvider);
+    get tilingScheme(): GeographicTilingScheme;
+    get ready(): boolean;
+    get tilesLoaded(): boolean;
+    get loadedTiles(): SurfaceTile[];
+    private dispose;
+    invalidate(): void;
+    loadTile(tile: QuadtreeTile): Promise<SurfaceTile>;
+    trimCache(limit: number, keep?: ReadonlySet<string>): void;
+    destroy(): void;
+}
+
+interface IQuadtreePrimitiveOption {
+    tileProvider: GlobeSurfaceTileProvider;
+}
+interface TileFrameState {
+    maximumConcurrentLoads?: number;
+    maximumLevel?: number;
+    maximumTiles?: number;
+    isVisible?: (tile: QuadtreeTile) => boolean;
+    shouldRefine?: (tile: QuadtreeTile) => boolean;
+    renderTile?: (tile: SurfaceTile) => void;
+}
+declare class QuadtreePrimitive {
+    private roots;
+    private selected;
+    tileCacheSize: number;
+    private activeUpdates;
+    get tilesLoaded(): boolean;
+    readonly tileProvider: GlobeSurfaceTileProvider;
+    constructor(options: IQuadtreePrimitiveOption);
+    get tilesToRender(): QuadtreeTile[];
+    reset(): void;
+    selectTilesForRendering(frameState?: TileFrameState): QuadtreeTile[];
+    update(frameState?: TileFrameState): Promise<SurfaceTile[]>;
+    destroy(): void;
+}
+
+declare class Globe extends EventHandler<{
+    terrainProviderChanged: TerrainProvider;
+}> {
+    readonly ellipsoid: Ellipsoid;
+    readonly imageLayers: ImageryLayerCollection;
+    readonly _surfaceShaderSet: GlobeSurfaceShaderSet;
+    readonly _surface: QuadtreePrimitive;
+    constructor(ellipsoid?: Ellipsoid);
+    get imageryLayers(): ImageryLayerCollection;
+    get terrainProvider(): TerrainProvider;
+    set terrainProvider(value: TerrainProvider);
+    get tileCacheSize(): number;
+    set tileCacheSize(value: number);
+    get tilesLoaded(): boolean;
+    update(frameState?: TileFrameState): Promise<SurfaceTile[]>;
+    getHeight(cartographic: Cartographic): number | undefined;
+    /** Ray intersection with the reference ellipsoid (terrain sampling is getHeight). */
+    pick(ray: Ray, _scene?: unknown, result?: Vec3): Vec3 | undefined;
+    destroy(): void;
+}
+
+type index_d_Cartographic = Cartographic;
+declare const index_d_Cartographic: typeof Cartographic;
+type index_d_DcImageryProvider = DcImageryProvider;
+declare const index_d_DcImageryProvider: typeof DcImageryProvider;
+type index_d_DcTerrainProvider = DcTerrainProvider;
+declare const index_d_DcTerrainProvider: typeof DcTerrainProvider;
+type index_d_Ellipsoid = Ellipsoid;
+declare const index_d_Ellipsoid: typeof Ellipsoid;
+type index_d_EllipsoidGeodesic = EllipsoidGeodesic;
+declare const index_d_EllipsoidGeodesic: typeof EllipsoidGeodesic;
+type index_d_EllipsoidTerrainProvider = EllipsoidTerrainProvider;
+declare const index_d_EllipsoidTerrainProvider: typeof EllipsoidTerrainProvider;
+type index_d_GVec3 = GVec3;
+declare const index_d_GVec3: typeof GVec3;
+type index_d_GeographicTilingScheme = GeographicTilingScheme;
+declare const index_d_GeographicTilingScheme: typeof GeographicTilingScheme;
+type index_d_Globe = Globe;
+declare const index_d_Globe: typeof Globe;
+type index_d_GlobeSurfaceShaderSet = GlobeSurfaceShaderSet;
+declare const index_d_GlobeSurfaceShaderSet: typeof GlobeSurfaceShaderSet;
+type index_d_GlobeSurfaceTileProvider = GlobeSurfaceTileProvider;
+declare const index_d_GlobeSurfaceTileProvider: typeof GlobeSurfaceTileProvider;
+type index_d_HeightmapOptions = HeightmapOptions;
+type index_d_HeightmapTerrainData = HeightmapTerrainData;
+declare const index_d_HeightmapTerrainData: typeof HeightmapTerrainData;
+type index_d_IDcTerrainProviderParamters = IDcTerrainProviderParamters;
+type index_d_IEllipsoidTerrainProviderOprion = IEllipsoidTerrainProviderOprion;
+type index_d_IGeographicTilingScheme = IGeographicTilingScheme;
+type index_d_IGlobeSurfaceTileProviderOption = IGlobeSurfaceTileProviderOption;
+type index_d_IQuadtreePrimitiveOption = IQuadtreePrimitiveOption;
+type index_d_IQuadtreeTileOptions = IQuadtreeTileOptions;
+type index_d_ImageLoaderOptions = ImageLoaderOptions;
+type index_d_ImageResource = ImageResource;
+type index_d_ImageryLayer = ImageryLayer;
+declare const index_d_ImageryLayer: typeof ImageryLayer;
+type index_d_ImageryLayerCollection = ImageryLayerCollection;
+declare const index_d_ImageryLayerCollection: typeof ImageryLayerCollection;
+type index_d_ImageryProvider = ImageryProvider;
+declare const index_d_ImageryProvider: typeof ImageryProvider;
+type index_d_LayerEvent = LayerEvent;
+type index_d_QuadtreePrimitive = QuadtreePrimitive;
+declare const index_d_QuadtreePrimitive: typeof QuadtreePrimitive;
+type index_d_QuadtreeTile = QuadtreeTile;
+declare const index_d_QuadtreeTile: typeof QuadtreeTile;
+type index_d_QuadtreeTileLoadState = QuadtreeTileLoadState;
+declare const index_d_QuadtreeTileLoadState: typeof QuadtreeTileLoadState;
+type index_d_Rectangle = Rectangle;
+declare const index_d_Rectangle: typeof Rectangle;
+type index_d_SurfaceShader = SurfaceShader;
+type index_d_SurfaceTile = SurfaceTile;
+type index_d_TaskExecutor<Input, Output> = TaskExecutor<Input, Output>;
+type index_d_TaskMessage<Result = unknown> = TaskMessage<Result>;
+type index_d_TaskProcessor<Input = unknown, Output = unknown> = TaskProcessor<Input, Output>;
+declare const index_d_TaskProcessor: typeof TaskProcessor;
+type index_d_TaskWorker = TaskWorker;
+type index_d_TerrainProvider = TerrainProvider;
+declare const index_d_TerrainProvider: typeof TerrainProvider;
+type index_d_TileFrameState = TileFrameState;
+type index_d_TileRequest = TileRequest;
+type index_d_UrlTemplateImageryProvider = UrlTemplateImageryProvider;
+declare const index_d_UrlTemplateImageryProvider: typeof UrlTemplateImageryProvider;
+type index_d_UrlTemplateOptions = UrlTemplateOptions;
+declare const index_d_wgs84OneOverRadii: typeof wgs84OneOverRadii;
+declare const index_d_wgs84OneOverRadiiSquared: typeof wgs84OneOverRadiiSquared;
+declare const index_d_wgs84Radii: typeof wgs84Radii;
+declare const index_d_wgs84RadiiSquared: typeof wgs84RadiiSquared;
+declare namespace index_d {
+  export { index_d_Cartographic as Cartographic, index_d_DcImageryProvider as DcImageryProvider, index_d_DcTerrainProvider as DcTerrainProvider, index_d_Ellipsoid as Ellipsoid, index_d_EllipsoidGeodesic as EllipsoidGeodesic, index_d_EllipsoidTerrainProvider as EllipsoidTerrainProvider, index_d_GVec3 as GVec3, index_d_GeographicTilingScheme as GeographicTilingScheme, index_d_Globe as Globe, index_d_GlobeSurfaceShaderSet as GlobeSurfaceShaderSet, index_d_GlobeSurfaceTileProvider as GlobeSurfaceTileProvider, index_d_HeightmapTerrainData as HeightmapTerrainData, index_d_ImageryLayer as ImageryLayer, index_d_ImageryLayerCollection as ImageryLayerCollection, index_d_ImageryProvider as ImageryProvider, index_d_QuadtreePrimitive as QuadtreePrimitive, index_d_QuadtreeTile as QuadtreeTile, index_d_QuadtreeTileLoadState as QuadtreeTileLoadState, index_d_Rectangle as Rectangle, index_d_TaskProcessor as TaskProcessor, index_d_TerrainProvider as TerrainProvider, index_d_UrlTemplateImageryProvider as UrlTemplateImageryProvider, index_d_wgs84OneOverRadii as wgs84OneOverRadii, index_d_wgs84OneOverRadiiSquared as wgs84OneOverRadiiSquared, index_d_wgs84Radii as wgs84Radii, index_d_wgs84RadiiSquared as wgs84RadiiSquared };
+  export type { index_d_HeightmapOptions as HeightmapOptions, index_d_IDcTerrainProviderParamters as IDcTerrainProviderParamters, index_d_IEllipsoidTerrainProviderOprion as IEllipsoidTerrainProviderOprion, index_d_IGeographicTilingScheme as IGeographicTilingScheme, index_d_IGlobeSurfaceTileProviderOption as IGlobeSurfaceTileProviderOption, index_d_IQuadtreePrimitiveOption as IQuadtreePrimitiveOption, index_d_IQuadtreeTileOptions as IQuadtreeTileOptions, index_d_ImageLoaderOptions as ImageLoaderOptions, index_d_ImageResource as ImageResource, index_d_LayerEvent as LayerEvent, index_d_SurfaceShader as SurfaceShader, index_d_SurfaceTile as SurfaceTile, index_d_TaskExecutor as TaskExecutor, index_d_TaskMessage as TaskMessage, index_d_TaskWorker as TaskWorker, index_d_TileFrameState as TileFrameState, index_d_TileRequest as TileRequest, index_d_UrlTemplateOptions as UrlTemplateOptions };
+}
+
+interface CatmullRomOptions {
+    closed?: boolean;
+    alpha?: number;
+}
+declare class Curve {
+    /** Barry-Goldman interpolation; alpha=0 uniform, .5 centripetal, 1 chordal. */
+    static catmullRom(points: readonly Vec3[], t: number, options?: CatmullRomOptions): Vec3;
+    /** @deprecated Historical spelling. */
+    static cutmull(points: readonly Vec3[], t: number, options?: CatmullRomOptions): Vec3;
+    static sample(points: readonly Vec3[], segments?: number, options?: CatmullRomOptions): Vec3[];
+}
+
+declare function splitPlaneGeometry(plane: Plane$1, geometry: BufferGeometry, options?: MeshSplitOptions): {
+    positive: BufferGeometry;
+    negative: BufferGeometry;
+    common: BufferGeometry;
+};
+
+declare class Shape<T extends Vec3 = Vec3> extends Polygon$1<T> {
+    readonly kind: GeometryKind;
+    holes: T[][];
+    constructor(points?: T[], holes?: T[][], normal?: Vec3);
+    triangulate(): number[];
+    toGeometry(): IGeometry;
+    toBufferGeometry(): BufferGeometry;
+    clone(): this;
+    copy(source: Shape<T>): this;
+    containPoint(point: Vec3, tolerance?: number): boolean;
+    queryCompound(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
+    private queryTriangles;
+    distancePoint(point: Vec3): DistanceResult;
+    toJSON(): GeometryData;
+}
+
+/** @deprecated Use ArrayList for new collections. Native array behavior is retained. */
+declare class ArrayObject<T = any> extends Array<T> {
+    static get [Symbol.species](): ArrayConstructor;
+    get(index: number): T | undefined;
+    get first(): T;
+    get last(): T | undefined;
+    forall(callback: (value: T) => void): void;
+    clone(): ArrayObject<T>;
+    classify(predicate: (value: T, representative: T, group: T[]) => boolean): T[][];
+    unique(equal: (a: T, b: T) => boolean, compare?: (a: T, b: T) => number): this;
+}
+
+/** Object-oriented facade over the maintained sweep implementation. */
+declare class Extrude {
+    options: IExtrudeOptionsEx;
+    constructor(options: IExtrudeOptionsEx);
+    toGeometry(): IGeometry;
+    toBufferGeometry(): BufferGeometry;
+}
+
+/** Compose unordered segments into oriented chains, preserving all input objects. */
+declare function compose(segments: readonly Segment[], tolerance?: number): Segment[][];
+
+declare class DelaunaySlow {
+    private vs?;
+    constructor(vs?: Vec3[] | undefined);
+    supertriangle(vertices: Vec3[]): Vec3[];
+    triangulation(vs: Vec3[]): number[];
+    /**
+     * 外接圆
+     * @param vertices 点击
+     * @param i
+     * @param j
+     * @param k
+     */
+    circumcircle(vertices: Vec3[], i: number, j: number, k: number): Circle;
+    dedup(edges: any[]): void;
+    contains(tri: Vec3[], p: Vec3): number[] | null;
+}
+
+export { ArrayObject, BSP$1 as BSP, BTree, Box, BufferAttribute, BufferGeometry, index_d$2 as CSG, Capsule, Circle, ClipType, Color, ConvexHull, Curve, DEGREES_PER_RADIAN, Delaunator, Delaunay, DelaunaySlow, Disk, Distance, EndType, Euler, EventHandler, Extrude, Float32BufferAttribute, Float64BufferAttribute, Frustum, index_d as GIS, HVec3, index_d$1 as IK, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntersectType, JoinType, KdTree, Line, Mat3, Mat4, MeshTool, ONE_OVER_PI, ONE_OVER_TWO_PI, Orientation, PI, PI_OVER_FOUR, PI_OVER_SIX, PI_OVER_THREE, PI_OVER_TWO, PI_TWO, Path, Plane$1 as Plane, Point, PolyTree, Polygon$1 as Polygon, Polyline, QuadTree, Quat, QuadTree as QuatTree, RADIANS_PER_ARCSECOND, RADIANS_PER_DEGREE, Ray, Rectangle$1 as Rectangle, index_d$3 as Robust, Segment, Shape, Sphere, THREE_PI_OVER_TWO, ToDegrees, Tree, Triangle, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Vec2, Vec3, Vec4, Voronoi, angle, applyMatrix4, applyQuat, approximateEqual, boundingBox, calcCircleFromThreePoint, calculateVolume, ceilPowerOfTwo, circle, circleDistance, clamp, classify, cleanPolygon, clipPolygons, clone, closestPair, compose, convexHull, convexHull3D, delta4, delta5, delta6, delta7, delta8, delta9, disk, diskDistance, distance, euler, extrude, extrudeNext, extrudeToGeometryBuffer, extrude_obsolete, flat, floorPowerOfTwo, forall, geometryFromJSON, intersects, isInOnePlane, isPowerOfTwo, lerp, line, linkSide, linkSides, linkToGeometry, linksToGeometry, m3, m4, offsetPaths, pointsCollinear, projectOnPlane, quat, randFloat, randInt, recognitionPlane, reverseOnPlane, rotate, rotateByUnitVectors, scale, segment, sign, simplifyPointList, simplifyPolygon, smootherstep, smoothstep, splitPlaneGeometry, toFixed, toFixedAry, toGeometryBuffer, toRadians, translate, triangulation, unique, v2, v3, v4, vecs, vectorCompare };
+export type { AxisPlane, CatmullRomOptions, ConvexHull3DResult, CurvedQueryOptions, DistanceParameter, DistanceResult, EventListener, GeometryData, GeometryKind, GeometryQuery, IBufferGeometry, IDistanceResut, IExtrudeOptions, IExtrudeOptionsEx, IExtrudeOptionsNext, IGeometry, IHVec2, IHVec3, IHVec4, ILinkSideOption, ILinkSideOptions, ITriangulationOption, IVec2, IVec3, IVec4, IntersectResult, MeshSplitOptions, PolyNode };

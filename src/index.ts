@@ -65,3 +65,18 @@ export * from './struct/tree';
 export * from './alg/planar';
 
 export * from './alg/serialization';
+export * from './math/HVec3';
+export * as Robust from './robust/index';
+export * as CSG from './csg/index';
+export * as IK from './IKanimation/index';
+export * as GIS from '../src-gis/index';
+export * from './render/eventhandler';
+export * from './alg/curve';
+export * from './extends/split';
+export type { MeshSplitOptions } from './alg/mesh-split';
+export { circleDistance, diskDistance, type CurvedQueryOptions } from './alg/curved';
+export * from './struct/3d/Shape';
+export * from './struct/data/ArrayObject';
+export * from './alg/extrude/extrude';
+export * from './alg/segmentset';
+export * from './alg/delaunayslow';

@@ -1,4 +1,4 @@
-# 几何查询 API
+# 几何查询 API（0.1.1）
 
 ## 基础结构
 
@@ -10,6 +10,7 @@ interface GeometryQuery<T> {
     copy(source: T): this;
     clone(): T;
     distancePoint(point: Vec3): DistanceResult;
+    queryDistance(other: GeometryQuery<any>, options?: CurvedQueryOptions): DistanceResult;
     toJSON(): GeometryData;
 }
 ```
@@ -24,7 +25,7 @@ interface GeometryQuery<T> {
 | Plane     | `normal, w`                                          | `normal.dot(p) + w = 0`             |
 | Triangle  | `p0, p1, p2`                                         | 三个重心权重，和为 1                |
 | Rectangle | 四个按边界顺序排列的顶点                             | 两个中心局部轴坐标；输入须为矩形    |
-| Circle    | `center, radius, startAngle?, lengthAngle?, normal?` | 距离针对完整圆周                    |
+| Circle    | `center, radius, startAngle?, lengthAngle?, normal?` | 按起角及有向弧长限定距离                    |
 | Disk      | `center, radius, normal?`                            | 填充圆面                            |
 | Sphere    | `center, radius`                                     | 闭合球体                            |
 | Capsule   | `p0, p1, radius`                                     | 线段扫掠球体                        |
@@ -42,7 +43,7 @@ const result = distance(a, b);
 // 与 a.distanceSegment(b) 一致
 ```
 
-`distance(a, b)` 对点、直线、射线、线段、平面、三角形、矩形、球体、胶囊体、包围盒的所有两两组合提供对称分派。某些直接方法只在一个操作数上定义；统一入口自动选择并交换最近点顺序。不支持的组合抛出 `RangeError`。
+`distance(a, b, options?)` 和 `a.queryDistance(b, options?)` 对点、直线、射线、线段、平面、三角形、矩形、圆弧、圆盘、球体、胶囊体、包围盒、折线、多边形及带孔 Shape 的所有两两组合提供对称分派。某些直接方法只在一个操作数上定义；统一入口自动选择并交换最近点顺序。不支持的组合抛出 `RangeError`。
 
 `distance`、`distanceSqr`、`closests`、`parameters` 均为必填。最近点与参数按 `[a, b]` 顺序排列，满足：
 
@@ -58,7 +59,7 @@ distanceSqr = closests[0].distanceToSquared(closests[1])
 
 `intersects(a, b, tolerance = 1e-8)` 判断距离是否不大于容差。球体、胶囊体、包围盒的内部距离为 0。圆体的 `signedDistance` 是中心/轴线间距减半径，不保证是任意两个重叠实体的最小平移穿透深度。
 
-点到圆圈、圆盘使用 `distanceCircle / distanceDisk`；所有圆圈/圆盘之间的距离组合尚未实现。
+圆弧和圆盘查询接入全部组合。圆弧使用多项式候选或自适应弧/弦界，圆盘使用凸距离或解析查询。options 可设置 tolerance 和 maximumIterations，迭代结果附 errorBound / iterations，无法达到误差要求时抛错。误差界针对数值求解，计算本身仍使用浮点数。
 
 ## 平面与切割
 
@@ -74,7 +75,7 @@ const signed = plane.signedDistanceToPoint(v3(0, 0, 5)); // 3
 
 `splitSegment / splitTriangle / splitConvexPolygon` 返回 `{ positive, negative, common, orientation }`。正负部分是沿原边界排列的顶点，切割点同时属于两侧。`common` 是交点集或共面轮廓。`Orientation.Common` 和 `Orientation.Intersect` 保留旧枚举数值 3；需结合具体点集区分。
 
-`Plane.splitGeometry(plane, geometry)` 返回 `{ positive, negative, common }` 三份三角网格，支持有/无索引输入，并插值 `normal / uv / uv2 / tangent`。插值法线需要时可再归一化。切口不封盖，因此结果不保证是闭合实体。
+`Plane.splitGeometry(plane, geometry)` 返回 `{ positive, negative, common }` 三份三角网格，支持有/无索引输入，并插值 `normal / uv / uv2 / tangent`。插值法线需要时可再归一化。默认不封盖；第三个参数 `{ cap:true, tolerance:1e-8 }` 对闭合流形切口生成朝外的封口，支持多环和孔洞，开放切口报错。`splitPlaneGeometry` 提供 BufferGeometry 入口。
 
 ## 多边形运算
 
@@ -89,7 +90,8 @@ Clipper 使用整数坐标，默认量化步长约为 `1e-6`；投影坐标相�
 ## 点集、剖分与图
 
 - `convexHull(points, normal?)`：共面点集凸包，返回不重复首点的逆时针顶点；不修改原数组。`ConvexHull(...).hull` 为类形式。
-- `closestPair(points)`：三维精确最近点对，至少两个点；`parameters` 返回原始索引，最坏复杂度 `O(n²)`。
+- `convexHull3D(points, tolerance=1e-10)`：增量三维凸包，返回 dimension、独立 vertices 和朝外 faces；退化输入报告仿射维度。tolerance 相对于点集跨度，最坏 O(n²)。
+- `closestPair(points)`：三维精确最近点对，至少两个点；`parameters` 返回原始索引，分治与条带网格复杂度 `O(n log n)`。
 - `triangulation(boundary, holes?, { feature?, normal? })`：返回扁平三角形索引，对应外轮廓后依次连接的孔洞顶点。`feature` 支持 `xy / xz / yz / xyz`；`xyz` 将所有轮廓投影到共同平面。`dim` 保留兼容字段，剖分内部始终使用二维投影。
 - `Delaunator.from([x0, y0, ...]) / fromVecs(points)`：二维 Delaunay 三角网。
 - `Delaunay.from(...)`：提供 `find / neighbors / voronoi`；空集合 `find` 返回 `-1`。共线输入可能经过微扰以构造拓扑。
@@ -98,6 +100,10 @@ Clipper 使用整数坐标，默认量化步长约为 `1e-6`；投影坐标相�
 
 ## 数值与边界
 
-所有计算使用 JavaScript 浮点数。几何尺度差异很大时，先平移或缩放输入。求交与分类使用容差，不是精确算术谓词；`delta4 = 1e-4` 仍用于旧平面分类 API。
+主几何查询使用 JavaScript 浮点数；HVec3 / Robust / CSG 使用 Decimal。几何尺度差异很大时，先平移或缩放输入。求交与分类使用容差，不是精确算术谓词；`delta4 = 1e-4` 仍用于旧平面分类 API。
 
 空折线、空包围盒、不合法平面或不足以定义唯一平面的点集会抛出 `RangeError`。点集凸包的空、单点和共线输入分别返回空数组、单点和两个极端点。
+
+## 领域与网格接口
+
+高精度、实体布尔、IK、GIS 的 API 和输入范围见[模块指南](./experimental.md)；路径、Shape、挤压、网格、Three.js 和着色器见[网格指南](./meshes.md)。版本和验收见[发布指南](./releasing.md)与[缺口清单](./gaps.md)。

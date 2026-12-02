@@ -8,11 +8,11 @@
  * @FilePath     : \cga.js\src\math\VecArray.ts
  */
 
-import { type TypedArrayLike } from '../render/types';
+import type { TypedArrayLike } from '../render/types';
 import { Polygon } from '../struct/3d/Polygon';
 import { Polyline } from '../struct/3d/Polyline';
-import { ArrayList } from '../struct/data/ArrayList';
-import { Mat4 } from './Mat4';
+import type { ArrayList } from '../struct/data/ArrayList';
+import type { Mat4 } from './Mat4';
 import { delta4 } from './Math';
 import { Quat } from './Quat';
 import { Vec2 } from './Vec2';

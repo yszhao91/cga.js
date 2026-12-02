@@ -1,6 +1,6 @@
 {
   "name": "@xort/cga",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Computational geometry algorithms for JavaScript and TypeScript",
   "main": "./dist/index.cjs",
   "types": "./dist/index.d.ts",
@@ -16,7 +16,12 @@
     "docs:preview": "vitepress preview docs",
     "format": "node scripts/format.mjs --write",
     "format:check": "node scripts/format.mjs",
-    "prepublishOnly": "npm run typecheck && npm test"
+    "prepublishOnly": "npm run release:check -- --complete && npm run verify",
+    "release:check": "node scripts/release-check.mjs",
+    "verify": "npm run release:check && npm run source:check && npm run typecheck && npm run format:check && npm test && npm run docs:build && npm run build:demo && npm run browser:check && npm audit && npm pack --dry-run && npm run package:check",
+    "source:check": "node scripts/source-check.mjs",
+    "browser:check": "node scripts/browser-check.mjs",
+    "package:check": "node scripts/package-check.mjs"
   },
   "private": false,
   "repository": {
@@ -39,14 +44,18 @@
   "license": "MIT",
   "dependencies": {
     "decimal.js": "^10.6.0",
-    "earcut": "^3.0.2"
+    "earcut": "^3.0.2",
+    "geographiclib-geodesic": "2.2.0"
   },
   "devDependencies": {
-    "@types/node": "^24.10.0",
     "@types/earcut": "^3.0.0",
+    "@types/node": "^24.10.0",
+    "@types/three": "0.187.0",
+    "playwright": "1.65.2",
     "prettier": "3.10.1",
     "rollup": "4.69.2",
     "rollup-plugin-dts": "6.5.1",
+    "three": "0.187.0",
     "typescript": "6.0.3",
     "vite": "8.4.1",
     "vitepress": "2.0.0-alpha.21",
@@ -76,11 +85,39 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./three": {
+      "import": {
+        "types": "./dist/three.d.ts",
+        "default": "./dist/three.js"
+      },
+      "require": {
+        "types": "./dist/three.d.cts",
+        "default": "./dist/three.cjs"
+      }
+    },
+    "./shaders": {
+      "import": {
+        "types": "./dist/shaders.d.ts",
+        "default": "./dist/shaders.js"
+      },
+      "require": {
+        "types": "./dist/shaders.d.cts",
+        "default": "./dist/shaders.cjs"
+      }
+    }
   },
   "sideEffects": false,
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "three": "^0.187.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
   }
 }

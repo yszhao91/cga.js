@@ -1,9 +1,9 @@
-import { Mat3 } from '../math/Mat3';
-import { Mat4 } from '../math/Mat4';
+import type { Mat3 } from '../math/Mat3';
+import type { Mat4 } from '../math/Mat4';
 import { Vec2 } from '../math/Vec2';
 import { Vec3 } from '../math/Vec3';
 import { Vec4 } from '../math/Vec4';
-import { type TypedArray } from './types';
+import type { TypedArray } from './types';
 
 var _vector = new Vec3();
 

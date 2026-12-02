@@ -1,4 +1,4 @@
-import { Mat4 } from '../math/Mat4';
+import type { Mat4 } from '../math/Mat4';
 import { delta4 } from '../math/Math';
 import { Quat } from '../math/Quat';
 import { v3, Vec3 } from '../math/Vec3';

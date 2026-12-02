@@ -1,6 +1,6 @@
-import { m4, Mat4 } from './Mat4';
+import { m4, type Mat4 } from './Mat4';
 import { clamp } from './Math';
-import { quat, Quat } from './Quat';
+import { quat, type Quat } from './Quat';
 import { v3 } from './Vec3';
 
 var _matrix = m4();

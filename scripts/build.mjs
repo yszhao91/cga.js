@@ -1,4 +1,4 @@
-import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, cp, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -39,6 +39,21 @@ await build({
     ...shared,
     build: {
         ...shared.build,
+        outDir: 'dist',
+        emptyOutDir: false,
+        sourcemap: true,
+        rollupOptions: { external: (id) => id === 'three' || id.startsWith('three/') },
+        lib: {
+            entry: path.join(root, 'src/three.ts'),
+            formats: ['es', 'cjs'],
+            fileName: (format) => (format === 'es' ? 'three.js' : 'three.cjs'),
+        },
+    },
+});
+await build({
+    ...shared,
+    build: {
+        ...shared.build,
         outDir: 'build',
         emptyOutDir: false,
         lib: {
@@ -51,13 +66,45 @@ await build({
 });
 
 const declarations = await rollup({
-    input: path.join(root, '.build/types/index.d.ts'),
+    input: path.join(root, '.build/types/src/index.d.ts'),
     plugins: [dts()],
 });
 await declarations.write({ file: path.join(root, 'dist/index.d.ts'), format: 'es' });
 await declarations.write({ file: path.join(root, 'dist/index.d.cts'), format: 'es' });
 await declarations.write({ file: path.join(root, 'build/cga.d.ts'), format: 'es' });
 await declarations.close();
+const threeDeclarations = await rollup({
+    input: path.join(root, '.build/types/src/three.d.ts'),
+    plugins: [dts()],
+    external: (id) => id === 'three' || id.startsWith('three/'),
+});
+await threeDeclarations.write({ file: path.join(root, 'dist/three.d.ts'), format: 'es' });
+await threeDeclarations.write({ file: path.join(root, 'dist/three.d.cts'), format: 'es' });
+await threeDeclarations.close();
+await build({
+    ...shared,
+    build: {
+        ...shared.build,
+        outDir: 'dist',
+        emptyOutDir: false,
+        lib: {
+            entry: path.join(root, 'src/shader/index.ts'),
+            formats: ['es', 'cjs'],
+            fileName: (format) => (format === 'es' ? 'shaders.js' : 'shaders.cjs'),
+        },
+    },
+});
+const shaderDeclarations = await rollup({
+    input: path.join(root, '.build/types/src/shader/index.d.ts'),
+    plugins: [dts()],
+});
+await shaderDeclarations.write({ file: path.join(root, 'dist/shaders.d.ts'), format: 'es' });
+await shaderDeclarations.write({ file: path.join(root, 'dist/shaders.d.cts'), format: 'es' });
+await shaderDeclarations.close();
+await cp(path.join(root, 'src/shader'), path.join(root, 'build/shaders'), {
+    recursive: true,
+    filter: (source) => !/\.(?:ts|d\.ts)$/.test(source),
+});
 await mkdir(path.join(root, 'dist'), { recursive: true });
 await copyFile(
     path.join(root, 'THIRD_PARTY_NOTICES.md'),

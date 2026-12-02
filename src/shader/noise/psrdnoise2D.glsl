@@ -73,6 +73,7 @@ vec3 mod289(vec3 x) {
 }
 
 // Permutation polynomial (ring size 289 = 17*17)
+float permute(float x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
 vec3 permute(vec3 x) {
   return mod289(((x*34.0)+1.0)*x);
 }
@@ -104,7 +105,7 @@ vec3 psrdnoise(vec2 pos, vec2 per, float rot) {
   pos.y += 0.01;
   // Skew to hexagonal grid
   vec2 uv = vec2(pos.x + pos.y*0.5, pos.y);
-  
+
   vec2 i0 = floor(uv);
   vec2 f0 = fract(uv);
   // Traversal order
@@ -131,7 +132,7 @@ vec3 psrdnoise(vec2 pos, vec2 per, float rot) {
   vec3 yw = mod(vec3(p0.y, p1.y, p2.y), per.y);
   vec3 iuw = xw + 0.5 * yw;
   vec3 ivw = yw;
-  
+
   // Create gradients from indices
   vec2 g0 = rgrad2(vec2(iuw.x, ivw.x), rot);
   vec2 g1 = rgrad2(vec2(iuw.y, ivw.y), rot);
@@ -140,7 +141,7 @@ vec3 psrdnoise(vec2 pos, vec2 per, float rot) {
   // Gradients dot vectors to corresponding corners
   // (The derivatives of this are simply the gradients)
   vec3 w = vec3(dot(g0, d0), dot(g1, d1), dot(g2, d2));
-  
+
   // Radial weights from corners
   // 0.8 is the square of 2/sqrt(5), the distance from
   // a grid point to the nearest simplex boundary
@@ -154,28 +155,28 @@ vec3 psrdnoise(vec2 pos, vec2 per, float rot) {
   if (t.x < 0.0) {
     dtdx.x = 0.0;
     dtdy.x = 0.0;
-	t.x = 0.0;
+    t.x = 0.0;
   }
   if (t.y < 0.0) {
     dtdx.y = 0.0;
     dtdy.y = 0.0;
-	t.y = 0.0;
+    t.y = 0.0;
   }
   if (t.z < 0.0) {
     dtdx.z = 0.0;
     dtdy.z = 0.0;
-	t.z = 0.0;
+    t.z = 0.0;
   }
 
   // Fourth power of t (and third power for derivative)
   vec3 t2 = t * t;
   vec3 t4 = t2 * t2;
   vec3 t3 = t2 * t;
-  
+
   // Final noise value is:
   // sum of ((radial weights) times (gradient dot vector from corner))
   float n = dot(t4, w);
-  
+
   // Final analytical derivative (gradient of a sum of scalar products)
   vec2 dt0 = vec2(dtdx.x, dtdy.x) * 4.0 * t3.x;
   vec2 dn0 = t4.x * g0 + dt0 * w.x;
@@ -206,7 +207,7 @@ float psrnoise(vec2 pos, vec2 per, float rot) {
   pos.y += 0.001;
   // Skew to hexagonal grid
   vec2 uv = vec2(pos.x + pos.y*0.5, pos.y);
-  
+
   vec2 i0 = floor(uv);
   vec2 f0 = fract(uv);
   // Traversal order
@@ -233,7 +234,7 @@ float psrnoise(vec2 pos, vec2 per, float rot) {
   vec3 yw = mod(vec3(p0.y, p1.y, p2.y), per.y);
   vec3 iuw = xw + 0.5 * yw;
   vec3 ivw = yw;
-  
+
   // Create gradients from indices
   vec2 g0 = rgrad2(vec2(iuw.x, ivw.x), rot);
   vec2 g1 = rgrad2(vec2(iuw.y, ivw.y), rot);
@@ -242,7 +243,7 @@ float psrnoise(vec2 pos, vec2 per, float rot) {
   // Gradients dot vectors to corresponding corners
   // (The derivatives of this are simply the gradients)
   vec3 w = vec3(dot(g0, d0), dot(g1, d1), dot(g2, d2));
-  
+
   // Radial weights from corners
   // 0.8 is the square of 2/sqrt(5), the distance from
   // a grid point to the nearest simplex boundary
@@ -254,11 +255,11 @@ float psrnoise(vec2 pos, vec2 per, float rot) {
   // Fourth power of t
   vec3 t2 = t * t;
   vec3 t4 = t2 * t2;
-  
+
   // Final noise value is:
   // sum of ((radial weights) times (gradient dot vector from corner))
   float n = dot(t4, w);
-  
+
   // Rescale to cover the range [-1,1] reasonably well
   return 11.0*n;
 }
@@ -283,7 +284,7 @@ vec3 srdnoise(vec2 pos, float rot) {
   pos.y += 0.001;
   // Skew to hexagonal grid
   vec2 uv = vec2(pos.x + pos.y*0.5, pos.y);
-  
+
   vec2 i0 = floor(uv);
   vec2 f0 = fract(uv);
   // Traversal order
@@ -308,7 +309,7 @@ vec3 srdnoise(vec2 pos, float rot) {
   vec3 y = vec3(p0.y, p1.y, p2.y);
   vec3 iuw = x + 0.5 * y;
   vec3 ivw = y;
-  
+
   // Avoid precision issues in permutation
   iuw = mod289(iuw);
   ivw = mod289(ivw);
@@ -321,7 +322,7 @@ vec3 srdnoise(vec2 pos, float rot) {
   // Gradients dot vectors to corresponding corners
   // (The derivatives of this are simply the gradients)
   vec3 w = vec3(dot(g0, d0), dot(g1, d1), dot(g2, d2));
-  
+
   // Radial weights from corners
   // 0.8 is the square of 2/sqrt(5), the distance from
   // a grid point to the nearest simplex boundary
@@ -335,28 +336,28 @@ vec3 srdnoise(vec2 pos, float rot) {
   if (t.x < 0.0) {
     dtdx.x = 0.0;
     dtdy.x = 0.0;
-	t.x = 0.0;
+    t.x = 0.0;
   }
   if (t.y < 0.0) {
     dtdx.y = 0.0;
     dtdy.y = 0.0;
-	t.y = 0.0;
+    t.y = 0.0;
   }
   if (t.z < 0.0) {
     dtdx.z = 0.0;
     dtdy.z = 0.0;
-	t.z = 0.0;
+    t.z = 0.0;
   }
 
   // Fourth power of t (and third power for derivative)
   vec3 t2 = t * t;
   vec3 t4 = t2 * t2;
   vec3 t3 = t2 * t;
-  
+
   // Final noise value is:
   // sum of ((radial weights) times (gradient dot vector from corner))
   float n = dot(t4, w);
-  
+
   // Final analytical derivative (gradient of a sum of scalar products)
   vec2 dt0 = vec2(dtdx.x, dtdy.x) * 4.0 * t3.x;
   vec2 dn0 = t4.x * g0 + dt0 * w.x;
@@ -386,7 +387,7 @@ float srnoise(vec2 pos, float rot) {
   pos.y += 0.001;
   // Skew to hexagonal grid
   vec2 uv = vec2(pos.x + pos.y*0.5, pos.y);
-  
+
   vec2 i0 = floor(uv);
   vec2 f0 = fract(uv);
   // Traversal order
@@ -413,7 +414,7 @@ float srnoise(vec2 pos, float rot) {
   vec3 y = vec3(p0.y, p1.y, p2.y);
   vec3 iuw = x + 0.5 * y;
   vec3 ivw = y;
-  
+
   // Avoid precision issues in permutation
   iuw = mod289(iuw);
   ivw = mod289(ivw);
@@ -426,7 +427,7 @@ float srnoise(vec2 pos, float rot) {
   // Gradients dot vectors to corresponding corners
   // (The derivatives of this are simply the gradients)
   vec3 w = vec3(dot(g0, d0), dot(g1, d1), dot(g2, d2));
-  
+
   // Radial weights from corners
   // 0.8 is the square of 2/sqrt(5), the distance from
   // a grid point to the nearest simplex boundary
@@ -438,11 +439,11 @@ float srnoise(vec2 pos, float rot) {
   // Fourth power of t
   vec3 t2 = t * t;
   vec3 t4 = t2 * t2;
-  
+
   // Final noise value is:
   // sum of ((radial weights) times (gradient dot vector from corner))
   float n = dot(t4, w);
-  
+
   // Rescale to cover the range [-1,1] reasonably well
   return 11.0*n;
 }

@@ -1,18 +1,31 @@
+import { distance as queryGeometryDistance } from '../../alg/query';
 import { distanceResult, reverseDistance } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
-import { type ISplitResult } from '../../alg/split';
+import { capGeometrySplit, type MeshSplitOptions } from '../../alg/mesh-split';
+import type { DistanceResult } from '../../alg/result';
+import type { ISplitResult } from '../../alg/split';
 import { delta4 } from '../../math/Math';
 import { Vec3, v3 } from '../../math/Vec3';
-import { type IGeometry } from '../../render/geometry';
+import type { IGeometry } from '../../render/geometry';
 import { Orientation } from '../data/type';
 import type { GeometryQuery } from './GeometryQuery';
-import { Line } from './Line';
-import { Ray } from './Ray';
-import { Segment } from './Segment';
+import type { Line } from './Line';
+import type { Ray } from './Ray';
+import type { Segment } from './Segment';
 import { Triangle } from './Triangle';
 
 /** Plane equation: normal.dot(point) + w = 0. */
 export class Plane implements GeometryQuery<Plane> {
+    queryDistance(
+        other: import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+        options: import('../../alg/curved').CurvedQueryOptions = {},
+    ): import('../../alg/result').DistanceResult {
+        return queryGeometryDistance(
+            this as unknown as import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+            other,
+            options,
+        );
+    }
+
     normal: Vec3;
     w: number;
     constructor(normal: Vec3 = Vec3.UnitZ, w: number = 0) {
@@ -123,11 +136,13 @@ export class Plane implements GeometryQuery<Plane> {
             hit = this.intersectSegmentLw(segment);
         return { ...result, intersectPoint: hit && !Array.isArray(hit) ? hit : undefined };
     }
-    splitTriangle(triangle: Triangle | Vec3[]): ISplitResult {
-        return this.splitConvexPolygon([triangle[0], triangle[1], triangle[2]]);
+    splitTriangle(triangle: Triangle | Vec3[], tolerance = delta4): ISplitResult {
+        return this.splitConvexPolygon([triangle[0], triangle[1], triangle[2]], tolerance);
     }
     /** Ordered polygons on either side; cut vertices are included in both. */
-    splitConvexPolygon(polygon: Vec3[]): ISplitResult {
+    splitConvexPolygon(polygon: Vec3[], tolerance = delta4): ISplitResult {
+        if (!Number.isFinite(tolerance) || tolerance <= 0)
+            throw new RangeError('Split tolerance must be positive and finite');
         const result: ISplitResult = {
             positive: [],
             negative: [],
@@ -136,8 +151,8 @@ export class Plane implements GeometryQuery<Plane> {
         };
         if (!polygon.length) return result;
         const distances = polygon.map((p) => this.signedDistanceToPoint(p));
-        const hasPositive = distances.some((d) => d >= delta4),
-            hasNegative = distances.some((d) => d <= -delta4);
+        const hasPositive = distances.some((d) => d >= tolerance),
+            hasNegative = distances.some((d) => d <= -tolerance);
         result.orientation =
             hasPositive && hasNegative
                 ? Orientation.Intersect
@@ -154,10 +169,10 @@ export class Plane implements GeometryQuery<Plane> {
                 da = distances[i],
                 j = (i + 1) % polygon.length,
                 db = distances[j];
-            if (da > -delta4 && hasPositive) pushUnique(result.positive, a);
-            if (da < delta4 && hasNegative) pushUnique(result.negative, a);
-            if (Math.abs(da) < delta4) pushUnique(result.common, a);
-            if ((da >= delta4 && db <= -delta4) || (da <= -delta4 && db >= delta4)) {
+            if (da > -tolerance && hasPositive) pushUnique(result.positive, a);
+            if (da < tolerance && hasNegative) pushUnique(result.negative, a);
+            if (Math.abs(da) < tolerance) pushUnique(result.common, a);
+            if ((da >= tolerance && db <= -tolerance) || (da <= -tolerance && db >= tolerance)) {
                 const hit = a.clone().lerp(polygon[j], da / (da - db));
                 pushUnique(result.positive, hit);
                 pushUnique(result.negative, hit);
@@ -174,10 +189,11 @@ export class Plane implements GeometryQuery<Plane> {
               ? Orientation.Negative
               : Orientation.Positive;
     }
-    /** Split a triangle mesh surface, interpolating attributes. Does not cap cuts. */
+    /** Split a triangle mesh, interpolating attributes; optional closed manifold caps. */
     static splitGeometry(
         plane: Plane,
         geometry: IGeometry,
+        options: MeshSplitOptions = {},
     ): { positive: IGeometry; negative: IGeometry; common: IGeometry } {
         const output = {
             positive: { position: [], index: [] } as IGeometry,
@@ -188,17 +204,32 @@ export class Plane implements GeometryQuery<Plane> {
             geometry.index || Array.from({ length: geometry.position.length / 3 }, (_, i) => i);
         if (indices.length % 3)
             throw new RangeError('Triangle indices must be a multiple of three');
+        if (
+            geometry.position.length % 3 ||
+            !geometry.position.every(Number.isFinite) ||
+            indices.some(
+                (index) =>
+                    !Number.isInteger(index) || index < 0 || index >= geometry.position.length / 3,
+            )
+        )
+            throw new RangeError('Invalid mesh coordinates or indices');
         const channels: Array<['normal' | 'uv' | 'uv2' | 'tangent', number]> = [
             ['normal', 3],
             ['uv', 2],
             ['uv2', 2],
             ['tangent', 4],
         ];
+        for (const [channel, dim] of channels)
+            if (
+                geometry[channel] &&
+                geometry[channel]!.length !== (geometry.position.length / 3) * dim
+            )
+                throw new RangeError(`Invalid ${channel} attribute count`);
         for (let i = 0; i < indices.length; i += 3) {
             const ids = indices.slice(i, i + 3),
                 points = ids.map((index) => v3().fromArray(geometry.position, index * 3));
             const triangle = new Triangle(points[0], points[1], points[2]),
-                split = plane.splitTriangle(triangle);
+                split = plane.splitTriangle(triangle, options.tolerance ?? 1e-8);
             for (const key of ['positive', 'negative', 'common'] as const) {
                 const polygon = split[key],
                     target = output[key];
@@ -223,6 +254,8 @@ export class Plane implements GeometryQuery<Plane> {
                     }
             }
         }
+        if (options.cap)
+            capGeometrySplit(plane, output.positive, output.negative, options.tolerance);
         return output;
     }
     readonly kind: import('./GeometryQuery').GeometryKind = 'Plane';

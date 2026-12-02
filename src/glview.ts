@@ -1,570 +1,353 @@
-import { WebGLRenderer, Scene, PerspectiveCamera, Object3D, Vector2, Raycaster, MeshPhongMaterial, WebGLRenderTarget, PMREMGenerator, RGBFormat, sRGBEncoding, EquirectangularReflectionMapping, DirectionalLight, Mesh, PlaneBufferGeometry, MeshPhysicalMaterial, DoubleSide, UnsignedByteType, AxesHelper, GridHelper, Texture, Color, Vector3, PointLight } from 'three';
-// import { OrbitControls } from "three/examples/jsm/controls/OrbitControls"
-import { TransformControls } from "three/examples/jsm/controls/TransformControls"
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer"
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
-
-
-
-const raycaster = new Raycaster();
-const mouse = new Vector2();
-const selectMaterial = new MeshPhongMaterial({ color: 0xaa3366 });
-const PMREM = {
-    Scene: 0,
-    Equirectangular: 1,
-    CubeMap: 2
-
+import {
+    WebGLRenderer,
+    Scene,
+    PerspectiveCamera,
+    Object3D,
+    Vector2,
+    Vector3,
+    Raycaster,
+    PMREMGenerator,
+    Texture,
+    CubeTexture,
+    Color,
+    BoxHelper,
+    DirectionalLight,
+    AmbientLight,
+    SRGBColorSpace,
+    type ColorRepresentation,
+    type WebGLRenderTarget,
+    type Intersection,
+} from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import type { Pass } from 'three/addons/postprocessing/Pass.js';
+import { EventHandler } from './render/eventhandler';
+export interface GLViewOptions {
+    container?: HTMLElement;
+    scene?: Scene;
+    camera?: PerspectiveCamera;
+    renderer?: WebGLRenderer;
+    clearColor?: ColorRepresentation;
+    enablePostProcessing?: boolean;
+    _enablePostProcessing?: boolean;
+    pixelRatio?: number;
 }
-
-export class GLView {
+export class GLView extends EventHandler {
+    readonly renderer: WebGLRenderer;
+    readonly container: HTMLElement;
+    readonly effectComposer: EffectComposer;
+    readonly _controls: OrbitControls;
+    readonly _transfromControl: TransformControls;
     private _scene: Scene;
-    private _modelScene: Object3D;
-    private _helperScene: Object3D;
-    renderer: WebGLRenderer;
-    container: HTMLElement;
-    [x: string]: any;
-    _controls!: OrbitControls;
-    constructor(settings: any = {}) {
-        this.allowSelected = true;
-        this.renderer = new WebGLRenderer({
-            antialias: true
-        });
-        this.container = settings.container;
-        if (this.container) this.container.appendChild(this.renderer.domElement);
-
-        this._scene = settings.scene || new Scene();
-        this._scene.name = "默认场景";
-        this._modelScene = new Object3D();
-        this._modelScene.name = "模型场景";
-        this._scene.add(this._modelScene);
-
-        this._helperScene = new Object3D();
-        this._helperScene.add(new AxesHelper(1000000));
-        this._scene.add(this._helperScene);
-
-
-        this.clearColor = settings.clearColor;
-
-
-        this.selectedObject = new Object3D();
-        this.selectedObject.parent = this._scene;
-        this.selecteds = this.selectedObject.children;
-
-        this.updates = [];
-
-        // Prefiltered, Mipmapped Radiance Environment Map
-        this._pmremGenerator = null
-
-        this._enablePostProcessing = settings._enablePostProcessing || false;
-        this.effectComposer = new EffectComposer(this.renderer)
-
-        this.init(settings);
-
-        this.onResize();
-        this.domElement.addEventListener("mousedown", this.onMousedown.bind(this));
-        window.addEventListener("resize", this.onResize.bind(this));
-    }
-
-    init(settings: any) {
-        this._camera = settings.camera || new PerspectiveCamera(45, 1, 0.1, 20000);
-        this._camera.position.set(16, 4, -30);
-        this._camera.name = "默认相机";
+    private _camera: PerspectiveCamera;
+    private _modelScene = new Object3D();
+    private _helperScene = new Object3D();
+    private outputPass = new OutputPass();
+    private renderPass: RenderPass;
+    private observer: ResizeObserver;
+    private abort = new AbortController();
+    private pmrem: PMREMGenerator;
+    private environment?: WebGLRenderTarget;
+    private selected = new Map<Object3D, BoxHelper>();
+    private disposed = false;
+    private postProcessing = false;
+    readonly updates = new Set<(time: number) => void>();
+    allowSelected = true;
+    private pointer = new Vector2();
+    constructor(settings: GLViewOptions = {}) {
+        super();
+        if (typeof document === 'undefined') throw new Error('GLView requires a browser document');
+        this.container = settings.container ?? document.body;
+        this.renderer = settings.renderer ?? new WebGLRenderer({ antialias: true });
+        this.renderer.outputColorSpace = SRGBColorSpace;
+        this.renderer.setPixelRatio(settings.pixelRatio ?? Math.min(devicePixelRatio, 2));
+        this.container.appendChild(this.renderer.domElement);
+        this._scene = settings.scene ?? new Scene();
+        this._camera = settings.camera ?? new PerspectiveCamera(45, 1, 0.1, 20000);
+        if (!settings.camera) this._camera.position.set(16, 4, 30);
+        this._scene.add(this._modelScene, this._helperScene);
+        this.clearColor = settings.clearColor ?? 0xaaeeff;
         this._controls = new OrbitControls(this._camera, this.domElement);
-        this._controls.addEventListener("change", (e) => {
-            // console.log(e);
-            const oc: OrbitControls = e.target;
-            console.log(oc.target);
-            console.log(oc.object.position);
-        })
-        this._controls.minDistance = 10;
-        this._transfromControl = new TransformControls(this._camera, this.domElement)
-        this.scene.add(this._transfromControl);
-        this.scene.add(this._camera);
-
-        var light = new DirectionalLight();
-        light.name = "默认方向光";
+        this._transfromControl = new TransformControls(this._camera, this.domElement);
+        this._helperScene.add(this._transfromControl.getHelper());
+        this._transfromControl.addEventListener(
+            'dragging-changed',
+            (event) => (this._controls.enabled = !event.value),
+        );
+        const light = new DirectionalLight(0xffffff, 3);
         light.position.set(1, 1, 1);
-        this.scene.add(light);
-        var pl = new PointLight();
-        pl.distance = 1000;
-        this._camera.add(pl);
-        this.scene.add(this._camera)
-
-        this.scene.add(new AxesHelper(10000))
-        this.scene.add(new GridHelper(100, 20, 0xff0000, 0xaaaaaa))
-        //添加一个地板
-        // var gdGeo = new PlaneBufferGeometry(1000000, 1000000);
-        // gdGeo.rotateX(-Math.PI / 2)
-        // var mesh = new Mesh(gdGeo, new MeshPhysicalMaterial({
-        //     color: 0xffffff,
-        //     transparency: 0.7,
-        //     transparent: true,
-        //     metalness: 0.0,
-        //     roughness: 0.7,
-        //     polygonOffset: true,
-        //     polygonOffsetFactor: -1,
-        //     polygonOffsetUnits: -1
-        //     // side: DoubleSide
-        // } as any));
-        // (<any>mesh).isHelper = true;
-        // mesh.position.set(0, -1, 0)
-        // this.add(mesh);
-
-        //添加一个环境光 
-        // new RGBELoader()
-        //     .setDataType(UnsignedByteType)
-        //     .load('../../assets/textures/env/quarry_01_1k.hdr', (texture) => {
-        //         this.pmrenvMap(texture)
-        //     })
+        this._helperScene.add(light, new AmbientLight(0xffffff, 0.5));
+        this.effectComposer = new EffectComposer(this.renderer);
+        this.renderPass = new RenderPass(this.scene, this.camera);
+        this.effectComposer.addPass(this.renderPass);
+        this.effectComposer.addPass(this.outputPass);
+        this.postProcessing =
+            settings.enablePostProcessing ?? settings._enablePostProcessing ?? false;
+        this.pmrem = new PMREMGenerator(this.renderer);
+        this.observer = new ResizeObserver(() => this.onResize());
+        this.observer.observe(this.container);
+        this.domElement.addEventListener('pointerdown', (event) => this.onMousedown(event), {
+            signal: this.abort.signal,
+        });
+        this.onResize();
     }
-
-    set modelScene(val: Object3D) {
-        this._modelScene = val;
-        this.add(val);
-    }
-    get modelScene(): Object3D {
-        return this._modelScene;
-    }
-
-
-    set helperScene(val: Object3D) {
-        this._helperScene = val;
-        this.add(val);
-    }
-
-    get helperScene(): Object3D {
-        return this._helperScene;
-    }
-
-    set clearColor(val: Color | number) {
-        val = val || 0xaaeeff
-        this.renderer.setClearColor(<Color>val)
-    }
-
-    setTransfromMode(mode: any) {
-        this._transfromControl.setMode(mode);
-    }
-
-    attach(model: any) {
-        if (!model) {
-            this.detach(model)
-        } else {
-            this._transfromControl.attach(model);
-            this._controls.enabled = false;
-        }
-    }
-    detach(model: any) {
-        this._transfromControl.detach(model);
-        this._controls.enabled = true;
-    }
-
-    pmrenvMap(texture: Texture, type = PMREM.Equirectangular) {
-        texture.mapping = EquirectangularReflectionMapping;
-        if (!this._pmremGenerator)
-            this._pmremGenerator = new PMREMGenerator(this.renderer);
-
-        let renderTarget;
-        switch (type) {
-            case PMREM.CubeMap:
-                this._pmremGenerator.compileCubemapShader();
-                renderTarget = this._pmremGenerator.fromCubemap(texture)
-                break;
-            case PMREM.Equirectangular:
-                renderTarget = this._pmremGenerator.fromEquirectangular(texture);
-                this._pmremGenerator.compileEquirectangularShader();
-                break;
-            default:
-                throw ("pmrem error");
-        }
-        // this.scene.background = renderTarget.texture;
-        this.scene.environment = renderTarget.texture;
-    }
-
-    set toneExposure(val: any) {
-        this.renderer.toneMappingExposure = val;
-    }
-
-
-
-    get camera() {
-        return this._camera;
-    }
-
-    set camera(value) {
-        this._camera = value;
-        this._controls.object = value;
-    }
-
     get scene() {
         return this._scene;
     }
-    get width() {
-        return this.domElement.width;
-    }
-    get height() {
-        return this.domElement.height;
-    }
-
-    set scene(value) {
+    set scene(value: Scene) {
+        this._scene.remove(this._modelScene, this._helperScene);
         this._scene = value;
+        value.add(this._modelScene, this._helperScene);
+        this.renderPass.scene = value;
     }
-
+    get camera() {
+        return this._camera;
+    }
+    set camera(value: PerspectiveCamera) {
+        this._camera = value;
+        this._controls.object = value;
+        this._transfromControl.camera = value;
+        this.renderPass.camera = value;
+        this.onResize();
+    }
+    get modelScene() {
+        return this._modelScene;
+    }
+    set modelScene(value: Object3D) {
+        this._scene.remove(this._modelScene);
+        this._modelScene = value;
+        this._scene.add(value);
+    }
+    get helperScene() {
+        return this._helperScene;
+    }
+    set helperScene(value: Object3D) {
+        this._scene.remove(this._helperScene);
+        this._helperScene = value;
+        this._scene.add(value);
+        value.add(this._transfromControl.getHelper());
+    }
     get domElement() {
         return this.renderer.domElement;
     }
-
-    get enablePostProcessing() { return this._enablePostProcessing }
-    set enablePostProcessing(value) {
-        this._enablePostProcessing = value;
-        if (!value)
-            return
-        if (!this.renderPass) {
-            this.renderPass = new RenderPass(this._scene, this._camera);
-            this.effectComposer.addPass(this.renderPass);
-            this.effectComposer.setSize(this.width, this.height);
-        }
+    get width() {
+        return this.domElement.clientWidth;
     }
-
-    addPass(pass: any) {
-        this.effectComposer.addPass(pass)
+    get height() {
+        return this.domElement.clientHeight;
     }
-
+    set clearColor(value: ColorRepresentation) {
+        this.renderer.setClearColor(new Color(value));
+    }
+    set toneExposure(value: number) {
+        this.renderer.toneMappingExposure = value;
+    }
+    get enablePostProcessing() {
+        return this.postProcessing;
+    }
+    set enablePostProcessing(value: boolean) {
+        this.postProcessing = value;
+    }
+    get selecteds() {
+        return [...this.selected.keys()];
+    }
+    setTransformMode(mode: 'translate' | 'rotate' | 'scale') {
+        this._transfromControl.setMode(mode);
+    }
+    setTransfromMode(mode: 'translate' | 'rotate' | 'scale') {
+        this.setTransformMode(mode);
+    }
+    attach(model: Object3D) {
+        this._transfromControl.attach(model);
+    }
+    detach(_model?: Object3D) {
+        this._transfromControl.detach();
+        this._controls.enabled = true;
+    }
+    pmrenvMap(texture: Texture | Scene, type = 1) {
+        let target: WebGLRenderTarget;
+        if (type === 0 && texture instanceof Scene) target = this.pmrem.fromScene(texture);
+        else if (type === 2 && texture instanceof CubeTexture)
+            target = this.pmrem.fromCubemap(texture);
+        else if (texture instanceof Texture) target = this.pmrem.fromEquirectangular(texture);
+        else throw new TypeError('Invalid PMREM source');
+        this.environment?.dispose();
+        this.environment = target;
+        this.scene.environment = target.texture;
+        return target.texture;
+    }
+    addPass(pass: Pass) {
+        this.effectComposer.insertPass(pass, this.effectComposer.passes.length - 1);
+        return pass;
+    }
     addPassEx(name: string, params = { threshold: 0.01, strength: 0.1, radius: 0.4 }) {
-        if (name === "Bloom") {
-            var bloomPass = new UnrealBloomPass(new Vector2(this.width, this.height), 1.5, 0.4, 0.85);
-            bloomPass.threshold = params.threshold;
-            bloomPass.strength = params.strength;
-            bloomPass.radius = params.radius;
-
-            this.effectComposer.addPass(bloomPass);
-            return bloomPass
-        }
-
+        if (name !== 'Bloom') throw new RangeError('Unknown postprocessing pass');
+        const pass = new UnrealBloomPass(
+            new Vector2(this.width, this.height),
+            params.strength,
+            params.radius,
+            params.threshold,
+        );
+        return this.addPass(pass);
     }
-
-    /**
-     * 向场景添加模型
-     * @param  {Object3D} object 模型
-     */
-    add(...object: any[] | Object3D[] | Mesh[]) {
-        for (let i = 0; i < object.length; i++) {
-            const object_i = object[i];
-            if (object_i.isSequence) {
-                this._modelScene.add(object_i.renderObject);
-                this.addUpdates(object_i)
-
-            }
-
-            if (object_i.isBody) {
-                this._modelScene.add(object_i.renderObject);
-            } else if (object_i.isHelper) {
-                this._helperScene.add(object_i)
-            } else {
-                this._modelScene.add(object_i)
-            }
-
-        }
+    add(...objects: Object3D[]) {
+        this.modelScene.add(...objects);
         return this;
     }
-    /**
-     * 场景移除模型
-     * @param  {Object3D} object 模型
-     */
-    remove(...object: any[] | Object3D[] | Mesh[]) {
-        for (let i = 0; i < object.length; i++) {
-            const object_i = object[i];
-            if (object_i.isSequence) {
-                this._modelScene.remove(object_i.renderObject);
-                this.removeUpdates(object_i)
-
-            }
-            if (object_i.isBody) {
-                this._modelScene.remove(object_i.renderObject);
-            } else if (object_i.isHelper) {
-                this._helperScene.remove(object_i)
-            } else {
-                this._modelScene.remove(object_i)
-            }
-
-        }
+    remove(...objects: Object3D[]) {
+        this.unselect(objects);
+        this.modelScene.remove(...objects);
         return this;
     }
-    /**
-     * 设置渲染DOM的宽高 更新相机
-     * @param  {} width
-     * @param  {} height
-     */
     size(width: number, height: number) {
-        this.camera.aspect = width / height;
-        this.camera.updateProjectionMatrix();
-
+        if (![width, height].every((v) => Number.isFinite(v) && v > 0))
+            throw new RangeError('Viewport size must be positive');
         this.renderer.setSize(width, height);
-
-        if (this._enablePostProcessing)
-            this.effectComposer.setSize(width, height);
+        this._camera.aspect = width / height;
+        this._camera.updateProjectionMatrix();
+        this.effectComposer.setSize(width, height);
     }
-
-    /**
-     * 添加更新函数
-     * @param  {} ...updates
-     */
-    addUpdates(...updates: any[]) {
-        this.updates.push(...updates);
-    }
-
-    removeUpdates(...updates: any[]) {
-        for (let i = 0; i < updates.length; i++) {
-            const upm = updates[i];
-            var upos = this.updates.indexOf(upm)
-            if (upos >= 0)
-                this.updates.splice(upos, 1);
-        }
-    }
-
-    onMousedown(event: MouseEvent) {
-        let rect = this.domElement.getBoundingClientRect();
-        mouse.x = ((event.clientX - rect.left) / this.width) * 2 - 1;
-        mouse.y = -((event.clientY - rect.top) / this.height) * 2 + 1;
-
-        if (event.button === 0) {
-            let intersect = this.getSelect(mouse, false);
-        }
-    }
-
     onResize() {
-        this.size(window.innerWidth, window.innerHeight);
+        this.size(
+            Math.max(1, this.container.clientWidth),
+            Math.max(1, this.container.clientHeight),
+        );
     }
-
-
-    /**
-     * 世界坐标投影到屏幕坐标
-     * @param  {Vector3} v3 世界坐标
-     */
-    project(v3: Vector3) {
-        return v3.project(this.camera);
+    addUpdates(...callbacks: Array<(time: number) => void>) {
+        callbacks.forEach((callback) => this.updates.add(callback));
     }
-    /**
-     * 世界坐标中的点对应document坐标
-     * @param  {} v3
-     */
-    getScreenPosition(v3: Vector3) {
-        v3 = this.project(v3);
-        let rect = this.domElement.getBoundingClientRect();
-        let x = ((v3.x + 1) / 2) * this.width + rect.left;
-        let y = -((v3.y - 1) / 2) * this.height + rect.top;
-
-        return new Vector2(x, y);
+    removeUpdates(...callbacks: Array<(time: number) => void>) {
+        callbacks.forEach((callback) => this.updates.delete(callback));
     }
-    /**
-     * 从一个坐标点获取模型
-     * @param  {} v2
-     * @param  {} first=true
-     */
-    getSelect(v2: Vector2, isMousePos = true, first = true) {
-        if (isMousePos) {
-            let rect = this.domElement.getBoundingClientRect();
-            v2.x = ((v2.x - rect.left) / this.width) * 2 - 1;
-            v2.y = -((v2.y - rect.top) / this.height) * 2 + 1;
-        }
-
-        //渲染区域之外
-        if (v2.x < -1 || v2.x > 1 || v2.y < -1 || v2.y > 1) return null;
-
-        raycaster.setFromCamera(v2, this.camera);
-        var intersects = raycaster.intersectObject(this.modelScene, true);
-
-        if (intersects.length > 0) {
-            if (first) return intersects[0];
-            else return intersects;
-        }
-        return null;
+    onMousedown(event: MouseEvent) {
+        if (event.button !== 0 || !this.allowSelected || this._transfromControl.dragging) return;
+        this.pointer.set(event.clientX, event.clientY);
+        this.selectMD(event.ctrlKey || event.metaKey);
     }
-    /**
-     * 将屏幕点反投影到世界坐标
-     * @param  {} v3
-     */
-    unproject(v3: Vector3) {
-        return v3.unproject(this.camera);
+    project(point: Vector3) {
+        return point.clone().project(this.camera);
     }
-
-    selectMD(mulSelected = false) {
-        if (!this.allowSelected) return null;
-        raycaster.setFromCamera(mouse, this.camera);
-
-        var intersects = raycaster.intersectObject(this.modelScene, true);
-
-        if (intersects.length > 0) {
-            var intersect = intersects[0];
-            const itrObj = this.getUserParent(intersect.object);
-            console.log(intersect.point);
-
-            if (!mulSelected) {
-                // 不允许多选
-                this.unselect();
+    unproject(point: Vector3) {
+        return point.clone().unproject(this.camera);
+    }
+    getScreenPosition(point: Vector3) {
+        const p = this.project(point),
+            rect = this.domElement.getBoundingClientRect();
+        return new Vector3(
+            rect.left + ((p.x + 1) * rect.width) / 2,
+            rect.top + ((1 - p.y) * rect.height) / 2,
+            p.z,
+        );
+    }
+    getSelect(point: Vector2, isMousePos?: boolean, first?: true): Intersection | undefined;
+    getSelect(point: Vector2, isMousePos: boolean, first: false): Intersection[];
+    getSelect(
+        point: Vector2,
+        isMousePos = true,
+        first = true,
+    ): Intersection | Intersection[] | undefined {
+        const rect = this.domElement.getBoundingClientRect(),
+            ndc = isMousePos
+                ? new Vector2(
+                      ((point.x - rect.left) / rect.width) * 2 - 1,
+                      (-(point.y - rect.top) / rect.height) * 2 + 1,
+                  )
+                : point;
+        const ray = new Raycaster();
+        this.scene.updateMatrixWorld(true);
+        ray.setFromCamera(ndc, this.camera);
+        const hits = ray.intersectObjects(this.modelScene.children, true).filter((hit) => {
+            let obj: Object3D | null = hit.object;
+            while (obj) {
+                if (!obj.visible) return false;
+                obj = obj.parent;
             }
-
-            if (!itrObj.selected) {
-                this.select(itrObj);
-            } else {
-                itrObj.selected = false;
-                var idx = this.selecteds.indexOf(itrObj);
-                this.selecteds.splice(idx, 1);
-                itrObj.material = itrObj.orgMaterial;
-            }
-            return itrObj;
-        } else {
-            this.unselect();
-        }
-        return null;
+            return true;
+        });
+        return first ? hits[0] : hits;
     }
-
-    /**
-     * 设置要选中的模型为选中状态
-     * @param  {} models
-     */
-    selectModels(models: any) {
-        let ary = Array.isArray(models) ? models : [models];
-
-        //unselected
-        this.unselect();
-
-        //selected
-        this.select(ary);
+    selectMD(multiple = false) {
+        const hit = this.getSelect(this.pointer);
+        this.selectModels(hit ? [hit.object] : [], multiple);
+        return this.selecteds;
     }
-
-    select(models: any[] | undefined) {
+    selectModels(models: readonly Object3D[], multiple = false) {
+        if (!multiple) this.unselect();
+        this.select(models);
+    }
+    select(models: readonly Object3D[] = []) {
         if (!this.allowSelected) return;
-        if (models && !Array.isArray(models))
-            this._modelControl.attach(this.getUserParent(models));
-
-        let ary;
-        if (models === undefined) ary = this.selecteds;
-        else ary = Array.isArray(models) ? models : [models];
-        ary = ary.map((o: any) => this.getUserParent(o));
-        this.selecteds.push(...ary);
-
-        for (let i = 0; i < ary.length; i++) {
-            var model = ary[i];
-            //显示开始和结束的控制点
-            var model_bone;
-            model.children.forEach((cm: { name: string | string[]; }) => {
-                if (cm.name.indexOf("bone_start") !== -1) {
-                    model_bone = cm;
-                    return;
-                }
-            });
-            if (model_bone) {
-                this.startControl.attach(model_bone);
+        for (const model of models)
+            if (!this.selected.has(model)) {
+                const helper = new BoxHelper(model, 0xaa3366);
+                this.selected.set(model, helper);
+                this.helperScene.add(helper);
             }
-            //End----------------------------------------------
-
-            for (let j = 0; j < model.children.length; j++) {
-                var m = model.children[j];
-                //当前层级的选中
-                if (m.name.indexOf("hide_node") !== -1) {
-                    m.traverse((obj: { orgMaterial: any; material: MeshPhongMaterial; selected: boolean; }) => {
-                        if (!obj.orgMaterial) obj.orgMaterial = obj.material;
-                        obj.selected = true;
-                        obj.material = selectMaterial;
-                    });
-                }
-
-                //显示骨骼操作点
-                if (m.name.indexOf("bone") !== -1) m.visible = true;
+        this.fire('selectionChanged', this.selecteds);
+    }
+    unselect(models: readonly Object3D[] = this.selecteds) {
+        for (const model of models) {
+            const helper = this.selected.get(model);
+            if (helper) {
+                helper.removeFromParent();
+                helper.dispose();
+                this.selected.delete(model);
             }
         }
-
-
+        this.fire('selectionChanged', this.selecteds);
     }
-    /**
-     * 取消模型的选中状态
-     * @param  {} models
-     */
-    unselect(models?: any) {
-        this._modelControl.detach();
-        let ary;
-        if (models === undefined) ary = this.selecteds;
-        else ary = Array.isArray(models) ? models : [models];
-
-        for (let i = 0; i < ary.length; i++) {
-            var model = ary[i];
-            for (let j = 0; j < model.children.length; j++) {
-                var m = model.children[j];
-                //当前层级的选中
-                if (m.name.indexOf("hide_node") !== -1) {
-                    if (m.orgMaterial && m.selected) m.material = m.orgMaterial;
-                }
-                //显示骨骼操作点
-                if (m.name.indexOf("bone") !== -1) m.visible = false;
-            }
-        }
-
-        // this.selectedObject.remove(...ary);
-        while (ary.length > 0) {
-            const objs = ary.pop();
-            objs.traverse((obj: { orgMaterial: any; selected: boolean; material: any; }) => {
-                if (obj.orgMaterial && obj.selected) obj.material = obj.orgMaterial;
-                obj.selected = false;
-            });
-        }
-
-        this.startControl.detach();
-        this.endControl.detach();
+    inRendererArea(point: Vector3) {
+        const p = this.project(point);
+        return Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && Math.abs(p.z) <= 1;
     }
-    /**
-     * 判断点是否在渲染区域（是否可见）
-     * @param  {} v3
-     */
-    inRendererArea(v3: Vector3) {
-        v3 = this.project(v3);
-        return !(v3.x > 1 || v3.x < -1 || v3.y > 1 || v3.y < -1);
-    }
-
     render() {
-        if (this._enablePostProcessing)
-            this.effectComposer.render()
-        else
-            this.renderer.render(this._scene, this._camera);
+        if (this.disposed) return;
+        this._controls.update();
+        this.selected.forEach((helper) => helper.update());
+        if (this.postProcessing) this.effectComposer.render();
+        else this.renderer.render(this.scene, this.camera);
     }
-
-
-
     run() {
-        for (let i = 0; i < this.updates.length; i++) {
-            this.updates[i]();
-        }
-        this.render();
-        requestAnimationFrame(this.run.bind(this));
-    }
-
-
-
-    hide(obj: { visible: boolean; }) {
-        obj.visible = false;
-    }
-
-    hideOther(obj: { traverse: (arg0: (e: any) => void) => void; visible: boolean; parent: any; }) {
-        this.modelScene.traverse((e: { visible: boolean; }) => {
-            e.visible = false;
+        if (this.disposed) throw new Error('GLView has been disposed');
+        this.renderer.setAnimationLoop((time) => {
+            this.updates.forEach((callback) => callback(time));
+            this.render();
         });
-        obj.traverse((e: { visible: boolean; }) => {
-            e.visible = true;
-        });
-        this.modelScene.visible = true;
-        while (obj !== this.modelScene) {
-            obj.visible = true;
-            obj = obj.parent;
-        }
     }
-
+    stop() {
+        this.renderer.setAnimationLoop(null);
+    }
+    hide(object: Object3D) {
+        object.visible = false;
+    }
+    hideOther(object: Object3D) {
+        this.modelScene.traverse((node) => (node.visible = false));
+        object.traverse((node) => (node.visible = true));
+        for (let node: Object3D | null = object; node; node = node.parent) node.visible = true;
+    }
     showAll() {
-        this.modelScene.traverse((e: { visible: boolean; }) => {
-            e.visible = true;
-        });
+        this.modelScene.traverse((node) => (node.visible = true));
     }
-
-    //---模型转化使用API-----------------------------------------------------------------------
-
+    dispose() {
+        if (this.disposed) return;
+        this.stop();
+        this.abort.abort();
+        this.observer.disconnect();
+        this.unselect();
+        this.updates.clear();
+        this._controls.dispose();
+        this._transfromControl.dispose();
+        this.effectComposer.passes.forEach((pass) => pass.dispose());
+        this.effectComposer.dispose();
+        this.environment?.dispose();
+        this.pmrem.dispose();
+        this.renderer.dispose();
+        this.domElement.remove();
+        this.removeAllListeners();
+        this.disposed = true;
+    }
 }

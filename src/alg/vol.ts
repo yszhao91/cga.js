@@ -1,4 +1,4 @@
-import { Vec3 } from '../math/Vec3';
+import type { Vec3 } from '../math/Vec3';
 
 /**
  * 计算体积

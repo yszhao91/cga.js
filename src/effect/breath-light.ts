@@ -1,22 +1,35 @@
-import { BufferGeometry } from 'src/render/geometry';
-import { CircleBufferGeometry, Mesh, MeshBasicMaterial, Object3D, SpriteMaterial } from 'three';
-
+import { CircleGeometry, Mesh, MeshBasicMaterial, Object3D, type ColorRepresentation } from 'three';
 export class BreathLight extends Object3D {
-    constructor() {
+    private geometry = new CircleGeometry(1, 32);
+    private rings: Mesh<CircleGeometry, MeshBasicMaterial>[] = [];
+    constructor(color: ColorRepresentation = 0x1f9ccf) {
         super();
-        const geometry = new CircleBufferGeometry(1, 32);
-        geometry.rotateX(-Math.PI / 2);
-
-        var mat1 = new MeshBasicMaterial({ color: 0x1f9ccf });
-        var mat2 = new MeshBasicMaterial({ color: 0x1f9ccf, transparent: true, opacity: 0.7 });
-        var mat3 = new MeshBasicMaterial({ color: 0x1f9ccf, transparent: true, opacity: 0.1 });
-
-        var mesh1 = new Mesh(geometry, mat1);
-        var mesh2 = new Mesh(geometry, mat2);
-        var mesh3 = new Mesh(geometry, mat3);
-        mesh2.scale.set(2, 2, 2);
-        mesh3.scale.set(4, 4, 4);
-
-        this.add(mesh1, mesh2, mesh3);
+        this.geometry.rotateX(-Math.PI / 2);
+        for (let i = 0; i < 3; i++) {
+            const ring = new Mesh(
+                this.geometry,
+                new MeshBasicMaterial({
+                    color,
+                    transparent: true,
+                    opacity: 1 - i / 3,
+                    depthWrite: false,
+                }),
+            );
+            this.rings.push(ring);
+            this.add(ring);
+        }
+        this.update(0);
+    }
+    update(time: number) {
+        this.rings.forEach((ring, i) => {
+            const phase = (((time / 2000 + i / 3) % 1) + 1) % 1;
+            ring.scale.setScalar(1 + phase * 3);
+            ring.material.opacity = 1 - phase;
+        });
+    }
+    dispose() {
+        this.geometry.dispose();
+        this.rings.forEach((ring) => ring.material.dispose());
+        this.clear();
     }
 }

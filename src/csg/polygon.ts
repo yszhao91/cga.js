@@ -1,177 +1,112 @@
-import { HVec3 } from "src/math/HVec3";
-import Decimal from "decimal.js"
-const EPSILON = new Decimal(1e-15);
+import { HVec3 } from '../math/HVec3';
+import Decimal from 'decimal.js';
 
-enum Side {
+export enum Side {
     COPLANAR = 0,
     FRONT = 1,
     BACK = 2,
     SPANNING = 3,
 }
-/*
- * @Description  : 高精度多边形
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-08-03 11:11:59
- * @LastEditTime : 2021-08-03 15:49:25
- * @FilePath     : \cga.js\src\csg\polygon.ts
- */
 export class Polygon {
-
-    w: Decimal = new Decimal(0);
-    normal: HVec3 = new HVec3;
+    w = new Decimal(0);
+    normal = new HVec3();
     vertices: HVec3[];
-    constructor(vertices: HVec3[] = []) {
-        this.vertices = vertices
-
-        this.vertices = vertices;
-        if (vertices.length > 0) {
+    readonly epsilon: Decimal;
+    constructor(vertices: readonly HVec3[] = [], epsilon: Decimal.Value = '1e-15') {
+        this.epsilon = new Decimal(epsilon);
+        if (!this.epsilon.isFinite() || this.epsilon.isNegative())
+            throw new RangeError('Invalid CSG tolerance');
+        this.vertices = vertices.map((v) => v.clone());
+        if (vertices.length) {
             this.calcPlane();
+            if (this.vertices.some((v) => this.normal.dot(v).sub(this.w).abs().gt(this.epsilon)))
+                throw new RangeError('CSG polygon must be planar');
+            for (let i = 0; i < this.vertices.length; i++) {
+                const a = this.vertices[i],
+                    b = this.vertices[(i + 1) % this.vertices.length],
+                    c = this.vertices[(i + 2) % this.vertices.length];
+                if (
+                    b
+                        .clone()
+                        .sub(a)
+                        .cross(c.clone().sub(b))
+                        .dot(this.normal)
+                        .lt(this.epsilon.negated())
+                )
+                    throw new RangeError('CSG polygon must be convex and consistently wound');
+            }
         }
     }
-
     calcPlane() {
-        var a = this.vertices[0],
-            b = this.vertices[1],
-            c = this.vertices[2];
-
-        this.normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
-        this.w = this.normal.clone().dot(a);
-
-        return this;
+        if (this.vertices.length < 3)
+            throw new RangeError('A polygon needs at least three vertices');
+        const a = this.vertices[0];
+        for (let i = 1; i + 1 < this.vertices.length; i++) {
+            const n = this.vertices[i]
+                .clone()
+                .sub(a)
+                .cross(this.vertices[i + 1].clone().sub(a));
+            if (!n.lengthSq().isZero()) {
+                this.normal = n.normalize();
+                this.w = this.normal.dot(a);
+                return this;
+            }
+        }
+        throw new RangeError('Degenerate polygon');
     }
-
     flip() {
         this.normal.multiplyScalar(-1);
-        this.w.mul(-1);
-
+        this.w = this.w.negated();
         this.vertices.reverse();
-
         return this;
     }
-
-
-    /**
-     * @description : 判断点与当前多边形所在的平面的位置关系
-     * @param        {HVec3} vertex
-     * @return       {*}
-     * @example     : 
-     */
-    classifyVertex(vertex: HVec3) {
-        var side_value: Decimal = this.normal.dot(vertex).sub(this.w);
-
-        if (side_value.lessThan(-EPSILON)) {
-            return Side.BACK;
-        } else if (side_value > EPSILON) {
-            return Side.FRONT;
-        } else {
-            return Side.COPLANAR;
-        }
+    classifyVertex(v: HVec3) {
+        const d = this.normal.dot(v).sub(this.w);
+        return d.lt(this.epsilon.negated())
+            ? Side.BACK
+            : d.gt(this.epsilon)
+              ? Side.FRONT
+              : Side.COPLANAR;
     }
-
-    /**
-     * @description : 判断另一个多边形与当前多边形的位置关系
-     * @param        {Polygon} polygon
-     * @return       {*}
-     * @example     : 
-     */
-    classifySide(polygon: Polygon) {
-        var vertex, classification,
-            num_positive = 0,
-            num_negative = 0;
-
-        const vslen = polygon.vertices.length;
-        let i;
-        for (i = 0; i < vslen; i++) {
-            vertex = polygon.vertices[i];
-            classification = this.classifyVertex(vertex);
-            if (classification === Side.FRONT) {
-                num_positive++;
-            } else if (classification === Side.BACK) {
-                num_negative++;
-            }
-        }
-
-        if (num_positive === vslen && num_negative === 0) {
-            return Side.FRONT;
-        } else if (num_positive === 0 && num_negative === vslen) {
-            return Side.BACK;
-        } else if (num_positive > 0 && num_negative > 0) {
-            return Side.SPANNING;
-        } else {
-            return Side.COPLANAR;
-        }
+    classifySide(p: Polygon) {
+        return p.vertices.reduce((side, v) => side | this.classifyVertex(v), Side.COPLANAR) as Side;
     }
-
-    /**
-     * @description : 切割多边形
-     * @param        {Polygon} polygon
-     * @param        {Polygon} coplanar_front
-     * @param        {Polygon} coplanar_back
-     * @param        {Polygon} front
-     * @param        {Polygon} back
-     * @return       {*}
-     * @example     : 
-     */
-    splitPolygon(polygon: Polygon, coplanar_front: Polygon[] = [], coplanar_back: Polygon[] = [], front: Polygon[] = [], back: Polygon[] = []) {
-        var classification = this.classifySide(polygon);
-
-        if (classification === Side.COPLANAR) {
-
-            (this.normal.dot(polygon.normal).greaterThan(0) ? coplanar_front : coplanar_back).push(polygon);
-
-        } else if (classification === Side.FRONT) {
-
-            front.push(polygon);
-
-        } else if (classification === Side.BACK) {
-
-            back.push(polygon);
-
-        } else {
-
-            var i: number, j: number,
-                ti: Side, tj: Side,
-                vi: HVec3, vj: HVec3,
-                t: Decimal, v: HVec3,
-                f: HVec3[] = [],
+    splitPolygon(
+        p: Polygon,
+        coplanarFront: Polygon[] = [],
+        coplanarBack: Polygon[] = [],
+        front: Polygon[] = [],
+        back: Polygon[] = [],
+    ) {
+        const side = this.classifySide(p);
+        if (side === Side.COPLANAR)
+            (this.normal.dot(p.normal).gt(0) ? coplanarFront : coplanarBack).push(p.clone());
+        else if (side === Side.FRONT) front.push(p.clone());
+        else if (side === Side.BACK) back.push(p.clone());
+        else {
+            const f: HVec3[] = [],
                 b: HVec3[] = [];
-
-            let vslen;
-
-            for (i = 0, vslen = polygon.vertices.length; i < vslen; i++) {
-
-                j = (i + 1) % vslen;
-                vi = polygon.vertices[i];
-                vj = polygon.vertices[j];
-                ti = this.classifyVertex(vi);
-                tj = this.classifyVertex(vj);
-
-                if (ti != Side.BACK) f.push(vi);
-                if (ti != Side.FRONT) b.push(vi);
+            for (let i = 0; i < p.vertices.length; i++) {
+                const vi = p.vertices[i],
+                    vj = p.vertices[(i + 1) % p.vertices.length];
+                const ti = this.classifyVertex(vi),
+                    tj = this.classifyVertex(vj);
+                if (ti !== Side.BACK) f.push(vi.clone());
+                if (ti !== Side.FRONT) b.push(vi.clone());
                 if ((ti | tj) === Side.SPANNING) {
-                    t = (this.w.sub(this.normal.dot(vi))).div(this.normal.dot(vj.clone().sub(vi)));
-                    v = vi.lerp(vj, t);
+                    const t = this.w
+                        .sub(this.normal.dot(vi))
+                        .div(this.normal.dot(vj.clone().sub(vi)));
+                    const v = vi.clone().lerp(vj, t);
                     f.push(v);
-                    b.push(v);
+                    b.push(v.clone());
                 }
             }
-
-
-            if (f.length >= 3) front.push(new Polygon(f).calcPlane());
-            if (b.length >= 3) back.push(new Polygon(b).calcPlane());
+            if (f.length >= 3) front.push(new Polygon(f, p.epsilon));
+            if (b.length >= 3) back.push(new Polygon(b, p.epsilon));
         }
     }
-
-    clone(): Polygon {
-        var i, vslen = this.vertices.length
-        const polygon = new Polygon();
-
-        for (i = 0; i < vslen; i++) {
-            polygon.vertices.push(this.vertices[i].clone());
-        }
-        polygon.calcPlane();
-
-        return polygon;
+    clone() {
+        return new Polygon(this.vertices, this.epsilon);
     }
 }

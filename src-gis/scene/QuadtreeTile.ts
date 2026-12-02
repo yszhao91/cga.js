@@ -1,37 +1,57 @@
-import { Undefinable } from "src/utils/types";
-import { Rectangle } from "src-gis/core/Rectangle";
-import { GeographicTilingScheme } from "./GeographicTilingScheme";
+import type { Undefinable } from '../../src/utils/types';
+import type { Rectangle } from '../core/Rectangle';
+import type { GeographicTilingScheme } from './GeographicTilingScheme';
 // * The state of a {@link QuadtreeTile} in the tile load pipeline.
 export enum QuadtreeTileLoadState {
     /**
-     * The tile is new and loading has not yet begun. 
+     * The tile is new and loading has not yet begun.
      */
     START = 0,
 
     /**
-     * Loading is in progress. 
+     * Loading is in progress.
      */
     LOADING = 1,
 
     /**
-     * Loading is complete. 
+     * Loading is complete.
      */
     DONE = 2,
 
     /**
-     * The tile has failed to load. 
+     * The tile has failed to load.
      */
     FAILED = 3,
-};
+}
 export interface IQuadtreeTileOptions {
     tilingScheme: GeographicTilingScheme;
     x: number;
     y: number;
     level: number;
     parent?: QuadtreeTile;
-
 }
 export class QuadtreeTile {
+    get x() {
+        return this._x;
+    }
+    get y() {
+        return this._y;
+    }
+    get level() {
+        return this._level;
+    }
+    get parent() {
+        return this._parent;
+    }
+    get rectangle() {
+        return this._rectangle;
+    }
+    get tilingScheme() {
+        return this._tilingScheme;
+    }
+    get key() {
+        return `${this.level}/${this.x}/${this.y}`;
+    }
     private _tilingScheme: GeographicTilingScheme;
     private _x: number;
     private _y: number;
@@ -46,17 +66,12 @@ export class QuadtreeTile {
     replacementNext: any;
     state: QuadtreeTileLoadState = QuadtreeTileLoadState.START;
     constructor(options: IQuadtreeTileOptions) {
-
         this._tilingScheme = options.tilingScheme;
         this._x = options.x;
         this._y = options.y;
         this._level = options.level;
         this._parent = options.parent;
-        this._rectangle = this._tilingScheme.tileXYToRectangle(
-            this._x,
-            this._y,
-            this._level
-        );
+        this._rectangle = this._tilingScheme.tileXYToRectangle(this._x, this._y, this._level);
 
         this._southwestChild = undefined;
         this._southeastChild = undefined;
@@ -66,7 +81,6 @@ export class QuadtreeTile {
         // TileReplacementQueue gets/sets these private properties.
         this.replacementPrevious = undefined;
         this.replacementNext = undefined;
-
     }
 
     get northwestChild(): QuadtreeTile {
@@ -82,7 +96,6 @@ export class QuadtreeTile {
         return this._northwestChild;
     }
 
-
     get southwestChild(): QuadtreeTile {
         if (!this._southwestChild) {
             this._southwestChild = new QuadtreeTile({
@@ -95,7 +108,6 @@ export class QuadtreeTile {
         }
         return this._southwestChild;
     }
-
 
     get southeastChild(): QuadtreeTile {
         if (!this._southeastChild) {
@@ -123,20 +135,11 @@ export class QuadtreeTile {
         return this._northeastChild;
     }
 
-
     get children(): QuadtreeTile[] {
-        return [
-            this.northwestChild,
-            this.northeastChild,
-            this.southwestChild,
-            this.southeastChild,
-        ];
+        return [this.northwestChild, this.northeastChild, this.southwestChild, this.southeastChild];
     }
 
-
-
     static createLevelZeroTiles(tilingScheme: GeographicTilingScheme) {
-
         const numberOfLevelZeroTilesX = tilingScheme.getNumberOfXTilesAtLevel(0);
         const numberOfLevelZeroTilesY = tilingScheme.getNumberOfYTilesAtLevel(0);
 
@@ -152,11 +155,8 @@ export class QuadtreeTile {
                     level: 0,
                 });
             }
-
         }
 
         return result;
     }
-
-
 }

@@ -7,8 +7,8 @@
  * @FilePath     : \cga.js\src\alg\split.ts
  */
 
-import { Vec3 } from '../math/Vec3';
-import { Orientation } from '../struct/data/type';
+import type { Vec3 } from '../math/Vec3';
+import type { Orientation } from '../struct/data/type';
 
 export interface ISplitResult {
     negative: Vec3[];

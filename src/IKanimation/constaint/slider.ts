@@ -1,25 +1,22 @@
-import { Vec3 } from "src/math/Vec3";
-import { TypedConstraint } from "./constraint";
+import { Vec3 } from '../../math/Vec3';
+import { TypedConstraint } from './constraint';
 
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-03-23 15:38:05
- * @LastEditTime : 2021-03-23 16:01:18
- * @FilePath     : \cga.js\src\IKanimation\constaint\slider.ts
- */
-/**
- * @description : 滑块约束 
- * @example     : 
- */
 export class SliderConstraint extends TypedConstraint {
-    axis: Vec3 = Vec3.UnitX;
-    min: number = 0;
-    max: number = 10;
-    constructor() {
+    readonly kind = 'slider';
+    position = 0;
+    constructor(
+        public axis = new Vec3(1, 0, 0),
+        public min = 0,
+        public max = 10,
+    ) {
         super();
     }
-
-
+    clampDelta(delta: number) {
+        if (![this.min, this.max].every(Number.isFinite) || this.min > this.max)
+            throw new RangeError('Invalid slider limits');
+        const position = Math.max(this.min, Math.min(this.max, this.position + delta));
+        const result = position - this.position;
+        this.position = position;
+        return result;
+    }
 }

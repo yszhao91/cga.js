@@ -1,15 +1,15 @@
 import { reverseDistance, roundedDistance } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
-import { Vec3 } from '../../math/Vec3';
-import { Box } from './Box';
+import type { DistanceResult } from '../../alg/result';
+import type { Vec3 } from '../../math/Vec3';
+import type { Box } from './Box';
 import type { GeometryQuery } from './GeometryQuery';
-import { Line } from './Line';
-import { Plane } from './Plane';
-import { Ray } from './Ray';
-import { Rectangle } from './Rectangle';
+import type { Line } from './Line';
+import type { Plane } from './Plane';
+import type { Ray } from './Ray';
+import type { Rectangle } from './Rectangle';
 import { Segment } from './Segment';
-import { Sphere } from './Sphere';
-import { Triangle } from './Triangle';
+import type { Sphere } from './Sphere';
+import type { Triangle } from './Triangle';
 
 export class Capsule extends Segment implements GeometryQuery<Capsule> {
     /**

@@ -14,6 +14,7 @@ import { Rectangle } from '../struct/3d/Rectangle';
 import { Segment } from '../struct/3d/Segment';
 import { Sphere } from '../struct/3d/Sphere';
 import { Triangle } from '../struct/3d/Triangle';
+import { Shape } from '../struct/3d/Shape';
 
 /** Restore owned geometry from plain data. Never trusts a serialized prototype. */
 export function geometryFromJSON(data: GeometryData): GeometryQuery<any> {
@@ -84,6 +85,16 @@ export function geometryFromJSON(data: GeometryData): GeometryQuery<any> {
             return new Polyline(points, vector(data.normal));
         case 'Polygon':
             return new Polygon(points, vector(data.normal));
+        case 'Shape':
+            if (!Array.isArray(data.holes)) throw new RangeError('Shape holes are required');
+            return new Shape(
+                points,
+                data.holes.map((ring) => {
+                    if (!Array.isArray(ring)) throw new RangeError('Invalid hole contour');
+                    return ring.map(vector);
+                }),
+                vector(data.normal),
+            );
         default:
             throw new RangeError('Unknown geometry kind');
     }

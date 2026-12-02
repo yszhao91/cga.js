@@ -1,3 +1,13 @@
+// Host declares u_time, u_resolution and u_mouse before this chunk.
+#ifndef PI
+#define PI 3.141592653589793
+#endif
+#ifndef TWO_PI
+#define TWO_PI 6.283185307179586
+#endif
+#define rx (1.0 / min(u_resolution.x, u_resolution.y))
+#define st coord(gl_FragCoord.xy)
+vec2 coord(in vec2 p);
 /* Pixel unit conversion function */
 vec2 pos(in float x, in float y) { return st + vec2(x * rx, y * rx); }
 vec2 pos(in float x) { return pos(x, x); }
@@ -50,9 +60,7 @@ vec2 coord(in vec2 p) {
     p *= vec2(-1.0, 1.0);
     return p;
 }
-#define rx 1.0 / min(u_resolution.x, u_resolution.y)
 #define uv gl_FragCoord.xy / u_resolution.xy
-#define st coord(gl_FragCoord.xy)
 #define mx coord(u_mouse)
 
 /* Signed distance drawing methods */
@@ -94,7 +102,6 @@ float arc(in vec2 p,in float w,in float s,in float e,in float t){
 float sPoly(in vec2 p, in float w, in int sides) {
     float a = atan(p.x, p.y) + PI;
     float r = TWO_PI / float(sides);
-    float side = 
     float d = cos(floor(0.5 + a / r) * r - a) * length(max(abs(p) * 1.0, 0.0));
     return d * 2.0 - w;
 }
@@ -112,6 +119,8 @@ vec2 tile(in vec2 p, vec2 w) { return fract(mod(p + w / 2.0, w)) - (w / 2.0); }
 vec2 tile(in vec2 p, float w) { return tile(p, vec2(w)); }
 
 /* Boolean functions */
+#ifndef CGA_SDF_BOOLEAN
+#define CGA_SDF_BOOLEAN
 float sUnion(float a, float b) {
     return min(a, b);
 }
@@ -121,6 +130,7 @@ float sIntersect(float a, float b) {
 float sDifference(float a, float b) {
     return max(a, -b);
 }
+#endif
 
 /* Math 2D Transformations */
 mat2 rotate2d(in float angle){
@@ -143,12 +153,13 @@ mat4 scale = mat4(
     vec4(     0.0, 0.0, 0.0, 1.0)
 );
 
-mat4 rotation = mat4(
+mat4 rotationMatrix(float time) { return mat4(
     vec4(1.0,          0.0,         0.0, 	0.0),
-    vec4(0.0,  cos(u_time), sin(u_time),  	0.0),
-    vec4(0.0, -sin(u_time), cos(u_time),  	0.0),
+    vec4(0.0,  cos(time), sin(time),  	0.0),
+    vec4(0.0, -sin(time), cos(time),  	0.0),
     vec4(0.0,          0.0,         0.0, 	1.0)
-);
+); }
+#define rotation rotationMatrix(u_time)
 
 mat4 rotationAxis(float angle, vec3 axis) {
     axis = normalize(axis);
@@ -191,12 +202,3 @@ vec3 rotateY(vec3 p, float angle) {
 /* Object struct */
 struct Object { float distance; vec3 color; };
 Object object = Object(0.0, vec3(0.0));
-
-/* Pixel unit conversion function */
-vec2 pos(in float x,in float y){return st+vec2(x*rx,y*rx);}
-vec2 pos(in float x){return pos(x,x);}
-vec2 pos(in vec2 p){return pos(p.x,p.y);}
-float size(in float x){return x*rx;}
-vec2 size(in float x,in float y){return vec2(x*rx,y*rx);}
-
-

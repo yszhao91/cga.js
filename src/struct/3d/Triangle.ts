@@ -1,15 +1,15 @@
 import { linearTriangle, reverseDistance } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
-import { Vec3 } from '../../math/Vec3';
-import { Capsule } from './Capsule';
+import type { DistanceResult } from '../../alg/result';
+import type { Vec3 } from '../../math/Vec3';
+import type { Capsule } from './Capsule';
 import { FixedVertices } from './FixedVertices';
 import type { GeometryQuery } from './GeometryQuery';
-import { Line } from './Line';
-import { Plane } from './Plane';
-import { Ray } from './Ray';
-import { Rectangle } from './Rectangle';
+import type { Line } from './Line';
+import type { Plane } from './Plane';
+import type { Ray } from './Ray';
+import type { Rectangle } from './Rectangle';
 import { Segment } from './Segment';
-import { Sphere } from './Sphere';
+import type { Sphere } from './Sphere';
 export class Triangle extends FixedVertices implements GeometryQuery<Triangle> {
     constructor(a: Vec3, b: Vec3, c: Vec3) {
         super([a, b, c]);

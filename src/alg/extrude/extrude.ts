@@ -1,19 +1,12 @@
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-07-07 09:21:13
- * @LastEditTime : 2021-07-07 09:30:00
- * @FilePath     : \cga.js\src\alg\extrude\extrude.ts
- */
-
-
-
+import { extrude, type IExtrudeOptionsEx } from '../extrude';
+import { BufferGeometry } from '../../render/geometry';
+/** Object-oriented facade over the maintained sweep implementation. */
 export class Extrude {
-
-    constructor() {
-
+    constructor(public options: IExtrudeOptionsEx) {}
+    toGeometry() {
+        return extrude(this.options);
     }
-
-
+    toBufferGeometry() {
+        return new BufferGeometry().setFromGeometry(this.toGeometry());
+    }
 }

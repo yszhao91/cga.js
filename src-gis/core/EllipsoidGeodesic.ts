@@ -1,56 +1,60 @@
+import GeographicLib from 'geographiclib-geodesic';
 import { Cartographic } from './Cartographic';
+import { Ellipsoid } from '../math/ellipsoid';
 
-
-/**
- * 椭圆测地线 计算测地距离
- */
+/** Karney geodesics via GeographicLib; antipodal inputs are supported. */
 export class EllipsoidGeodesic {
-    start: Cartographic;
-    end: Cartographic;
-
-    constructor(_ellipsoid: any) {
-        this.start = new Cartographic()
-        this.end = new Cartographic()
+    start = new Cartographic();
+    end = new Cartographic();
+    surfaceDistance = 0;
+    startHeading = 0;
+    endHeading = 0;
+    private geodesic: InstanceType<typeof GeographicLib.Geodesic.Geodesic>;
+    constructor(
+        public ellipsoid: Ellipsoid = Ellipsoid.WGS84,
+        start?: Cartographic,
+        end?: Cartographic,
+    ) {
+        this.geodesic = this.createGeodesic(ellipsoid);
+        if (start && end) this.setEndPoints(start, end);
     }
-
-    computeProperties(ellipsoid: { cartographicToCartesian: (arg0: any, arg1: any) => any; maximumRadius: any; minimumRadius: any; }) {
-        // var firstCartesian = Cartesian3.normalize(
-        //     ellipsoid.cartographicToCartesian(start, scratchCart2),
-        //     scratchCart1
-        // );
-        // var lastCartesian = Cartesian3.normalize(
-        //     ellipsoid.cartographicToCartesian(end, scratchCart2),
-        //     scratchCart2
-        // );
-
-        // //>>includeStart('debug', pragmas.debug);
-        // Check.typeOf.number.greaterThanOrEquals(
-        //     "value",
-        //     Math.abs(
-        //         Math.abs(Cartesian3.angleBetween(firstCartesian, lastCartesian)) - Math.PI
-        //     ),
-        //     0.0125
-        // );
-        // //>>includeEnd('debug');
-
-        // vincentyInverseFormula(
-        //     this,
-        //     ellipsoid.maximumRadius,
-        //     ellipsoid.minimumRadius,
-        //     start.longitude,
-        //     start.latitude,
-        //     end.longitude,
-        //     end.latitude
-        // );
-
-        // ellipsoidGeodesic._start = Cartographic.clone(
-        //     start,
-        //     ellipsoidGeodesic._start
-        // );
-        // ellipsoidGeodesic._end = Cartographic.clone(end, ellipsoidGeodesic._end);
-        // ellipsoidGeodesic._start.height = 0;
-        // ellipsoidGeodesic._end.height = 0;
-
-        // setConstants(ellipsoidGeodesic);
+    private createGeodesic(e: Ellipsoid) {
+        if (e.x !== e.y)
+            throw new RangeError('Geodesics require an ellipsoid of revolution about Z');
+        return new GeographicLib.Geodesic.Geodesic(e.x, (e.x - e.z) / e.x);
+    }
+    setEndPoints(start: Cartographic, end: Cartographic) {
+        this.start = start.clone().validate();
+        this.end = end.clone().validate();
+        return this.computeProperties();
+    }
+    computeProperties(ellipsoid = this.ellipsoid) {
+        this.ellipsoid = ellipsoid;
+        this.geodesic = this.createGeodesic(ellipsoid);
+        const d = 180 / Math.PI,
+            r = this.geodesic.Inverse(
+                this.start.latitude * d,
+                this.start.longitude * d,
+                this.end.latitude * d,
+                this.end.longitude * d,
+            );
+        this.surfaceDistance = r.s12!;
+        this.startHeading = (r.azi1! * Math.PI) / 180;
+        this.endHeading = (r.azi2! * Math.PI) / 180;
+        return this;
+    }
+    interpolateUsingSurfaceDistance(distance: number, result?: Cartographic) {
+        if (!Number.isFinite(distance)) throw new RangeError('Distance must be finite');
+        const d = 180 / Math.PI,
+            r = this.geodesic.Direct(
+                this.start.latitude * d,
+                this.start.longitude * d,
+                this.startHeading * d,
+                distance,
+            );
+        return Cartographic.fromDegrees(r.lon2!, r.lat2!, 0, result);
+    }
+    interpolateUsingFraction(fraction: number, result?: Cartographic) {
+        return this.interpolateUsingSurfaceDistance(fraction * this.surfaceDistance, result);
     }
 }

@@ -1,8 +1,8 @@
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-03-23 17:05:30
- * @LastEditTime : 2021-03-23 17:05:31
- * @FilePath     : \cga.js\src\IKanimation\index.ts
- */
+export * from './Bone';
+export * from './Joint';
+export * from './skeleton';
+export * from './CCDSolver';
+export * from './isolver';
+export * from './constaint/constraint';
+export * from './constaint/hinge';
+export * from './constaint/slider';

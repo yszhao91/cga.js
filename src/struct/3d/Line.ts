@@ -1,3 +1,4 @@
+import { distance as queryGeometryDistance } from '../../alg/query';
 import {
     linearBox,
     linearDistance,
@@ -7,20 +8,31 @@ import {
     reverseDistance,
     roundedDistance,
 } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
+import type { DistanceResult } from '../../alg/result';
 import { v3, Vec3 } from '../../math/Vec3';
-import { Box } from './Box';
-import { Capsule } from './Capsule';
+import type { Box } from './Box';
+import type { Capsule } from './Capsule';
 import type { GeometryQuery } from './GeometryQuery';
-import { Plane } from './Plane';
-import { Polyline } from './Polyline';
-import { Ray } from './Ray';
-import { Rectangle } from './Rectangle';
+import type { Plane } from './Plane';
+import type { Polyline } from './Polyline';
+import type { Ray } from './Ray';
+import type { Rectangle } from './Rectangle';
 import { Segment } from './Segment';
-import { Sphere } from './Sphere';
-import { Triangle } from './Triangle';
+import type { Sphere } from './Sphere';
+import type { Triangle } from './Triangle';
 
 export class Line implements GeometryQuery<Line> {
+    queryDistance(
+        other: import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+        options: import('../../alg/curved').CurvedQueryOptions = {},
+    ): import('../../alg/result').DistanceResult {
+        return queryGeometryDistance(
+            this as unknown as import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+            other,
+            options,
+        );
+    }
+
     direction: Vec3;
     constructor(
         public origin: Vec3 = v3(),

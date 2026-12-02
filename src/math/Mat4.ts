@@ -1,6 +1,6 @@
-import { Euler } from './Euler';
-import { Quat } from './Quat';
-import { Vec3, v3 } from './Vec3';
+import type { Euler } from './Euler';
+import type { Quat } from './Quat';
+import { type Vec3, v3 } from './Vec3';
 
 export class Mat4 {
     elements: number[] = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];

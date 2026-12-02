@@ -44,6 +44,7 @@ var _vector = new Vec3();
  * BufferType 几何体，用于独立计算几何体
  */
 export class BufferGeometry {
+    userData: Record<string, unknown> = {};
     name: string;
 
     boundingBox: Box | undefined;
@@ -82,7 +83,14 @@ export class BufferGeometry {
      */
     setFromGeometry(geo: IGeometry | IBufferGeometry) {
         this.setAttribute('position', new Float32BufferAttribute(geo.position, 3));
-        if (geo.uv) this.setAttribute('uv', new Float32BufferAttribute(geo.uv, 2));
+        for (const [channel, dim] of [
+            ['normal', 3],
+            ['uv', 2],
+            ['uv2', 2],
+            ['tangent', 4],
+        ] as const)
+            if (geo[channel])
+                this.setAttribute(channel, new Float32BufferAttribute(geo[channel]!, dim));
 
         if (geo.index) this.setIndex(geo.index);
 
@@ -1013,9 +1021,6 @@ export class BufferGeometry {
 
         return data;
     }
-    userData(userData: any) {
-        throw new Error('Method not implemented.');
-    }
 
     clone() {
         /*
@@ -1124,7 +1129,7 @@ export class BufferGeometry {
 
         // user data
 
-        this.userData = source.userData;
+        this.userData = structuredClone(source.userData);
 
         return this;
     }

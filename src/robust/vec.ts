@@ -1,61 +1,66 @@
-import Decimal from 'decimal.js'
+import Decimal from 'decimal.js';
 
 export class Vec {
-
-    _data: Array<Decimal> = []
-    constructor(..._vs: Decimal[]) {
-        for (let i = 0; i < _vs.length; i++) {
-            this._data[i] = _vs[i];
-        }
+    _data: Decimal[];
+    constructor(...values: Decimal.Value[]) {
+        this._data = values.map((v) => new Decimal(v));
+        if (this._data.some((v) => !v.isFinite()))
+            throw new RangeError('Components must be finite');
     }
-    copy(normal: Vec) {
-        for (let i = 0; i < normal.dim; i++)
-            this._data[i] = new Decimal(normal._data[i]);
-    }
-
-    get dim(): number {
+    get dim() {
         return this._data.length;
     }
-
     check(v: Vec) {
         return this.dim === v.dim;
     }
-
+    private requireDimension(v: Vec) {
+        if (!this.check(v)) throw new RangeError('Vector dimensions must match');
+    }
+    copy(v: Vec) {
+        this._data = v._data.map((x) => new Decimal(x));
+        return this;
+    }
+    clone() {
+        return new Vec(...this._data);
+    }
+    add(v: Vec) {
+        this.requireDimension(v);
+        this._data = this._data.map((x, i) => x.add(v._data[i]));
+        return this;
+    }
+    sub(v: Vec) {
+        this.requireDimension(v);
+        this._data = this._data.map((x, i) => x.sub(v._data[i]));
+        return this;
+    }
+    multiplyScalar(s: Decimal.Value) {
+        this._data = this._data.map((x) => x.mul(s));
+        return this;
+    }
     cross(v: Vec) {
-        if (!this.check(v))
-            return;
-
-
+        if (this.dim !== 3 || v.dim !== 3)
+            throw new RangeError('Cross product requires 3D vectors');
+        const [x, y, z] = this._data,
+            [a, b, c] = v._data;
+        this._data = [y.mul(c).sub(z.mul(b)), z.mul(a).sub(x.mul(c)), x.mul(b).sub(y.mul(a))];
+        return this;
     }
-
-    get extentSq(): Decimal {
-        let res = new Decimal(0);
-        for (let i = 0; i < this._data.length; i++)
-            res = res.add(this._data[i].mul(this._data[i]))
-
-        return res;
+    get extentSq() {
+        return this.dot(this);
     }
-
-    /**
-     * 长度
-     */
-    get extent(): Decimal {
-        let res = this.extentSq;
-        return res.squareRoot()
+    get extent() {
+        return this.extentSq.sqrt();
     }
-
-    dot(v: Vec): Decimal {
-        if (!this.check(v))
-            console.error('dim not equal')
-
-        let res = new Decimal(0);
-        for (let i = 0; i < this._data.length; i++) {
-            const ti = this._data[i];
-            const vi = v._data[i];
-
-            res = res.add(ti.mul(vi));
-        }
-
-        return res;
+    normalize() {
+        const length = this.extent;
+        if (!length.isZero()) this._data = this._data.map((x) => x.div(length));
+        return this;
+    }
+    dot(v: Vec) {
+        this.requireDimension(v);
+        return this._data.reduce((sum, x, i) => sum.add(x.mul(v._data[i])), new Decimal(0));
+    }
+    toJSON() {
+        return this._data.map((v) => v.toString());
     }
 }

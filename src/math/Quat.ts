@@ -1,4 +1,4 @@
-import { Euler } from './Euler';
+import type { Euler } from './Euler';
 import { clamp } from './Math';
 
 export class Quat {

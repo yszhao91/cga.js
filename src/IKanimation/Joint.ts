@@ -1,13 +1,10 @@
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-03-23 16:09:29
- * @LastEditTime : 2021-03-23 16:31:32
- * @FilePath     : \cga.js\src\IKanimation\Joint.ts
- */
-export class Joint {
-    constructor() {
+import { Vec3 } from '../math/Vec3';
+import { Quat } from '../math/Quat';
 
+export class Joint {
+    position: Vec3;
+    rotation = new Quat();
+    constructor(position = new Vec3()) {
+        this.position = position.clone();
     }
 }

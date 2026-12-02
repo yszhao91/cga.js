@@ -4,32 +4,32 @@
 float rand(float n){return fract(sin(n) * 43758.5453123);}
 
 float noise(float p){
-	float fl = floor(p);
+    float fl = floor(p);
   float fc = fract(p);
-	return mix(rand(fl), rand(fl + 1.0), fc);
+    return mix(rand(fl), rand(fl + 1.0), fc);
 }
 
 float noise(vec2 n) {
-	const vec2 d = vec2(0.0, 1.0);
+    const vec2 d = vec2(0.0, 1.0);
   vec2 b = floor(n), f = smoothstep(vec2(0.0), vec2(1.0), fract(n));
-	return mix(mix(rand(b), rand(b + d.yx), f.x), mix(rand(b + d.xy), rand(b + d.yy), f.x), f.y);
+    return mix(mix(rand(b), rand(b + d.yx), f.x), mix(rand(b + d.xy), rand(b + d.yy), f.x), f.y);
 }
 ```
 
 ```
 float rand(vec2 n) {
-	return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+    return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
 }
 
 float noise(vec2 p){
-	vec2 ip = floor(p);
-	vec2 u = fract(p);
-	u = u*u*(3.0-2.0*u);
+    vec2 ip = floor(p);
+    vec2 u = fract(p);
+    u = u*u*(3.0-2.0*u);
 
-	float res = mix(
-		mix(rand(ip),rand(ip+vec2(1.0,0.0)),u.x),
-		mix(rand(ip+vec2(0.0,1.0)),rand(ip+vec2(1.0,1.0)),u.x),u.y);
-	return res*res;
+    float res = mix(
+        mix(rand(ip),rand(ip+vec2(1.0,0.0)),u.x),
+        mix(rand(ip+vec2(0.0,1.0)),rand(ip+vec2(1.0,1.0)),u.x),u.y);
+    return res*res;
 }
 ```
 
@@ -69,46 +69,46 @@ float hash(float n) { return fract(sin(n) * 1e4); }
 float hash(vec2 p) { return fract(1e4 * sin(17.0 * p.x + p.y * 0.1) * (0.1 + abs(sin(p.y * 13.0 + p.x)))); }
 
 float noise(float x) {
-	float i = floor(x);
-	float f = fract(x);
-	float u = f * f * (3.0 - 2.0 * f);
-	return mix(hash(i), hash(i + 1.0), u);
+    float i = floor(x);
+    float f = fract(x);
+    float u = f * f * (3.0 - 2.0 * f);
+    return mix(hash(i), hash(i + 1.0), u);
 }
 
 float noise(vec2 x) {
-	vec2 i = floor(x);
-	vec2 f = fract(x);
+    vec2 i = floor(x);
+    vec2 f = fract(x);
 
-	// Four corners in 2D of a tile
-	float a = hash(i);
-	float b = hash(i + vec2(1.0, 0.0));
-	float c = hash(i + vec2(0.0, 1.0));
-	float d = hash(i + vec2(1.0, 1.0));
+    // Four corners in 2D of a tile
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
 
-	// Simple 2D lerp using smoothstep envelope between the values.
-	// return vec3(mix(mix(a, b, smoothstep(0.0, 1.0, f.x)),
-	//			mix(c, d, smoothstep(0.0, 1.0, f.x)),
-	//			smoothstep(0.0, 1.0, f.y)));
+    // Simple 2D lerp using smoothstep envelope between the values.
+    // return vec3(mix(mix(a, b, smoothstep(0.0, 1.0, f.x)),
+    //			mix(c, d, smoothstep(0.0, 1.0, f.x)),
+    //			smoothstep(0.0, 1.0, f.y)));
 
-	// Same code, with the clamps in smoothstep and common subexpressions
-	// optimized away.
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+    // Same code, with the clamps in smoothstep and common subexpressions
+    // optimized away.
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
 }
 
 // This one has non-ideal tiling properties that I'm still tuning
 float noise(vec3 x) {
-	const vec3 step = vec3(110, 241, 171);
+    const vec3 step = vec3(110, 241, 171);
 
-	vec3 i = floor(x);
-	vec3 f = fract(x);
+    vec3 i = floor(x);
+    vec3 f = fract(x);
 
-	// For performance, compute the base input to a 1D hash from the integer part of the argument and the
-	// incremental change to the 1D based on the 3D -> 1D wrapping
+    // For performance, compute the base input to a 1D hash from the integer part of the argument and the
+    // incremental change to the 1D based on the 3D -> 1D wrapping
     float n = dot(i, step);
 
-	vec3 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(mix( hash(n + dot(step, vec3(0, 0, 0))), hash(n + dot(step, vec3(1, 0, 0))), u.x),
+    vec3 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix( hash(n + dot(step, vec3(0, 0, 0))), hash(n + dot(step, vec3(1, 0, 0))), u.x),
                    mix( hash(n + dot(step, vec3(0, 1, 0))), hash(n + dot(step, vec3(1, 1, 0))), u.x), u.y),
                mix(mix( hash(n + dot(step, vec3(0, 0, 1))), hash(n + dot(step, vec3(1, 0, 1))), u.x),
                    mix( hash(n + dot(step, vec3(0, 1, 1))), hash(n + dot(step, vec3(1, 1, 1))), u.x), u.y), u.z);
@@ -119,41 +119,41 @@ float noise(vec3 x) {
 
 ```glsl
 float rand(vec2 c){
-	return fract(sin(dot(c.xy ,vec2(12.9898,78.233))) * 43758.5453);
+    return fract(sin(dot(c.xy ,vec2(12.9898,78.233))) * 43758.5453);
 }
 
 float noise(vec2 p, float freq ){
-	float unit = screenWidth/freq;
-	vec2 ij = floor(p/unit);
-	vec2 xy = mod(p,unit)/unit;
-	//xy = 3.*xy*xy-2.*xy*xy*xy;
-	xy = .5*(1.-cos(PI*xy));
-	float a = rand((ij+vec2(0.,0.)));
-	float b = rand((ij+vec2(1.,0.)));
-	float c = rand((ij+vec2(0.,1.)));
-	float d = rand((ij+vec2(1.,1.)));
-	float x1 = mix(a, b, xy.x);
-	float x2 = mix(c, d, xy.x);
-	return mix(x1, x2, xy.y);
+    float unit = screenWidth/freq;
+    vec2 ij = floor(p/unit);
+    vec2 xy = mod(p,unit)/unit;
+    //xy = 3.*xy*xy-2.*xy*xy*xy;
+    xy = .5*(1.-cos(PI*xy));
+    float a = rand((ij+vec2(0.,0.)));
+    float b = rand((ij+vec2(1.,0.)));
+    float c = rand((ij+vec2(0.,1.)));
+    float d = rand((ij+vec2(1.,1.)));
+    float x1 = mix(a, b, xy.x);
+    float x2 = mix(c, d, xy.x);
+    return mix(x1, x2, xy.y);
 }
 
 float pNoise(vec2 p, int res){
-	float persistance = .5;
-	float n = 0.;
-	float normK = 0.;
-	float f = 4.;
-	float amp = 1.;
-	int iCount = 0;
-	for (int i = 0; i<50; i++){
-		n+=amp*noise(p, f);
-		f*=2.;
-		normK+=amp;
-		amp*=persistance;
-		if (iCount == res) break;
-		iCount++;
-	}
-	float nf = n/normK;
-	return nf*nf*nf*nf;
+    float persistance = .5;
+    float n = 0.;
+    float normK = 0.;
+    float f = 4.;
+    float amp = 1.;
+    int iCount = 0;
+    for (int i = 0; i<50; i++){
+        n+=amp*noise(p, f);
+        f*=2.;
+        normK+=amp;
+        amp*=persistance;
+        if (iCount == res) break;
+        iCount++;
+    }
+    float nf = n/normK;
+    return nf*nf*nf*nf;
 }
 ```
 
@@ -165,54 +165,54 @@ float rand (vec2 co, float l) {return rand(vec2(rand(co), l));}
 float rand (vec2 co, float l, float t) {return rand(vec2(rand(co, l), t));}
 
 float perlin(vec2 p, float dim, float time) {
-	vec2 pos = floor(p * dim);
-	vec2 posx = pos + vec2(1.0, 0.0);
-	vec2 posy = pos + vec2(0.0, 1.0);
-	vec2 posxy = pos + vec2(1.0);
+    vec2 pos = floor(p * dim);
+    vec2 posx = pos + vec2(1.0, 0.0);
+    vec2 posy = pos + vec2(0.0, 1.0);
+    vec2 posxy = pos + vec2(1.0);
 
-	float c = rand(pos, dim, time);
-	float cx = rand(posx, dim, time);
-	float cy = rand(posy, dim, time);
-	float cxy = rand(posxy, dim, time);
+    float c = rand(pos, dim, time);
+    float cx = rand(posx, dim, time);
+    float cy = rand(posy, dim, time);
+    float cxy = rand(posxy, dim, time);
 
-	vec2 d = fract(p * dim);
-	d = -0.5 * cos(d * M_PI) + 0.5;
+    vec2 d = fract(p * dim);
+    d = -0.5 * cos(d * M_PI) + 0.5;
 
-	float ccx = mix(c, cx, d.x);
-	float cycxy = mix(cy, cxy, d.x);
-	float center = mix(ccx, cycxy, d.y);
+    float ccx = mix(c, cx, d.x);
+    float cycxy = mix(cy, cxy, d.x);
+    float center = mix(ccx, cycxy, d.y);
 
-	return center * 2.0 - 1.0;
+    return center * 2.0 - 1.0;
 }
 
 // p must be normalized!
 float perlin(vec2 p, float dim) {
 
-	/*vec2 pos = floor(p * dim);
-	vec2 posx = pos + vec2(1.0, 0.0);
-	vec2 posy = pos + vec2(0.0, 1.0);
-	vec2 posxy = pos + vec2(1.0);
+    /*vec2 pos = floor(p * dim);
+    vec2 posx = pos + vec2(1.0, 0.0);
+    vec2 posy = pos + vec2(0.0, 1.0);
+    vec2 posxy = pos + vec2(1.0);
 
-	// For exclusively black/white noise
-	/*float c = step(rand(pos, dim), 0.5);
-	float cx = step(rand(posx, dim), 0.5);
-	float cy = step(rand(posy, dim), 0.5);
-	float cxy = step(rand(posxy, dim), 0.5);*/
+    // For exclusively black/white noise
+    /*float c = step(rand(pos, dim), 0.5);
+    float cx = step(rand(posx, dim), 0.5);
+    float cy = step(rand(posy, dim), 0.5);
+    float cxy = step(rand(posxy, dim), 0.5);*/
 
-	/*float c = rand(pos, dim);
-	float cx = rand(posx, dim);
-	float cy = rand(posy, dim);
-	float cxy = rand(posxy, dim);
+    /*float c = rand(pos, dim);
+    float cx = rand(posx, dim);
+    float cy = rand(posy, dim);
+    float cxy = rand(posxy, dim);
 
-	vec2 d = fract(p * dim);
-	d = -0.5 * cos(d * M_PI) + 0.5;
+    vec2 d = fract(p * dim);
+    d = -0.5 * cos(d * M_PI) + 0.5;
 
-	float ccx = mix(c, cx, d.x);
-	float cycxy = mix(cy, cxy, d.x);
-	float center = mix(ccx, cycxy, d.y);
+    float ccx = mix(c, cx, d.x);
+    float cycxy = mix(cy, cxy, d.x);
+    float center = mix(ccx, cycxy, d.y);
 
-	return center * 2.0 - 1.0;*/
-	return perlin(p, dim, 0.0);
+    return center * 2.0 - 1.0;*/
+    return perlin(p, dim, 0.0);
 }
 ```
 
@@ -823,57 +823,57 @@ float snoise(vec4 v){
 
 /* discontinuous pseudorandom uniformly distributed in [-0.5, +0.5]^3 */
 vec3 random3(vec3 c) {
-	float j = 4096.0*sin(dot(c,vec3(17.0, 59.4, 15.0)));
-	vec3 r;
-	r.z = fract(512.0*j);
-	j *= .125;
-	r.x = fract(512.0*j);
-	j *= .125;
-	r.y = fract(512.0*j);
-	return r-0.5;
+    float j = 4096.0*sin(dot(c,vec3(17.0, 59.4, 15.0)));
+    vec3 r;
+    r.z = fract(512.0*j);
+    j *= .125;
+    r.x = fract(512.0*j);
+    j *= .125;
+    r.y = fract(512.0*j);
+    return r-0.5;
 }
 
 const float F3 =  0.3333333;
 const float G3 =  0.1666667;
 float snoise(vec3 p) {
 
-	vec3 s = floor(p + dot(p, vec3(F3)));
-	vec3 x = p - s + dot(s, vec3(G3));
+    vec3 s = floor(p + dot(p, vec3(F3)));
+    vec3 x = p - s + dot(s, vec3(G3));
 
-	vec3 e = step(vec3(0.0), x - x.yzx);
-	vec3 i1 = e*(1.0 - e.zxy);
-	vec3 i2 = 1.0 - e.zxy*(1.0 - e);
+    vec3 e = step(vec3(0.0), x - x.yzx);
+    vec3 i1 = e*(1.0 - e.zxy);
+    vec3 i2 = 1.0 - e.zxy*(1.0 - e);
 
-	vec3 x1 = x - i1 + G3;
-	vec3 x2 = x - i2 + 2.0*G3;
-	vec3 x3 = x - 1.0 + 3.0*G3;
+    vec3 x1 = x - i1 + G3;
+    vec3 x2 = x - i2 + 2.0*G3;
+    vec3 x3 = x - 1.0 + 3.0*G3;
 
-	vec4 w, d;
+    vec4 w, d;
 
-	w.x = dot(x, x);
-	w.y = dot(x1, x1);
-	w.z = dot(x2, x2);
-	w.w = dot(x3, x3);
+    w.x = dot(x, x);
+    w.y = dot(x1, x1);
+    w.z = dot(x2, x2);
+    w.w = dot(x3, x3);
 
-	w = max(0.6 - w, 0.0);
+    w = max(0.6 - w, 0.0);
 
-	d.x = dot(random3(s), x);
-	d.y = dot(random3(s + i1), x1);
-	d.z = dot(random3(s + i2), x2);
-	d.w = dot(random3(s + 1.0), x3);
+    d.x = dot(random3(s), x);
+    d.y = dot(random3(s + i1), x1);
+    d.z = dot(random3(s + i2), x2);
+    d.w = dot(random3(s + 1.0), x3);
 
-	w *= w;
-	w *= w;
-	d *= w;
+    w *= w;
+    w *= w;
+    d *= w;
 
-	return dot(d, vec4(52.0));
+    return dot(d, vec4(52.0));
 }
 
 float snoiseFractal(vec3 m) {
-	return   0.5333333* snoise(m)
-				+0.2666667* snoise(2.0*m)
-				+0.1333333* snoise(4.0*m)
-				+0.0666667* snoise(8.0*m);
+    return   0.5333333* snoise(m)
+                +0.2666667* snoise(2.0*m)
+                +0.1333333* snoise(4.0*m)
+                +0.0666667* snoise(8.0*m);
 }
 
 
@@ -883,18 +883,18 @@ float snoiseFractal(vec3 m) {
 
 ```
 vec3 normalNoise(vec2 _st, float _zoom, float _speed){
-	vec2 v1 = _st;
-	vec2 v2 = _st;
-	vec2 v3 = _st;
-	float expon = pow(10.0, _zoom*2.0);
-	v1 /= 1.0*expon;
-	v2 /= 0.62*expon;
-	v3 /= 0.83*expon;
-	float n = time*_speed;
-	float nr = (simplexNoise(vec3(v1, n)) + simplexNoise(vec3(v2, n)) + simplexNoise(vec3(v3, n))) / 6.0 + 0.5;
-	n = time * _speed + 1000.0;
-	float ng = (simplexNoise(vec3(v1, n)) + simplexNoise(vec3(v2, n)) + simplexNoise(vec3(v3, n))) / 6.0 + 0.5;
-	return vec3(nr,ng,0.5);
+    vec2 v1 = _st;
+    vec2 v2 = _st;
+    vec2 v3 = _st;
+    float expon = pow(10.0, _zoom*2.0);
+    v1 /= 1.0*expon;
+    v2 /= 0.62*expon;
+    v3 /= 0.83*expon;
+    float n = time*_speed;
+    float nr = (simplexNoise(vec3(v1, n)) + simplexNoise(vec3(v2, n)) + simplexNoise(vec3(v3, n))) / 6.0 + 0.5;
+    n = time * _speed + 1000.0;
+    float ng = (simplexNoise(vec3(v1, n)) + simplexNoise(vec3(v2, n)) + simplexNoise(vec3(v3, n))) / 6.0 + 0.5;
+    return vec3(nr,ng,0.5);
 }
 ```
 
@@ -907,29 +907,29 @@ vec3 normalNoise(vec2 _st, float _zoom, float _speed){
 
 vec3 hash3( vec2 p ){
     vec3 q = vec3( dot(p,vec2(127.1,311.7)),
-				   dot(p,vec2(269.5,183.3)),
-				   dot(p,vec2(419.2,371.9)) );
-	return fract(sin(q)*43758.5453);
+                   dot(p,vec2(269.5,183.3)),
+                   dot(p,vec2(419.2,371.9)) );
+    return fract(sin(q)*43758.5453);
 }
 
 float iqnoise( in vec2 x, float u, float v ){
     vec2 p = floor(x);
     vec2 f = fract(x);
 
-	float k = 1.0+63.0*pow(1.0-v,4.0);
+    float k = 1.0+63.0*pow(1.0-v,4.0);
 
-	float va = 0.0;
-	float wt = 0.0;
+    float va = 0.0;
+    float wt = 0.0;
     for( int j=-2; j<=2; j++ )
     for( int i=-2; i<=2; i++ )
     {
         vec2 g = vec2( float(i),float(j) );
-		vec3 o = hash3( p + g )*vec3(u,u,1.0);
-		vec2 r = g - f + o.xy;
-		float d = dot(r,r);
-		float ww = pow( 1.0-smoothstep(0.0,1.414,sqrt(d)), k );
-		va += o.z*ww;
-		wt += ww;
+        vec3 o = hash3( p + g )*vec3(u,u,1.0);
+        vec2 r = g - f + o.xy;
+        float d = dot(r,r);
+        float ww = pow( 1.0-smoothstep(0.0,1.414,sqrt(d)), k );
+        va += o.z*ww;
+        wt += ww;
     }
 
     return va/wt;
@@ -952,63 +952,63 @@ bool  inverse				= mod(t,16.0) >= 8.0;
 float distance_type	= mod(t/16.0,4.0);
 
 vec2 hash( vec2 p ){
-	p = vec2( dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));
-	return fract(sin(p)*43758.5453);
+    p = vec2( dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));
+    return fract(sin(p)*43758.5453);
 }
 
 float voronoi( in vec2 x ){
-	vec2 n = floor( x );
-	vec2 f = fract( x );
+    vec2 n = floor( x );
+    vec2 f = fract( x );
 
-	float F1 = 8.0;
-	float F2 = 8.0;
+    float F1 = 8.0;
+    float F2 = 8.0;
 
-	for( int j=-1; j<=1; j++ )
-		for( int i=-1; i<=1; i++ ){
-			vec2 g = vec2(i,j);
-			vec2 o = hash( n + g );
+    for( int j=-1; j<=1; j++ )
+        for( int i=-1; i<=1; i++ ){
+            vec2 g = vec2(i,j);
+            vec2 o = hash( n + g );
 
-			o = 0.5 + 0.41*sin( time + 6.2831*o );
-			vec2 r = g - f + o;
+            o = 0.5 + 0.41*sin( time + 6.2831*o );
+            vec2 r = g - f + o;
 
-		float d = 	distance_type < 1.0 ? dot(r,r)  :				// euclidean^2
-				  	distance_type < 2.0 ? sqrt(dot(r,r)) :			// euclidean
-					distance_type < 3.0 ? abs(r.x) + abs(r.y) :		// manhattan
-					distance_type < 4.0 ? max(abs(r.x), abs(r.y)) :	// chebyshev
-					0.0;
+        float d = 	distance_type < 1.0 ? dot(r,r)  :				// euclidean^2
+                      distance_type < 2.0 ? sqrt(dot(r,r)) :			// euclidean
+                    distance_type < 3.0 ? abs(r.x) + abs(r.y) :		// manhattan
+                    distance_type < 4.0 ? max(abs(r.x), abs(r.y)) :	// chebyshev
+                    0.0;
 
-		if( d<F1 ) {
-			F2 = F1;
-			F1 = d;
-		} else if( d<F2 ) {
-			F2 = d;
-		}
+        if( d<F1 ) {
+            F2 = F1;
+            F1 = d;
+        } else if( d<F2 ) {
+            F2 = d;
+        }
     }
 
-	float c = function < 1.0 ? F1 :
-			  function < 2.0 ? F2 :
-			  function < 3.0 ? F2-F1 :
-			  function < 4.0 ? (F1+F2)/2.0 :
-			  0.0;
+    float c = function < 1.0 ? F1 :
+              function < 2.0 ? F2 :
+              function < 3.0 ? F2-F1 :
+              function < 4.0 ? (F1+F2)/2.0 :
+              0.0;
 
-	if( multiply_by_F1 )	c *= F1;
-	if( inverse )			c = 1.0 - c;
+    if( multiply_by_F1 )	c *= F1;
+    if( inverse )			c = 1.0 - c;
 
     return c;
 }
 
 float fbm( in vec2 p ){
-	float s = 0.0;
-	float m = 0.0;
-	float a = 0.5;
+    float s = 0.0;
+    float m = 0.0;
+    float a = 0.5;
 
-	for( int i=0; i<OCTAVES; i++ ){
-		s += a * voronoi(p);
-		m += a;
-		a *= 0.5;
-		p *= 2.0;
-	}
-	return s/m;
+    for( int i=0; i<OCTAVES; i++ ){
+        s += a * voronoi(p);
+        m += a;
+        a *= 0.5;
+        p *= 2.0;
+    }
+    return s/m;
 }
 
 // Use:
@@ -1023,43 +1023,43 @@ float fbm( in vec2 p ){
 #define NUM_OCTAVES 5
 
 float fbm(float x) {
-	float v = 0.0;
-	float a = 0.5;
-	float shift = float(100);
-	for (int i = 0; i < NUM_OCTAVES; ++i) {
-		v += a * noise(x);
-		x = x * 2.0 + shift;
-		a *= 0.5;
-	}
-	return v;
+    float v = 0.0;
+    float a = 0.5;
+    float shift = float(100);
+    for (int i = 0; i < NUM_OCTAVES; ++i) {
+        v += a * noise(x);
+        x = x * 2.0 + shift;
+        a *= 0.5;
+    }
+    return v;
 }
 
 
 float fbm(vec2 x) {
-	float v = 0.0;
-	float a = 0.5;
-	vec2 shift = vec2(100);
-	// Rotate to reduce axial bias
+    float v = 0.0;
+    float a = 0.5;
+    vec2 shift = vec2(100);
+    // Rotate to reduce axial bias
     mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.50));
-	for (int i = 0; i < NUM_OCTAVES; ++i) {
-		v += a * noise(x);
-		x = rot * x * 2.0 + shift;
-		a *= 0.5;
-	}
-	return v;
+    for (int i = 0; i < NUM_OCTAVES; ++i) {
+        v += a * noise(x);
+        x = rot * x * 2.0 + shift;
+        a *= 0.5;
+    }
+    return v;
 }
 
 
 float fbm(vec3 x) {
-	float v = 0.0;
-	float a = 0.5;
-	vec3 shift = vec3(100);
-	for (int i = 0; i < NUM_OCTAVES; ++i) {
-		v += a * noise(x);
-		x = x * 2.0 + shift;
-		a *= 0.5;
-	}
-	return v;
+    float v = 0.0;
+    float a = 0.5;
+    vec3 shift = vec3(100);
+    for (int i = 0; i < NUM_OCTAVES; ++i) {
+        v += a * noise(x);
+        x = x * 2.0 + shift;
+        a *= 0.5;
+    }
+    return v;
 }
 ```
 

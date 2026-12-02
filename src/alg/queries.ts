@@ -1,8 +1,8 @@
-import { Vec3, v3 } from '../math/Vec3';
+import { type Vec3, v3 } from '../math/Vec3';
 import type { Box } from '../struct/3d/Box';
 import type { Plane } from '../struct/3d/Plane';
 import type { Triangle } from '../struct/3d/Triangle';
-import { type DistanceResult } from './result';
+import type { DistanceResult } from './result';
 
 /** Squared distances are always measured from the returned witnesses. */
 export function distanceResult(

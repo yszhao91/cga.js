@@ -1,48 +1,40 @@
-import { toRadians } from "../../src/math/Math";
-import { Vec3 } from "../../src/math/Vec3";
+import type { Vec3 } from '../../src/math/Vec3';
+import { Ellipsoid } from '../math/ellipsoid';
 
-export const wgs84OneOverRadii = new Vec3(
-    1.0 / 6378137.0,
-    1.0 / 6378137.0,
-    1.0 / 6356752.3142451793
-);
-export const wgs84OneOverRadiiSquared = new Vec3(
-    1.0 / (6378137.0 * 6378137.0),
-    1.0 / (6378137.0 * 6378137.0),
-    1.0 / (6356752.3142451793 * 6356752.3142451793)
-);
-
-/**
- * 地理坐标
- */
+/** Longitude / geodetic latitude in radians; height in meters for WGS84. */
 export class Cartographic {
-    /**
-     * 单位都是弧度
-     * @param longitude  经度
-     * @param latitude 纬度
-     * @param height 海拔
-     */
-    constructor(public longitude: number = 0.0, public latitude: number = 0.0, public height: number = 0.0) {
-
+    constructor(
+        public longitude = 0,
+        public latitude = 0,
+        public height = 0,
+    ) {
+        this.validate();
     }
-
-    static fromRadians(longitude: number = 0.0, latitude: number = 0.0, height: number = 0.0, result?: Cartographic) {
-        if (!result) {
-            return new Cartographic(longitude, latitude, height);
-        }
-        result.longitude = longitude;
-        result.latitude = latitude;
-        result.height = height;
-        return result;
+    validate() {
+        if (
+            ![this.longitude, this.latitude, this.height].every(Number.isFinite) ||
+            Math.abs(this.latitude) > Math.PI / 2
+        )
+            throw new RangeError('Invalid cartographic coordinates');
+        return this;
     }
-
-    static fromDegrees(longitude: number = 0.0, latitude: number = 0.0, height: number = 0.0, result?: Cartographic) {
-        if (!result) {
-            return new Cartographic(longitude, latitude, height);
-        }
-        result.longitude = toRadians(longitude);
-        result.latitude = toRadians(latitude);
-        result.height = height;
-        return result;
+    static fromRadians(longitude = 0, latitude = 0, height = 0, result = new Cartographic()) {
+        const value = new Cartographic(longitude, latitude, height);
+        return Object.assign(result, value);
+    }
+    static fromDegrees(longitude = 0, latitude = 0, height = 0, result?: Cartographic) {
+        return this.fromRadians(
+            (longitude * Math.PI) / 180,
+            (latitude * Math.PI) / 180,
+            height,
+            result,
+        );
+    }
+    static fromGVec3(vec: Vec3, ellipsoid = Ellipsoid.WGS84) {
+        return ellipsoid.cartesianToCartographic(vec);
+    }
+    clone() {
+        return new Cartographic(this.longitude, this.latitude, this.height);
     }
 }
+export { wgs84OneOverRadii, wgs84OneOverRadiiSquared } from '../gis';

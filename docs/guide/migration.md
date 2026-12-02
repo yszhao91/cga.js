@@ -1,5 +1,7 @@
 # 0.1.0 接口迁移
 
+> 此页记录 0.1.0 的历史迁移；当前升级请同时阅读 [0.1.1 迁移](./migration-0.1.1.md)。
+
 包采用原生 ESM/CJS 条件导出，最低 Node.js 22.12；CommonJS 的 require 使用 dist/index.cjs。旧的内部 dist 路径不属于稳定公共入口。开发命令 npm run dev 改用 Vite，文档改用 VitePress/Vue 3。
 
 `0.1.0` 统一了几何结构和查询结果，包含以下行为调整。升级前请核对受影响的调用。

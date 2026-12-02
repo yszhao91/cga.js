@@ -1,11 +1,13 @@
-import { EndType, JoinType } from '../../alg/extrude';
+import { distance as queryGeometryDistance } from '../../alg/query';
+import { EndType, JoinType } from '../data/extrusion';
 import { cleanPolygon, offsetPaths, simplifyPolygon } from '../../alg/planar';
 import { reverseDistance } from '../../alg/queries';
-import { type DistanceResult } from '../../alg/result';
+import type { DistanceResult } from '../../alg/result';
 import { Vec3 } from '../../math/Vec3';
 import { ArrayList } from '../data/ArrayList';
 import type { GeometryKind, GeometryQuery } from './GeometryQuery';
-import { Polygon } from './Polygon';
+import type { Polygon } from './Polygon';
+import { Segment } from './Segment';
 
 export enum ClipType {
     Intersection = 0,
@@ -17,6 +19,36 @@ export enum ClipType {
  *  线段正反原则：右手坐标系中，所在平面为XZ平面，把指向方向看着负Z轴，x正为正方向，x负为负方向
  */
 export class Polyline<T> extends ArrayList<T> implements GeometryQuery<Polyline<T>> {
+    queryCompound(
+        other: GeometryQuery<any>,
+        options: import('../../alg/curved').CurvedQueryOptions = {},
+    ): DistanceResult {
+        const points = this.array as unknown as Vec3[];
+        if (!points.length) throw new RangeError('Cannot query an empty polyline');
+        if (points.length === 1) return queryGeometryDistance(points[0], other, options);
+        let best: DistanceResult | undefined;
+        for (let i = 1; i < points.length; i++) {
+            const result = queryGeometryDistance(
+                new Segment(points[i - 1], points[i]),
+                other,
+                options,
+            );
+            result.parameters[0] = [i - 1, result.parameters[0] as number];
+            if (!best || result.distance < best.distance) best = result;
+        }
+        return best!;
+    }
+    queryDistance(
+        other: import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+        options: import('../../alg/curved').CurvedQueryOptions = {},
+    ): import('../../alg/result').DistanceResult {
+        return queryGeometryDistance(
+            this as unknown as import('../../struct/3d/GeometryQuery').GeometryQuery<any>,
+            other,
+            options,
+        );
+    }
+
     readonly kind: GeometryKind = 'Polyline';
     isCoPlanar: boolean;
     isPolyline: boolean = true;

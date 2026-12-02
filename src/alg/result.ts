@@ -1,8 +1,11 @@
-import { Vec3 } from '../math/Vec3';
+import type { Vec3 } from '../math/Vec3';
 
 export type DistanceParameter = number | number[];
 
 export interface DistanceResult {
+    /** Absolute bound on numerical distance error for iterative curved queries. */
+    errorBound?: number;
+    iterations?: number;
     rayParameter?: number;
     lineParameter?: number;
     closests: [Vec3, Vec3];

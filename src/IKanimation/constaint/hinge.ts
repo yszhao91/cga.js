@@ -1,29 +1,27 @@
-/*
- * @Description  :
- * @Author       : 赵耀圣
- * @QQ           : 549184003
- * @Date         : 2021-03-23 15:38:13
- * @LastEditTime : 2021-03-23 16:05:01
- * @FilePath     : \cga.js\src\IKanimation\constaint\hinge.ts
- */
+import { Vec3 } from '../../math/Vec3';
+import { TypedConstraint } from './constraint';
 
-import { Vec3 } from "src/math/Vec3";
-import { TypedConstraint } from "./constraint";
-
-/**
- * @description :  铰链约束
- * @example     : 
- */
-export class HingeContraint extends TypedConstraint {
-    axis: Vec3 = Vec3.UnitX;
-
-    //旋转的最小角度
-    minAngle: number = -Infinity;
-    //旋转的最大角度
-    maxAngle: number = +Infinity;
-    constructor() {
+export class HingeConstraint extends TypedConstraint {
+    readonly kind = 'hinge';
+    angle = 0;
+    constructor(
+        public axis = new Vec3(1, 0, 0),
+        public minAngle = -Infinity,
+        public maxAngle = Infinity,
+    ) {
         super();
-
-
+    }
+    clampDelta(delta: number) {
+        if (
+            Number.isNaN(this.minAngle) ||
+            Number.isNaN(this.maxAngle) ||
+            this.minAngle > this.maxAngle
+        )
+            throw new RangeError('Invalid hinge limits');
+        const angle = Math.max(this.minAngle, Math.min(this.maxAngle, this.angle + delta));
+        const result = angle - this.angle;
+        this.angle = angle;
+        return result;
     }
 }
+export { HingeConstraint as HingeContraint };

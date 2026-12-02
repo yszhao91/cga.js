@@ -1,10 +1,9 @@
-import { Mat4 } from '../math/Mat4';
+import type { Mat4 } from '../math/Mat4';
 import { delta4 } from '../math/Math';
 import { Quat } from '../math/Quat';
 import { Vec3 } from '../math/Vec3';
 import { Circle } from '../struct/3d/Circle';
 import { Plane } from '../struct/3d/Plane';
-import { Point } from '../struct/3d/Point';
 import { isDefined } from '../utils/types';
 
 const XYZSort = (e1: Vec3, e2: Vec3) => {

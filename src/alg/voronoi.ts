@@ -1,4 +1,4 @@
-import Delaunay from './delaunay';
+import type Delaunay from './delaunay';
 const epsilon = 1e-6;
 
 class Polygon {
