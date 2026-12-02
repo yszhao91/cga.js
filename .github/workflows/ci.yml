@@ -9,11 +9,11 @@ jobs:
         strategy:
             matrix:
                 os: [ubuntu-latest, windows-latest]
-                node: [22, 24]
+                node: [22, 24, 26]
         runs-on: ${{ matrix.os }}
         steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: ${{ matrix.node }}
                   cache: npm
@@ -21,8 +21,10 @@ jobs:
             - run: npm run release:check
             - run: npm run source:check
             - run: npm run typecheck
+            - run: npm run docs:typecheck
             - run: npm run format:check
             - run: npm test
+            - run: npm run demos:check
             - run: npm run docs:build
             - run: npm run build:demo
             - run: npm audit
@@ -30,10 +32,10 @@ jobs:
     browser:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: 24
+                  node-version: 26
                   cache: npm
             - run: npm ci
             - run: npx playwright install --with-deps chromium

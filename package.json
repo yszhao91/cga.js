@@ -1,123 +1,126 @@
 {
-  "name": "@xort/cga",
-  "version": "0.1.1",
-  "description": "Computational geometry algorithms for JavaScript and TypeScript",
-  "main": "./dist/index.cjs",
-  "types": "./dist/index.d.ts",
-  "scripts": {
-    "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "npm run build && node --test",
-    "test:coverage": "npm run build && node --experimental-test-coverage --test",
-    "dev": "vite --host 127.0.0.1",
-    "build:demo": "vite build",
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs",
-    "format": "node scripts/format.mjs --write",
-    "format:check": "node scripts/format.mjs",
-    "prepublishOnly": "npm run release:check -- --complete && npm run verify",
-    "release:check": "node scripts/release-check.mjs",
-    "verify": "npm run release:check && npm run source:check && npm run typecheck && npm run format:check && npm test && npm run docs:build && npm run build:demo && npm run browser:check && npm audit && npm pack --dry-run && npm run package:check",
-    "source:check": "node scripts/source-check.mjs",
-    "browser:check": "node scripts/browser-check.mjs",
-    "package:check": "node scripts/package-check.mjs"
-  },
-  "private": false,
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/yszhao91/cga.js.git"
-  },
-  "author": "Zhao YS",
-  "keywords": [
-    "cga",
-    "cgajs",
-    "cga.js",
-    "计算几何库",
-    "webgl",
-    "threejs",
-    "compute geometry algorithm",
-    "MIT",
-    "开源",
-    "gis"
-  ],
-  "license": "MIT",
-  "dependencies": {
-    "decimal.js": "^10.6.0",
-    "earcut": "^3.0.2",
-    "geographiclib-geodesic": "2.2.0"
-  },
-  "devDependencies": {
-    "@types/earcut": "^3.0.0",
-    "@types/node": "^24.10.0",
-    "@types/three": "0.187.0",
-    "playwright": "1.65.2",
-    "prettier": "3.10.1",
-    "rollup": "4.69.2",
-    "rollup-plugin-dts": "6.5.1",
-    "three": "0.187.0",
-    "typescript": "6.0.3",
-    "vite": "8.4.1",
-    "vitepress": "2.0.0-alpha.21",
-    "vue": "3.5.46"
-  },
-  "module": "./dist/index.js",
-  "unpkg": "./build/@xort_cga.js",
-  "files": [
-    "dist",
-    "build",
-    "readme.md",
-    "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
-  ],
-  "engines": {
-    "node": ">=22.12"
-  },
-  "type": "module",
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
+    "name": "@xort/cga",
+    "version": "0.1.2",
+    "description": "Computational geometry algorithms for JavaScript and TypeScript",
+    "main": "./dist/index.cjs",
+    "types": "./dist/index.d.ts",
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "typecheck": "tsc --noEmit",
+        "test": "npm run build && node --test",
+        "test:coverage": "npm run build && node --experimental-test-coverage --test",
+        "dev": "vite --host 127.0.0.1",
+        "build:demo": "vite build",
+        "docs:dev": "vitepress dev docs",
+        "docs:build": "vitepress build docs && node scripts/docs-manifest.mjs",
+        "docs:preview": "vitepress preview docs",
+        "format": "node scripts/format.mjs --write",
+        "format:check": "node scripts/format.mjs",
+        "prepublishOnly": "npm run release:check -- --complete && npm run verify",
+        "release:check": "node scripts/release-check.mjs",
+        "verify": "npm run release:check && npm run source:check && npm run typecheck && npm run docs:typecheck && npm run format:check && npm test && npm run demos:check && npm run docs:build && npm run build:demo && npm run browser:check && npm audit && npm pack --dry-run && npm run package:check",
+        "source:check": "node scripts/source-check.mjs",
+        "browser:check": "node scripts/browser-check.mjs",
+        "package:check": "node scripts/package-check.mjs",
+        "docs:typecheck": "vue-tsc --noEmit -p docs/tsconfig.json",
+        "demos:check": "node scripts/demo-coverage.mjs",
+        "docs:deploy": "node scripts/deploy-docs.mjs"
     },
-    "./package.json": "./package.json",
-    "./three": {
-      "import": {
-        "types": "./dist/three.d.ts",
-        "default": "./dist/three.js"
-      },
-      "require": {
-        "types": "./dist/three.d.cts",
-        "default": "./dist/three.cjs"
-      }
+    "private": false,
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/yszhao91/cga.js.git"
     },
-    "./shaders": {
-      "import": {
-        "types": "./dist/shaders.d.ts",
-        "default": "./dist/shaders.js"
-      },
-      "require": {
-        "types": "./dist/shaders.d.cts",
-        "default": "./dist/shaders.cjs"
-      }
+    "author": "Zhao YS",
+    "keywords": [
+        "cga",
+        "cgajs",
+        "cga.js",
+        "计算几何库",
+        "webgl",
+        "threejs",
+        "compute geometry algorithm",
+        "MIT",
+        "开源",
+        "gis"
+    ],
+    "license": "MIT",
+    "dependencies": {
+        "decimal.js": "^10.6.0",
+        "geographiclib-geodesic": "2.2.0"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.11",
+        "@types/three": "0.187.0",
+        "@typescript/native": "npm:typescript@7.0.2",
+        "playwright": "1.65.2",
+        "prettier": "3.10.1",
+        "rollup": "4.69.3",
+        "rollup-plugin-dts": "6.5.1",
+        "three": "0.187.0",
+        "typescript": "npm:@typescript/typescript6@6.0.2",
+        "vite": "8.4.1",
+        "vitepress": "2.0.0-alpha.21",
+        "vue": "3.5.46",
+        "vue-tsc": "3.3.14"
+    },
+    "module": "./dist/index.js",
+    "unpkg": "./build/@xort_cga.js",
+    "files": [
+        "dist",
+        "build",
+        "readme.md",
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+    ],
+    "engines": {
+        "node": ">=22.12"
+    },
+    "type": "module",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/index.d.ts",
+                "default": "./dist/index.js"
+            },
+            "require": {
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
+            }
+        },
+        "./package.json": "./package.json",
+        "./three": {
+            "import": {
+                "types": "./dist/three.d.ts",
+                "default": "./dist/three.js"
+            },
+            "require": {
+                "types": "./dist/three.d.cts",
+                "default": "./dist/three.cjs"
+            }
+        },
+        "./shaders": {
+            "import": {
+                "types": "./dist/shaders.d.ts",
+                "default": "./dist/shaders.js"
+            },
+            "require": {
+                "types": "./dist/shaders.d.cts",
+                "default": "./dist/shaders.cjs"
+            }
+        }
+    },
+    "sideEffects": false,
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
+    "peerDependencies": {
+        "three": "^0.187.0"
+    },
+    "peerDependenciesMeta": {
+        "three": {
+            "optional": true
+        }
     }
-  },
-  "sideEffects": false,
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
-  "peerDependencies": {
-    "three": "^0.187.0"
-  },
-  "peerDependenciesMeta": {
-    "three": {
-      "optional": true
-    }
-  }
 }

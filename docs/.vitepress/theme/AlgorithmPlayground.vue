@@ -1,0 +1,468 @@
+<script setup lang="ts">
+import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import SceneView from './SceneView.vue';
+import { demos, categories } from './demos/catalog';
+import { defaults, serializable, type DemoScene, type Parameters } from './demos/model';
+import { execute, exampleCode, releaseUnusedState } from './demos/runtime';
+const props = withDefaults(
+    defineProps<{ initial?: string; geo0?: string; geo1?: string; compact?: boolean }>(),
+    { initial: 'geometry-distance' },
+);
+const id = ref(props.initial),
+    search = ref(''),
+    category = ref('全部'),
+    parameters = ref<Parameters>({});
+const definition = computed(() => demos.find((d) => d.id === id.value) ?? demos[0]);
+const filtered = computed(() =>
+    demos.filter(
+        (d) =>
+            (category.value === '全部' || d.category === category.value) &&
+            [d.title, d.category, ...d.apis]
+                .join(' ')
+                .toLowerCase()
+                .includes(search.value.toLowerCase()),
+    ),
+);
+const scene = shallowRef<DemoScene>({ drawings: [] }),
+    result = ref(''),
+    metrics = ref<Record<string, unknown>>({}),
+    error = ref(''),
+    busy = ref(false),
+    revision = ref(0),
+    rendered = ref(0),
+    copied = ref(false);
+const code = computed(() => exampleCode(definition.value, parameters.value));
+const labels = computed(() =>
+    [
+        ...new Map(
+            scene.value.drawings
+                .filter((d) => d.label)
+                .map((d) => [(d.color ?? '') + d.label, { label: d.label, color: d.color }]),
+        ).values(),
+    ].slice(0, 10),
+);
+let ticket = 0,
+    timer: ReturnType<typeof setInterval> | undefined,
+    mounted = false;
+function reset() {
+    parameters.value = {
+        ...defaults(definition.value),
+        ...(props.geo0 ? { a: props.geo0 } : {}),
+        ...(props.geo1 ? { b: props.geo1 } : {}),
+    };
+}
+async function run() {
+    const current = ++ticket;
+    busy.value = true;
+    error.value = '';
+    try {
+        const state = await execute(definition.value, { ...parameters.value });
+        if (current !== ticket) {
+            releaseUnusedState(state);
+            return;
+        }
+        const next = definition.value.scene(state, parameters.value);
+        for (const d of next.drawings)
+            for (const p of d.points ?? [])
+                if (!p.every(Number.isFinite)) throw new Error('绘制坐标包含非有限值');
+        scene.value = next;
+        result.value = JSON.stringify(serializable(state.result), null, 2);
+        metrics.value = serializable(definition.value.metrics?.(state) ?? {}) as Record<
+            string,
+            unknown
+        >;
+        revision.value++;
+    } catch (e) {
+        if (current === ticket) {
+            error.value = String(e);
+            scene.value = { drawings: [] };
+            result.value = '';
+        }
+    } finally {
+        if (current === ticket) busy.value = false;
+    }
+}
+function choose() {
+    stop();
+    reset();
+    if (!props.compact) history.replaceState(null, '', '#' + id.value);
+}
+function fromHash() {
+    if (props.compact) return;
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (demos.some((d) => d.id === hash)) {
+        id.value = hash;
+        reset();
+    }
+}
+function stop() {
+    if (timer) clearInterval(timer);
+    timer = undefined;
+    playing.value = false;
+}
+const playing = ref(false);
+function animate() {
+    if (timer) {
+        stop();
+        playing.value = false;
+        return;
+    }
+    const control = definition.value.controls.find((c) => !c.options);
+    if (!control) return;
+    playing.value = true;
+    timer = setInterval(() => {
+        const value = Number(parameters.value[control.key]),
+            step = Math.max(control.step ?? 0.1, (control.max! - control.min!) / 80),
+            next =
+                control.min! +
+                Math.round((value + step - control.min!) / (control.step ?? 0.1)) *
+                    (control.step ?? 0.1);
+        parameters.value = {
+            ...parameters.value,
+            [control.key]: next > control.max! ? control.min! : Number(next.toFixed(4)),
+        };
+    }, 140);
+}
+async function copy() {
+    try {
+        await navigator.clipboard.writeText(code.value);
+        copied.value = true;
+        setTimeout(() => (copied.value = false), 1800);
+    } catch {
+        error.value = '浏览器未允许剪贴板访问，请直接选中下方代码复制。';
+    }
+}
+watch(
+    parameters,
+    () => {
+        if (mounted) void run();
+    },
+    { deep: true },
+);
+onMounted(() => {
+    mounted = true;
+    reset();
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+});
+onBeforeUnmount(() => {
+    mounted = false;
+    ticket++;
+    stop();
+    window.removeEventListener('hashchange', fromHash);
+});
+defineExpose({ run });
+</script>
+<template>
+    <section
+        class="algorithm-playground"
+        :data-case="definition.id"
+        :data-revision="revision"
+        :data-rendered="rendered"
+        :data-busy="busy"
+        :data-error="error"
+    >
+        <div v-if="!compact" class="gallery-filter">
+            <label
+                >搜索算法<input
+                    v-model="search"
+                    type="search"
+                    placeholder="名称、API 或模块" /></label
+            ><label
+                >分类<select v-model="category">
+                    <option>全部</option>
+                    <option v-for="item in categories" :key="item">{{ item }}</option>
+                </select></label
+            ><span>{{ filtered.length }} / {{ demos.length }} 个示例</span>
+        </div>
+        <label v-if="!compact" class="case-picker"
+            >选择示例<select v-model="id" data-testid="case-select" @change="choose">
+                <optgroup v-for="group in categories" :key="group" :label="group">
+                    <option
+                        v-for="demo in filtered.filter((d) => d.category === group)"
+                        :key="demo.id"
+                        :value="demo.id"
+                    >
+                        {{ demo.title }}
+                    </option>
+                </optgroup>
+            </select></label
+        >
+        <h3 class="demo-title">{{ definition.title }}</h3>
+        <p class="demo-description">{{ definition.description }}</p>
+        <div class="parameter-grid">
+            <label v-for="control in definition.controls" :key="control.key" class="parameter"
+                ><span>{{ control.label }}</span
+                ><select
+                    v-if="control.options"
+                    v-model="parameters[control.key]"
+                    :data-control="control.key"
+                >
+                    <option
+                        v-for="option in control.options"
+                        :key="option.value"
+                        :value="option.value"
+                    >
+                        {{ option.label }}
+                    </option></select
+                ><template v-else
+                    ><input
+                        v-model.number="parameters[control.key]"
+                        type="range"
+                        :min="control.min"
+                        :max="control.max"
+                        :step="control.step"
+                        :data-control="control.key" /><input
+                        v-model.number="parameters[control.key]"
+                        class="number-input"
+                        type="number"
+                        :aria-label="control.label"
+                        :min="control.min"
+                        :max="control.max"
+                        :step="control.step"
+                        @change="
+                            parameters[control.key] = Math.min(
+                                control.max!,
+                                Math.max(control.min!, Number(parameters[control.key])),
+                            )
+                        " /></template
+            ></label>
+        </div>
+        <div class="demo-actions">
+            <button
+                type="button"
+                data-testid="reset"
+                @click="
+                    stop();
+                    playing = false;
+                    reset();
+                "
+            >
+                重置参数</button
+            ><button type="button" @click="animate">{{ playing ? '停止变化' : '自动变化' }}</button
+            ><span aria-live="polite">{{ busy ? '计算中…' : error ? '运行失败' : '已计算' }}</span>
+        </div>
+        <p v-if="error" role="alert" class="demo-error">{{ error }}</p>
+        <SceneView
+            :scene="scene"
+            :revision="revision"
+            :case-id="definition.id"
+            @rendered="rendered = $event"
+            @error="error = $event"
+        />
+        <div class="demo-legend">
+            <span v-for="label in labels" :key="String(label.color) + label.label"
+                ><i :style="{ background: label.color }" />{{ label.label }}</span
+            >
+        </div>
+        <dl v-if="Object.keys(metrics).length" class="demo-metrics">
+            <template v-for="(value, key) in metrics" :key="key"
+                ><div>
+                    <dt>{{ key }}</dt>
+                    <dd>{{ typeof value === 'number' ? Number(value.toPrecision(7)) : value }}</dd>
+                </div></template
+            >
+        </dl>
+        <details class="demo-output">
+            <summary>查看完整计算结果</summary>
+            <pre data-testid="result">{{ result }}</pre>
+        </details>
+        <details class="demo-code">
+            <summary>查看可复制的运行代码</summary>
+            <button type="button" @click="copy">{{ copied ? '已复制' : '复制代码' }}</button>
+            <pre data-testid="code"><code>{{code}}</code></pre>
+        </details>
+        <p class="api-tags">
+            使用 API：<code v-for="api in definition.apis" :key="api">{{ api }}</code>
+        </p>
+    </section>
+</template>
+<style scoped>
+.algorithm-playground {
+    margin: 24px 0;
+    padding: 22px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 16px;
+    background: var(--vp-c-bg-soft);
+}
+.gallery-filter {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.gallery-filter label {
+    flex: 1;
+    min-width: 130px;
+}
+.gallery-filter span {
+    font-size: 12px;
+    color: var(--vp-c-text-2);
+    padding-bottom: 6px;
+}
+.algorithm-playground input:not([type='range']),
+.algorithm-playground select {
+    background: var(--vp-c-bg);
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 6px;
+    padding: 6px 8px;
+    max-width: 100%;
+    color: var(--vp-c-text-1);
+}
+.gallery-filter input,
+.gallery-filter select,
+.case-picker select {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+}
+.case-picker {
+    display: block;
+    margin-top: 16px;
+}
+.demo-title {
+    margin: 24px 0 8px !important;
+    border: 0 !important;
+    padding: 0 !important;
+}
+.demo-description {
+    font-size: 14px;
+    color: var(--vp-c-text-2);
+    line-height: 1.75;
+}
+.parameter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+.parameter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+.parameter > span {
+    width: 100%;
+    font-weight: 600;
+}
+.parameter input[type='range'] {
+    min-width: 70px;
+    flex: 1;
+    accent-color: #6366f1;
+}
+.number-input {
+    width: 70px;
+}
+.parameter select {
+    width: 100%;
+}
+.demo-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    font-size: 12px;
+}
+.demo-actions button,
+.demo-code button {
+    border: 1px solid var(--vp-c-divider);
+    background: var(--vp-c-bg);
+    padding: 5px 12px;
+    border-radius: 6px;
+}
+.demo-actions span {
+    margin-left: auto;
+    color: var(--vp-c-text-2);
+}
+.demo-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 12px;
+    overflow-wrap: anywhere;
+}
+.demo-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 10px 0;
+    font-size: 11px;
+}
+.demo-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.demo-legend i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.demo-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0;
+}
+.demo-metrics > div {
+    background: var(--vp-c-bg);
+    padding: 8px 12px;
+    min-width: 95px;
+    border-radius: 8px;
+}
+.demo-metrics dt {
+    font-size: 11px;
+    color: var(--vp-c-text-2);
+}
+.demo-metrics dd {
+    margin: 3px 0 0;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+.demo-output,
+.demo-code {
+    border-top: 1px solid var(--vp-c-divider);
+    padding-top: 10px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+.demo-output pre,
+.demo-code pre {
+    white-space: pre;
+    overflow: auto;
+    max-height: 420px;
+    font-size: 12px;
+    background: var(--vp-c-bg);
+    padding: 12px;
+    border-radius: 6px;
+    line-height: 1.7;
+}
+.demo-code button {
+    float: right;
+    margin-top: 5px;
+}
+.api-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--vp-c-text-2);
+}
+@media (max-width: 600px) {
+    .algorithm-playground {
+        padding: 12px;
+    }
+    .parameter-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .parameter input[type='range'] {
+        width: 50%;
+        min-width: 20px;
+    }
+    .number-input {
+        width: 58px;
+    }
+}
+</style>

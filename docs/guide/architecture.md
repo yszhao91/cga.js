@@ -1,6 +1,6 @@
 # 架构与工程约定
 
-本轮 0.1.1 包含主库及全部实验模块。源码、文档、发行格式和浏览器行为共同验收，进度见[缺口清单](./gaps.md)。
+本轮 0.1.2 包含主库及全部实验模块。源码、文档、发行格式和浏览器行为共同验收，进度见[缺口清单](./gaps.md)。
 
 | 层 | 职责 |
 | --- | --- |
@@ -24,10 +24,12 @@
 
 高精度、CSG、IK、GIS 通过主入口命名空间导出，避免不同领域的 Plane、Polygon、BSP、Rectangle 名称冲突。Three.js 通过独立子路径和可选 peer dependency 提供；导入主包不加载 Three.js。浏览器查看器没有导入时创建 DOM 的副作用，动画、事件与 GPU 资源具有显式生命周期。
 
-所有 `src/**/*.ts` 和 `src-gis/**/*.ts` 纳入严格 TypeScript 检查。`source:check` 检查遗漏文件和空方法。ES2022 源码由 Vite 8 构建 ESM/CJS/UMD，TypeScript 6 和 Rollup 4 汇总各入口声明。历史路径通过适配或转发复用同一实现。
+所有 `src/**/*.ts` 和 `src-gis/**/*.ts` 纳入严格 TypeScript 检查。`source:check` 检查遗漏文件和空方法。ES2022 源码由 Vite 8 构建 ESM/CJS/UMD，TypeScript 7 和 Rollup 4 汇总各入口声明。历史路径通过适配或转发复用同一实现。
 
 测试包括解析解、随机穷举对照、输入不变性、退化行为、网格面积/体积、CSG 体积、约束骨长、GIS 反算、真实 HTTP 和 Worker、ESM/CJS、浏览器材质和 15 组 GLSL 编译。浏览器还读回 GPU 距离计算像素并验证清理行为。
 
-CI 的库验证覆盖 Linux/Windows 和 Node.js 22/24；浏览器任务运行 Chromium。文档使用锁定的 VitePress 2 alpha、Vue 3，构建与交互均检查。依赖版本以 lockfile 固定，审核快照不能替代后续 `npm audit`。
+CI 的库验证覆盖 Linux/Windows 和 Node.js 22/24/26；浏览器任务运行 Chromium。文档使用锁定的 VitePress 2 alpha、Vue 3，构建与交互均检查。依赖版本以 lockfile 固定，审核快照不能替代后续 `npm audit`。
 
 每轮先同步版本规划、README、CHANGELOG、迁移、API 和验收表，再提交。规则与百进制递增见[发布指南](./releasing.md)。
+
+全部可操作案例见[算法交互示例](./playground.md)和[公开入口覆盖表](./demo-coverage.md)。本轮内核范围与复杂度见[自有多边形内核](./polygon-kernels.md)。

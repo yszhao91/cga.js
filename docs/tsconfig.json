@@ -1,0 +1,1 @@
+{"extends":"../tsconfig.json","compilerOptions":{"noEmit":true,"emitDeclarationOnly":false,"types":["vite/client"],"strict":true},"include":[".vitepress/**/*.ts",".vitepress/**/*.vue","../src/**/*.ts","../src-gis/**/*.ts"]}

@@ -60,7 +60,7 @@ try {
     execFileSync(
         process.execPath,
         [
-            path.join(root, 'node_modules/typescript/bin/tsc'),
+            path.join(root, 'node_modules/@typescript/native/bin/tsc'),
             '--noEmit',
             '--strict',
             '--skipLibCheck',

@@ -152,7 +152,7 @@ export function randFloat(low: number, high: number) {
 }
 
 export function isPowerOfTwo(value: number) {
-    return (value & (value - 1)) === 0 && value !== 0;
+    return Number.isSafeInteger(value) && value > 0 && 2 ** Math.round(Math.log2(value)) === value;
 }
 
 export function ceilPowerOfTwo(value: number) {
@@ -176,23 +176,20 @@ export function ToDegrees(radians: number) {
  * @param {Object} obj 数字或者向量
  * @param {*} fractionDigits
  */
+export function toFixed(obj: number, fractionDigits?: number): number;
+export function toFixed<T extends { x?: number; y?: number; z?: number; w?: number }>(
+    obj: T,
+    fractionDigits?: number,
+): T;
 export function toFixed(
-    obj: {
-        toFixed: (arg0: any) => string;
-        x: number | undefined;
-        y: number | undefined;
-        z: number | undefined;
-    },
-    fractionDigits: number | undefined,
+    obj: number | { x?: number; y?: number; z?: number; w?: number },
+    fractionDigits = 4,
 ) {
-    if (obj instanceof Number) return parseFloat(obj.toFixed(fractionDigits));
-    else {
-        if (obj.x !== undefined) obj.x = parseFloat(obj.x.toFixed(fractionDigits));
-
-        if (obj.y !== undefined) obj.y = parseFloat(obj.y.toFixed(fractionDigits));
-
-        if (obj.z !== undefined) obj.z = parseFloat(obj.z.toFixed(fractionDigits));
-    }
+    if (!Number.isInteger(fractionDigits) || fractionDigits < 0 || fractionDigits > 100)
+        throw new RangeError('fractionDigits must be an integer in [0, 100]');
+    if (typeof obj === 'number') return Number(obj.toFixed(fractionDigits));
+    for (const key of ['x', 'y', 'z', 'w'] as const)
+        if (typeof obj[key] === 'number') obj[key] = Number(obj[key]!.toFixed(fractionDigits));
     return obj;
 }
 
@@ -201,10 +198,11 @@ export function toFixed(
  * @param {Array} array
  * @param {Number} precision
  */
-export function toFixedAry(array: Array<any>, precision: number = delta4) {
+export function toFixedAry(array: Array<any>, precision = 4) {
     for (let i = 0; i < array.length; i++) {
         const e = array[i];
-        if (e instanceof Array) toFixedAry(e);
+        if (e instanceof Array) toFixedAry(e, precision);
         else array[i] = toFixed(e, precision);
     }
+    return array;
 }

@@ -19,12 +19,14 @@ export class Polygon<T> extends Polyline<T> {
         if (!indices.length) throw new RangeError('Polygon needs a nondegenerate contour');
         let best: DistanceResult | undefined;
         for (let i = 0; i < indices.length; i += 3) {
-            const result = distance(
-                new Triangle(points[indices[i]], points[indices[i + 1]], points[indices[i + 2]]),
-                other,
-                options,
+            const triangle = new Triangle(
+                points[indices[i]],
+                points[indices[i + 1]],
+                points[indices[i + 2]],
             );
-            result.parameters[0] = [i / 3, ...(result.parameters[0] as number[])];
+            const result = distance(triangle, other, options);
+            const weights = result.closests[0].distanceTriangle(triangle).triangleParameters!;
+            result.parameters[0] = [i / 3, ...weights];
             if (!best || result.distance < best.distance) best = result;
         }
         return best!;

@@ -40,7 +40,11 @@ test('ES module has usable named exports', async (t) => {
 test('public TypeScript interface compiles without source aliases', () => {
     execFileSync(
         process.execPath,
-        [require.resolve('typescript/bin/tsc'), '-p', path.join(__dirname, 'tsconfig.json')],
+        [
+            path.join(path.dirname(require.resolve('@typescript/native/package.json')), 'bin/tsc'),
+            '-p',
+            path.join(__dirname, 'tsconfig.json'),
+        ],
         { stdio: 'pipe' },
     );
 });

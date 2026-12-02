@@ -2,11 +2,17 @@
 
 JavaScript / TypeScript 计算几何库：统一几何查询、最近点与参数、平面和实体布尔、剖分、点云、路径、网格、GIS 和逆运动学。核心计算可在 Node.js 和浏览器运行，不要求 DOM、Three.js 或 WebGL。
 
-[文档](https://yszhao91.github.io/cga.js/) · [API](docs/guide/api.md) · [模块指南](docs/guide/experimental.md) · [0.1.1 迁移](docs/guide/migration-0.1.1.md) · [缺口验收](docs/guide/gaps.md) · [贡献](CONTRIBUTING.md)
+[文档](https://yszhao91.github.io/cga.js/) · [API](docs/guide/api.md) · [模块指南](docs/guide/experimental.md) · [0.1.2 迁移](docs/guide/migration-0.1.2.md) · [缺口验收](docs/guide/gaps.md) · [贡献](CONTRIBUTING.md)
 
 <!-- release-status:start -->
-当前 npm 版本及 latest 为 **0.1.1**，已发布并从官方源安装验证。对应源码标签为 **v0.1.1**；完整核验见[版本状态](docs/release-status.md)。
+当前已发布版本为 **0.1.1**；本轮开发计划为 **0.1.2**，升级工具链，移除 Earcut / 旧 Clipper，使用自有 TypeScript 内核，并修复线上文档部署。进度见[缺口清单](docs/guide/gaps.md)与[版本状态](docs/release-status.md)。
 <!-- release-status:end -->
+
+## 可操作算法示例
+
+[进入示例库](https://yszhao91.github.io/cga.js/guide/playground.html) · [完整覆盖清单](docs/guide/demo-coverage.md) · [自有内核说明](docs/guide/polygon-kernels.md) · [升级记录](docs/guide/upgrades-0.1.2.md)
+
+88 个案例覆盖几何查询、平面布尔、带孔剖分、点云、曲线、网格、空间树、高精度 CSG、IK、GIS 和 GLSL。展示代码与实际执行代码相同；参数修改、画面像素变化和全部 225 个几何组合均纳入浏览器回归。覆盖统计按公开入口和算法族计数，类型、常量及全部重载不单独计数。
 
 ## 安装与使用
 
@@ -52,8 +58,8 @@ CommonJS 使用 `const { v3, distance } = require('@xort/cga')`。浏览器直�
 | 距离与最近点 | `distance / queryDistance / intersects`；线性、退化、平行、共面、圆弧和圆盘组合 |
 | 曲线求解 | 线性对象到圆弧的四次多项式候选；弧段自适应界；圆盘凸距离 GJK；迭代结果附 `errorBound` |
 | 切割网格 | `Plane.splitGeometry(..., { cap: true })`、`splitPlaneGeometry`；属性插值、多轮廓与孔洞封口 |
-| 平面多边形 | 包含、清理、偏移、交/并/差/异或；Clipper 整数缩放精度可配置 |
-| 剖分与点云 | Earcut、Delaunay/Voronoi、共面凸包、`convexHull3D`、三维最近点对 `O(n log n)` |
+| 平面多边形 | 包含、清理、偏移、交/并/差/异或；自有 TypeScript 内核，局部量化精度可配置 |
+| 剖分与点云 | 自有带孔耳切剖分、Delaunay/Voronoi、共面凸包、`convexHull3D`、三维最近点对 `O(n log n)` |
 | 路径与挤压 | 路径里程/采样/变换刷新、Catmull–Rom、平行移动标架、转角、端盖、孔洞、UV 与法线 |
 | 空间结构 | BTree、KdTree、QuadTree、BSP 平面划分、PolyTree 外轮廓/孔洞/岛屿层次 |
 | 高精度与实体布尔 | `HVec3`、`Robust.Vec / Plane`、`CSG.BSP` 的并/交/差 |

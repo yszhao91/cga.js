@@ -24,7 +24,8 @@ const _vec31 = new Vec3();
 const _vec41 = new Vec4();
 
 const ckeckVec = (vs: any, component: number) => {
-    if (vs.length % component !== 0) throw '向量组件数量不一样';
+    if (!Number.isInteger(component) || component < 1 || vs.length % component !== 0)
+        throw new RangeError('Invalid vector component count');
 };
 /**
  * 矢量几何操作，数字数组/矢量数组，常用工具集合
@@ -39,7 +40,7 @@ export class vecs {
     static uniqueNeighborVecs(vs: Array<Vec3>, delta: number = delta4) {
         for (let i = 0; i < vs.length - 1; i++) {
             const lenSq = vs[i].distanceTo(vs[i + 1]);
-            if (lenSq < delta) vs.splice(i, 1);
+            if (lenSq < delta) vs.splice(i--, 1);
         }
 
         return vs;
@@ -68,7 +69,7 @@ export class vecs {
      * @returns
      */
     static min(array: ArrayLike<number>) {
-        if (array.length === 0) return -Infinity;
+        if (array.length === 0) return Infinity;
 
         var min = array[0];
 
@@ -83,8 +84,9 @@ export class vecs {
      * 去除相邻没有重复点
      */
     static uniqueNeighbor(vs: number[], component: number = 3, delta: number = delta4) {
+        ckeckVec(vs, component);
         for (let i = 0; i < vs.length; i += component) {
-            for (let j = i + 3; j < vs.length;) {
+            for (let j = i + component; j < vs.length;) {
                 let lensq = 0;
                 for (let c = 0; c < component; c++) {
                     lensq += (vs[i + c] - vs[j + c]) * (vs[i + c] - vs[j + c]);
@@ -105,8 +107,9 @@ export class vecs {
      * @returns 无重复向量数组
      */
     static unique(vs: number[], component: number = 3) {
+        ckeckVec(vs, component);
         for (let i = 0; i < vs.length; i += component) {
-            for (let j = i + 3; j < vs.length;) {
+            for (let j = i + component; j < vs.length;) {
                 let lensq = 0;
                 for (let c = 0; c < component; c++) {
                     lensq += (vs[i + c] - vs[j + c]) * (vs[i + c] - vs[j + c]);
@@ -202,7 +205,7 @@ export class vecs {
 
         let res: number[] = [];
         for (let i = 0; i < len; i++) {
-            res[i] = res[len + i] + res[i];
+            res[i] = vecs[len + i] + vecs[i];
         }
 
         return res;
@@ -229,7 +232,7 @@ export class vecs {
 
         let res: number[] = [];
         for (let i = 0; i < len; i++) {
-            res[i] = res[i] - res[len + i];
+            res[i] = vecs[i] - vecs[len + i];
         }
 
         return res;
@@ -255,7 +258,7 @@ export class vecs {
 
         let res: number[] = [];
         for (let i = 0; i < len; i++) {
-            res[i] = res[i] * res[len + i];
+            res[i] = vecs[i] * vecs[len + i];
         }
 
         return res;
@@ -269,7 +272,10 @@ export class vecs {
      * @returns
      */
     static getVecAt(vecs: number[], i: number, component: number = 3): number[] {
-        return [vecs[3 * i], vecs[3 * i + 1], vecs[3 * i + 2]];
+        ckeckVec(vecs, component);
+        if (!Number.isInteger(i) || i < 0 || i >= vecs.length / component)
+            throw new RangeError('Vector index out of range');
+        return vecs.slice(component * i, component * (i + 1));
     }
 
     /**
@@ -279,7 +285,10 @@ export class vecs {
      * @param vec
      */
     static insertAt(vecs: number[], i: number, ...vec: number[]) {
-        vecs.splice(i * vecs.length, 0, ...vecs);
+        ckeckVec(vecs, vec.length);
+        if (!Number.isInteger(i) || i < 0 || i > vecs.length / vec.length)
+            throw new RangeError('Vector index out of range');
+        vecs.splice(i * vec.length, 0, ...vec);
     }
 
     //
@@ -307,8 +316,8 @@ export class vecs {
                 for (let i = 0; i < shape.length; i += component) {
                     const ptx: number = shape[i] as any;
                     const pty: number = shape[(i + 1) % shape.length] as any;
-                    const ptnextx = shape[(i + 3) % shape.length] as any;
-                    const ptnexty = shape[(i + 4) % shape.length] as any;
+                    const ptnextx = shape[(i + component) % shape.length] as any;
+                    const ptnexty = shape[(i + component + 1) % shape.length] as any;
                     d += -0.5 * (ptnexty + pty) * (ptnextx - ptx);
                 }
             }
@@ -326,60 +335,24 @@ export class vecs {
         vectors: Array<Vec4 | Vec3 | Vec2 | any> | any,
         comSort?: string,
     ): number[] {
-        if (!(vectors instanceof Array)) {
-            console.error('传入参数必须是数组');
-            return [];
-        }
-
-        var numbers: number[] = [];
-        if (!comSort) {
-            if (
-                vectors[0].x !== undefined &&
-                vectors[0].y !== undefined &&
-                vectors[0].z !== undefined &&
-                vectors[0].w !== undefined
-            ) {
-                comSort = !comSort ? 'xyzw' : comSort;
-                for (var i = 0; i < vectors.length; i++) {
-                    for (let j = 0; j < comSort.length; j++) {
-                        numbers.push(vectors[i][comSort[j]]);
-                    }
+        if (!Array.isArray(vectors)) throw new TypeError('Expected an array of vectors');
+        const output: number[] = [];
+        const visit = (values: any[]) => {
+            for (const p of values) {
+                if (Array.isArray(p)) {
+                    visit(p);
+                    continue;
+                }
+                const axes = comSort ?? ('w' in p ? 'xyzw' : 'z' in p ? 'xyz' : 'xy');
+                for (const axis of axes) {
+                    if (!'xyzw'.includes(axis) || typeof p[axis] !== 'number')
+                        throw new TypeError('Invalid vector component');
+                    output.push(p[axis]);
                 }
             }
-            if (
-                vectors[0].x !== undefined &&
-                vectors[0].y !== undefined &&
-                vectors[0].z !== undefined
-            ) {
-                comSort = !comSort ? 'xyz' : comSort;
-                for (var i = 0; i < vectors.length; i++) {
-                    for (let j = 0; j < comSort.length; j++) {
-                        numbers.push(vectors[i][comSort[j]]);
-                    }
-                }
-            } else if (vectors[0].x !== undefined && vectors[0].y !== undefined) {
-                comSort = !comSort ? 'xy' : comSort;
-                for (var i = 0; i < vectors.length; i++) {
-                    for (let j = 0; j < comSort.length; j++) {
-                        numbers.push(vectors[i][comSort[j]]);
-                    }
-                }
-            } else if (vectors[0] instanceof Array) {
-                for (var i = 0; i < vectors.length; i++) {
-                    numbers = numbers.concat(vecs.verctorToNumbers(vectors[i]));
-                }
-            } else {
-                console.error('数组内部的元素不是向量');
-            }
-        } else {
-            for (var i = 0; i < vectors.length; i++) {
-                for (let j = 0; j < comSort.length; j++) {
-                    numbers.push(vectors[i][comSort[j]]);
-                }
-            }
-        }
-
-        return numbers;
+        };
+        visit(vectors);
+        return output;
     }
 
     static vec(component: number = 3) {
@@ -397,6 +370,7 @@ export class vecs {
      * @returns
      */
     static numbersToVecs(vss: TypedArrayLike, component: number = 3): Vec2[] | Vec3[] | Vec4[] {
+        ckeckVec(vss, component);
         const result: any = [];
 
         for (let i = 0, length = vss.length; i < length; i += component) {
@@ -409,28 +383,33 @@ export class vecs {
     }
 
     static applyQuat(vss: TypedArrayLike, quat: Quat, component: number = 3) {
-        let vec;
-        if (component === 3) vec = _vec31;
-        else if (component === 2) vec = _vec21;
-        else if (component === 4) vec = _vec41;
-
+        ckeckVec(vss, component);
+        if (![2, 3, 4].includes(component)) throw new RangeError('Expected 2, 3 or 4 components');
         for (let i = 0; i < vss.length; i += component) {
-            (vec as any).fromArray(vss, i).applyQuat(quat).toArray(vss, i);
+            _vec31.set(vss[i], vss[i + 1], component === 2 ? 0 : vss[i + 2]).applyQuat(quat);
+            vss[i] = _vec31.x;
+            vss[i + 1] = _vec31.y;
+            if (component > 2) vss[i + 2] = _vec31.z;
         }
     }
 
     static applyMat4(vss: TypedArrayLike, mat: Mat4, component: number = 3) {
-        let vec;
-        if (component === 3) vec = _vec31;
-        else if (component === 2) vec = _vec21;
-        else if (component === 4) vec = _vec41;
-
+        ckeckVec(vss, component);
+        if (![2, 3, 4].includes(component)) throw new RangeError('Expected 2, 3 or 4 components');
         for (let i = 0; i < vss.length; i += component) {
-            (vec as Vec3).fromArray(vss, i).applyMat4(mat).toArray(vss, i);
+            if (component === 4) _vec41.fromArray(vss, i).applyMat4(mat).toArray(vss, i);
+            else {
+                _vec31.set(vss[i], vss[i + 1], component === 2 ? 0 : vss[i + 2]).applyMat4(mat);
+                vss[i] = _vec31.x;
+                vss[i + 1] = _vec31.y;
+                if (component === 3) vss[i + 2] = _vec31.z;
+            }
         }
     }
 
     static translate(vss: TypedArrayLike, distance: number[], component = 3) {
+        ckeckVec(vss, component);
+        if (distance.length !== component) throw new RangeError('Translation component mismatch');
         for (let i = 0; i < vss.length; i += component) {
             for (let j = 0; j < component; j++) {
                 vss[i + j] += distance[j];
@@ -443,6 +422,8 @@ export class vecs {
     }
 
     static scale(vss: TypedArrayLike, _scale: number[], component = 3) {
+        ckeckVec(vss, component);
+        if (_scale.length !== component) throw new RangeError('Scale component mismatch');
         for (let i = 0; i < vss.length; i += component) {
             for (let j = 0; j < component; j++) {
                 vss[i + j] *= _scale[j];

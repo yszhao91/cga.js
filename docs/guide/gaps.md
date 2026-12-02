@@ -1,24 +1,16 @@
-# 0.1.1 全仓库缺口验收
+# 0.1.2 缺口验收
 
-范围包含主库、GIS、IK、高精度 CSG、旧渲染、挤压、集合及 GLSL 实验。全部实现与定向验证已完成，整套 verify、complete 检查、远端 CI 和官方 npm 安装均已通过。0.1.1 已发布，详见[版本状态](../release-status.md)。
+实现与本地验收已完成；提交、CI、线上部署和 npm 发布回执另见[版本状态](../release-status.md)。0.1.1 历史验收保留在[历史记录](./gaps-0.1.1.md)。
 
-| 编号 | 验收范围 | 证据 | 状态 |
-| --- | --- | --- | --- |
-| release | 百进制版本规划、文档同步、提交与发布门禁 | [scripts/release-model.mjs](https://github.com/yszhao91/cga.js/blob/master/scripts/release-model.mjs)、[scripts/release-check.mjs](https://github.com/yszhao91/cga.js/blob/master/scripts/release-check.mjs)、[tests/release.test.mjs](https://github.com/yszhao91/cga.js/blob/master/tests/release.test.mjs)、[docs/guide/releasing.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/releasing.md) | 已完成 |
-| curved | 圆圈、圆盘与其余几何体的距离与求交覆盖 | [src/alg/curved.ts](https://github.com/yszhao91/cga.js/blob/master/src/alg/curved.ts)、[tests/curved.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/curved.test.cjs)、[tests/coverage-matrix.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/coverage-matrix.test.cjs)、[docs/guide/api.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/api.md) | 已完成 |
-| mesh | 网格元数据、平面切割扩展与封口 | [src/alg/mesh-split.ts](https://github.com/yszhao91/cga.js/blob/master/src/alg/mesh-split.ts)、[src/extends/split.ts](https://github.com/yszhao91/cga.js/blob/master/src/extends/split.ts)、[tests/mesh-trees.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/mesh-trees.test.cjs)、[docs/guide/meshes.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/meshes.md) | 已完成 |
-| pointcloud | 三维凸包、最近点对与退化数值行为 | [src/alg/pointcloud.ts](https://github.com/yszhao91/cga.js/blob/master/src/alg/pointcloud.ts)、[tests/path-hull.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/path-hull.test.cjs)、[docs/guide/api.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/api.md) | 已完成 |
-| path | 路径、曲线与变换后的派生数据 | [src/alg/curve.ts](https://github.com/yszhao91/cga.js/blob/master/src/alg/curve.ts)、[src/struct/3d/Path.ts](https://github.com/yszhao91/cga.js/blob/master/src/struct/3d/Path.ts)、[tests/path-hull.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/path-hull.test.cjs)、[docs/guide/meshes.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/meshes.md) | 已完成 |
-| trees | BSP 与多边形层次树的实际几何行为 | [src/struct/bsp.ts](https://github.com/yszhao91/cga.js/blob/master/src/struct/bsp.ts)、[src/struct/polyTree.ts](https://github.com/yszhao91/cga.js/blob/master/src/struct/polyTree.ts)、[tests/mesh-trees.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/mesh-trees.test.cjs)、[docs/guide/architecture.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/architecture.md) | 已完成 |
-| robust | 高精度向量与平面、HVec3 一致性 | [src/math/HVec3.ts](https://github.com/yszhao91/cga.js/blob/master/src/math/HVec3.ts)、[src/robust/plane.ts](https://github.com/yszhao91/cga.js/blob/master/src/robust/plane.ts)、[tests/precision-csg.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/precision-csg.test.cjs)、[docs/guide/experimental.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/experimental.md) | 已完成 |
-| csg | 高精度 CSG 分割、并集、交集与差集 | [src/csg/bsp.ts](https://github.com/yszhao91/cga.js/blob/master/src/csg/bsp.ts)、[tests/precision-csg.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/precision-csg.test.cjs)、[docs/guide/experimental.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/experimental.md) | 已完成 |
-| ik | 骨骼、关节、约束与 CCD 求解 | [src/IKanimation/CCDSolver.ts](https://github.com/yszhao91/cga.js/blob/master/src/IKanimation/CCDSolver.ts)、[tests/ik.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/ik.test.cjs)、[docs/guide/experimental.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/experimental.md) | 已完成 |
-| gis-math | GIS 坐标、椭球、测地线与瓦片数学 | [src-gis/math/ellipsoid.ts](https://github.com/yszhao91/cga.js/blob/master/src-gis/math/ellipsoid.ts)、[src-gis/core/EllipsoidGeodesic.ts](https://github.com/yszhao91/cga.js/blob/master/src-gis/core/EllipsoidGeodesic.ts)、[tests/gis-math.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/gis-math.test.cjs)、[docs/guide/experimental.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/experimental.md) | 已完成 |
-| gis-runtime | 影像、地形、任务、四叉树与 Globe 接口 | [src-gis/core/TaskProcessor.ts](https://github.com/yszhao91/cga.js/blob/master/src-gis/core/TaskProcessor.ts)、[src-gis/scene/Globe.ts](https://github.com/yszhao91/cga.js/blob/master/src-gis/scene/Globe.ts)、[tests/gis-runtime.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/gis-runtime.test.cjs)、[docs/guide/experimental.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/experimental.md) | 已完成 |
-| legacy | Three.js 可选适配器、Shape、旧挤压与集合实验 | [src/three.ts](https://github.com/yszhao91/cga.js/blob/master/src/three.ts)、[src/alg/extrude.ts](https://github.com/yszhao91/cga.js/blob/master/src/alg/extrude.ts)、[tests/extrusion-three.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/extrusion-three.test.cjs)、[docs/guide/meshes.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/meshes.md) | 已完成 |
-| shaders | GLSL 距离、SDF、噪声与材质编译和资源发布 | [src/shader/index.ts](https://github.com/yszhao91/cga.js/blob/master/src/shader/index.ts)、[examples/modules.ts](https://github.com/yszhao91/cga.js/blob/master/examples/modules.ts)、[scripts/browser-check.mjs](https://github.com/yszhao91/cga.js/blob/master/scripts/browser-check.mjs)、[docs/guide/meshes.md](https://github.com/yszhao91/cga.js/blob/master/docs/guide/meshes.md) | 已完成 |
-| verification | 全部模块类型检查、测试、文档与发行格式验证 | [scripts/source-check.mjs](https://github.com/yszhao91/cga.js/blob/master/scripts/source-check.mjs)、[scripts/package-check.mjs](https://github.com/yszhao91/cga.js/blob/master/scripts/package-check.mjs)、[scripts/browser-check.mjs](https://github.com/yszhao91/cga.js/blob/master/scripts/browser-check.mjs)、[.github/workflows/ci.yml](https://github.com/yszhao91/cga.js/blob/master/.github/workflows/ci.yml)、[tests/coverage-matrix.test.cjs](https://github.com/yszhao91/cga.js/blob/master/tests/coverage-matrix.test.cjs) | 已完成 |
+| 编号 | 验收内容与证据 | 状态 |
+| --- | --- | --- |
+| inventory | 旧 VuePress 线上审计、183 个公开入口自动清单 | 已完成 |
+| geometry | 15 类几何与 225 个组合；真实输入、三维绘制、最近点和可复制代码 | 已完成 |
+| algorithms | 88 个案例覆盖平面/点云/数学/网格/树/高精度/CSG/IK/GIS/GLSL | 已完成 |
+| docs | 导航、旧入口、覆盖表、README、迁移与内核说明同步 | 已完成 |
+| deployment | Pages 自动部署、版本/源码清单、过期产物拒绝、部署预检 | 已完成；线上回执待推送 |
+| verification | 逐例运行、改参后的实际像素变化、重置、225 组合、旧链接、移动端、GPU | 本地通过；线上回归待部署 |
+| upgrades | TypeScript 7、Node 26 CI、类型/构建依赖升级和废弃依赖移除 | 已完成 |
+| native-kernels | 自有 TS 三角剖分/裁剪/偏移；1,200 次独立参考面积及解析/边界测试 | 已完成 |
 
-本地验收包含 71 项自动测试、15 种几何体的 225 组组合、126 个 TypeScript 源文件、15 组 GLSL 编译和 GPU 计算读回。独立安装验证主包不依赖 Three.js，并验证安装可选 peer 后的适配器。远端 CI 状态以实际运行结果为准。
-
-算法输入域、数值容差、模型和资源所有权见 [API](./api.md)、[模块](./experimental.md)、[网格](./meshes.md)。完成状态不扩大为任意输入均能得到精确解的声明。
+自动证据：`npm run demos:check`、`npm run verify`、`npm run release:check -- --complete`。范围与文件证据保存在 .release/plan.json；算法适用范围和复杂度见[内核说明](./polygon-kernels.md)，不能把公开入口映射当作所有数值情况都已证明正确。

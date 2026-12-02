@@ -1,0 +1,178 @@
+{
+    "previousVersion": "0.1.0",
+    "version": "0.1.1",
+    "status": "ready",
+    "date": "2026-12-02",
+    "scope": "补齐主库与 GIS、IK、CSG、高精度计算实验模块；统一文档和发布管理",
+    "gaps": [
+        {
+            "id": "release",
+            "title": "百进制版本规划、文档同步、提交与发布门禁",
+            "status": "done",
+            "evidence": [
+                "scripts/release-model.mjs",
+                "scripts/release-check.mjs",
+                "tests/release.test.mjs",
+                "docs/guide/releasing.md"
+            ]
+        },
+        {
+            "id": "curved",
+            "title": "圆圈、圆盘与其余几何体的距离与求交覆盖",
+            "status": "done",
+            "evidence": [
+                "src/alg/curved.ts",
+                "tests/curved.test.cjs",
+                "tests/coverage-matrix.test.cjs",
+                "docs/guide/api.md"
+            ]
+        },
+        {
+            "id": "mesh",
+            "title": "网格元数据、平面切割扩展与封口",
+            "status": "done",
+            "evidence": [
+                "src/alg/mesh-split.ts",
+                "src/extends/split.ts",
+                "tests/mesh-trees.test.cjs",
+                "docs/guide/meshes.md"
+            ]
+        },
+        {
+            "id": "pointcloud",
+            "title": "三维凸包、最近点对与退化数值行为",
+            "status": "done",
+            "evidence": ["src/alg/pointcloud.ts", "tests/path-hull.test.cjs", "docs/guide/api.md"]
+        },
+        {
+            "id": "path",
+            "title": "路径、曲线与变换后的派生数据",
+            "status": "done",
+            "evidence": [
+                "src/alg/curve.ts",
+                "src/struct/3d/Path.ts",
+                "tests/path-hull.test.cjs",
+                "docs/guide/meshes.md"
+            ]
+        },
+        {
+            "id": "trees",
+            "title": "BSP 与多边形层次树的实际几何行为",
+            "status": "done",
+            "evidence": [
+                "src/struct/bsp.ts",
+                "src/struct/polyTree.ts",
+                "tests/mesh-trees.test.cjs",
+                "docs/guide/architecture.md"
+            ]
+        },
+        {
+            "id": "robust",
+            "title": "高精度向量与平面、HVec3 一致性",
+            "status": "done",
+            "evidence": [
+                "src/math/HVec3.ts",
+                "src/robust/plane.ts",
+                "tests/precision-csg.test.cjs",
+                "docs/guide/experimental.md"
+            ]
+        },
+        {
+            "id": "csg",
+            "title": "高精度 CSG 分割、并集、交集与差集",
+            "status": "done",
+            "evidence": [
+                "src/csg/bsp.ts",
+                "tests/precision-csg.test.cjs",
+                "docs/guide/experimental.md"
+            ]
+        },
+        {
+            "id": "ik",
+            "title": "骨骼、关节、约束与 CCD 求解",
+            "status": "done",
+            "evidence": [
+                "src/IKanimation/CCDSolver.ts",
+                "tests/ik.test.cjs",
+                "docs/guide/experimental.md"
+            ]
+        },
+        {
+            "id": "gis-math",
+            "title": "GIS 坐标、椭球、测地线与瓦片数学",
+            "status": "done",
+            "evidence": [
+                "src-gis/math/ellipsoid.ts",
+                "src-gis/core/EllipsoidGeodesic.ts",
+                "tests/gis-math.test.cjs",
+                "docs/guide/experimental.md"
+            ]
+        },
+        {
+            "id": "gis-runtime",
+            "title": "影像、地形、任务、四叉树与 Globe 接口",
+            "status": "done",
+            "evidence": [
+                "src-gis/core/TaskProcessor.ts",
+                "src-gis/scene/Globe.ts",
+                "tests/gis-runtime.test.cjs",
+                "docs/guide/experimental.md"
+            ]
+        },
+        {
+            "id": "legacy",
+            "title": "Three.js 可选适配器、Shape、旧挤压与集合实验",
+            "status": "done",
+            "evidence": [
+                "src/three.ts",
+                "src/alg/extrude.ts",
+                "tests/extrusion-three.test.cjs",
+                "docs/guide/meshes.md"
+            ]
+        },
+        {
+            "id": "shaders",
+            "title": "GLSL 距离、SDF、噪声与材质编译和资源发布",
+            "status": "done",
+            "evidence": [
+                "src/shader/index.ts",
+                "examples/modules.ts",
+                "scripts/browser-check.mjs",
+                "docs/guide/meshes.md"
+            ]
+        },
+        {
+            "id": "verification",
+            "title": "全部模块类型检查、测试、文档与发行格式验证",
+            "status": "done",
+            "evidence": [
+                "scripts/source-check.mjs",
+                "scripts/package-check.mjs",
+                "scripts/browser-check.mjs",
+                ".github/workflows/ci.yml",
+                "tests/coverage-matrix.test.cjs"
+            ]
+        }
+    ],
+    "validation": {
+        "unitTests": 71,
+        "geometryKinds": 15,
+        "orderedPairs": 225,
+        "sourceFiles": 126,
+        "shaderCompilations": 15,
+        "browser": "Edge headless; CI Chromium",
+        "package": "isolated ESM/CJS, TypeScript, namespaces, shaders, optional Three.js"
+    },
+    "publication": {
+        "version": "0.1.1",
+        "latest": "0.1.1",
+        "registry": "https://registry.npmjs.org/",
+        "publisher": "xort",
+        "sourceCommit": "02536789ca5173ad01783990b3ed4787322e488c",
+        "tag": "v0.1.1",
+        "shasum": "8024316106f6c0687622551a779ba7ea1d04866c",
+        "date": "2026-12-02",
+        "verification": "Official registry isolated install: ESM/CJS, domain modules and shaders passed",
+        "ci": "https://github.com/yszhao91/cga.js/actions/runs/46862149022"
+    }
+}

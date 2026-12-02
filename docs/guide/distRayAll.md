@@ -1,69 +1,10 @@
 ---
-title:射线
+aside: false
 ---
+# Ray 距离与求交
 
-# 射线与其他几何体的距离
+此页保留原有地址。输入 A 默认为 Ray，两侧均可选择全部 15 类几何体。移动坐标会真正改变几何输入；绿色线段和点表示最近距离及见证点。无限几何体以有限范围绘制。
 
-## 射线到射线的距离
+<ClientOnly><AlgorithmPlayground compact geo0="Ray" geo1="Segment" /></ClientOnly>
 
-计算射线到射线的距离
-
-<div></div>
-<ClientOnly>
-<distance geo0 = "Ray" geo1 = "Ray"></distance> 
-</ClientOnly>
-
-```javascript
-import * as cga from '@xort/cga';
-var ray0 = new cga.Ray(randomV3(), randomV3().normalize());
-var ray1 = new cga.Ray(randomV3(), randomV3().normalize());
-var result = ray0.distanceLine(ray1);
-```
-
-## 射线到线段的距离
-
-计算射线到线段的距离
-
-<div></div>
-<ClientOnly>
-<distance geo0 = "Ray" geo1 = "Segment"></distance> 
-</ClientOnly>
-
-```javascript
-import * as cga from '@xort/cga';
-var ray = new cga.Ray(randomV3(), randomV3().normalize());
-var segment = new cga.Segment(randomV3(), randomV3());
-var result = ray.distanceSegment(segment);
-```
-
-## 射线到三角形的距离
-
-计算射线到三角形的距离
-
-<div></div>
-<ClientOnly>
-<distance geo0 = "Ray" geo1 = "Triangle"></distance> 
-</ClientOnly>
-
-```javascript
-import * as cga from "@xort/cga";
-var ray = new cga.Ray(randomV3(), randomV3().normalize());
-var triangle = new cga.Triangle(randomV3(), randomV3()，randomV3());
-var result = ray.distanceTriangle(segment);
-```
-
-<!-- ## 射线到三角形的距离
-
-计算射线到三角形的距离
-
-<div></div>
-<ClientOnly>
-<distance geo0 = "Ray" geo1 = "Tringle"></distance>
-</ClientOnly>
-
-```javascript
-import * as cga from "@xort/cga";
-var ray = new cga.Ray(randomV3(), randomV3());
-var tringle = new cga.Tringle(randomV3(), randomV3(), randomV3());
-var result = ray.distanceTriangle(triangle);
-``` -->
+[打开完整算法示例库](./playground.md) · [接口和参数约定](./api.md) · [全部示例覆盖表](./demo-coverage.md)

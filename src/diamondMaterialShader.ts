@@ -114,7 +114,7 @@ export const DiamondShader = {
         '// Reflect/Refract ray entering the diamond',
         'const float n1 = 1.0;',
         'const float epsilon = 1e-4;',
-        'float f0 = (2.4- n1)/(2.4 + n1);',
+        'float f0 = (n2- n1)/(n2 + n1);',
         'f0 *= f0;',
         'vec3 attenuationFactor = vec3(1.0);',
         'vec3 newDirection = refract(direction, normal, n1/n2);',
@@ -192,6 +192,9 @@ export const DiamondShader = {
         '}',
     ].join('\n'),
     uniforms: {
+        invModelMatrix: {
+            value: new THREE.Matrix4(),
+        },
         tCubeMapNormals: {
             type: 't',
             value: null,

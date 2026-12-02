@@ -1,178 +1,91 @@
 {
-    "previousVersion": "0.1.0",
-    "version": "0.1.1",
+    "previousVersion": "0.1.1",
+    "version": "0.1.2",
     "status": "ready",
     "date": "2026-12-02",
-    "scope": "补齐主库与 GIS、IK、CSG、高精度计算实验模块；统一文档和发布管理",
+    "scope": "修复线上文档与旧距离演示；为全部公开算法及实验模块提供可操作示例、覆盖清单和部署验证；检查并升级全部可升级依赖和工具链；移除 Earcut 依赖，使用自有 TypeScript 三角剖分和多边形裁剪/偏移内核",
     "gaps": [
         {
-            "id": "release",
-            "title": "百进制版本规划、文档同步、提交与发布门禁",
+            "id": "inventory",
+            "title": "线上旧页面、无效演示与公开算法逐项清点",
+            "status": "done",
+            "evidence": [".release/demo-coverage.json", "docs/guide/demo-coverage.md"]
+        },
+        {
+            "id": "geometry",
+            "title": "15 类几何体与全部组合的可视化、输入和真实交互",
             "status": "done",
             "evidence": [
-                "scripts/release-model.mjs",
-                "scripts/release-check.mjs",
-                "tests/release.test.mjs",
-                "docs/guide/releasing.md"
+                "docs/.vitepress/theme/demos/geometry.ts",
+                "scripts/gallery-check.mjs",
+                "tests/coverage-matrix.test.cjs"
             ]
         },
         {
-            "id": "curved",
-            "title": "圆圈、圆盘与其余几何体的距离与求交覆盖",
+            "id": "algorithms",
+            "title": "全部公开算法与领域模块的可运行可视化示例",
             "status": "done",
             "evidence": [
-                "src/alg/curved.ts",
-                "tests/curved.test.cjs",
-                "tests/coverage-matrix.test.cjs",
-                "docs/guide/api.md"
+                "docs/.vitepress/theme/demos/catalog.ts",
+                "docs/guide/demo-coverage.md",
+                "scripts/demo-coverage.mjs"
             ]
         },
         {
-            "id": "mesh",
-            "title": "网格元数据、平面切割扩展与封口",
+            "id": "docs",
+            "title": "目录、代码示例、覆盖表与版本文档同步",
             "status": "done",
-            "evidence": [
-                "src/alg/mesh-split.ts",
-                "src/extends/split.ts",
-                "tests/mesh-trees.test.cjs",
-                "docs/guide/meshes.md"
-            ]
+            "evidence": ["readme.md", "docs/guide/migration-0.1.2.md", "docs/guide/index.md"]
         },
         {
-            "id": "pointcloud",
-            "title": "三维凸包、最近点对与退化数值行为",
-            "status": "done",
-            "evidence": ["src/alg/pointcloud.ts", "tests/path-hull.test.cjs", "docs/guide/api.md"]
-        },
-        {
-            "id": "path",
-            "title": "路径、曲线与变换后的派生数据",
+            "id": "deployment",
+            "title": "Pages 自动部署实现、产物清单与预检；推送后记录线上核验",
             "status": "done",
             "evidence": [
-                "src/alg/curve.ts",
-                "src/struct/3d/Path.ts",
-                "tests/path-hull.test.cjs",
-                "docs/guide/meshes.md"
-            ]
-        },
-        {
-            "id": "trees",
-            "title": "BSP 与多边形层次树的实际几何行为",
-            "status": "done",
-            "evidence": [
-                "src/struct/bsp.ts",
-                "src/struct/polyTree.ts",
-                "tests/mesh-trees.test.cjs",
-                "docs/guide/architecture.md"
-            ]
-        },
-        {
-            "id": "robust",
-            "title": "高精度向量与平面、HVec3 一致性",
-            "status": "done",
-            "evidence": [
-                "src/math/HVec3.ts",
-                "src/robust/plane.ts",
-                "tests/precision-csg.test.cjs",
-                "docs/guide/experimental.md"
-            ]
-        },
-        {
-            "id": "csg",
-            "title": "高精度 CSG 分割、并集、交集与差集",
-            "status": "done",
-            "evidence": [
-                "src/csg/bsp.ts",
-                "tests/precision-csg.test.cjs",
-                "docs/guide/experimental.md"
-            ]
-        },
-        {
-            "id": "ik",
-            "title": "骨骼、关节、约束与 CCD 求解",
-            "status": "done",
-            "evidence": [
-                "src/IKanimation/CCDSolver.ts",
-                "tests/ik.test.cjs",
-                "docs/guide/experimental.md"
-            ]
-        },
-        {
-            "id": "gis-math",
-            "title": "GIS 坐标、椭球、测地线与瓦片数学",
-            "status": "done",
-            "evidence": [
-                "src-gis/math/ellipsoid.ts",
-                "src-gis/core/EllipsoidGeodesic.ts",
-                "tests/gis-math.test.cjs",
-                "docs/guide/experimental.md"
-            ]
-        },
-        {
-            "id": "gis-runtime",
-            "title": "影像、地形、任务、四叉树与 Globe 接口",
-            "status": "done",
-            "evidence": [
-                "src-gis/core/TaskProcessor.ts",
-                "src-gis/scene/Globe.ts",
-                "tests/gis-runtime.test.cjs",
-                "docs/guide/experimental.md"
-            ]
-        },
-        {
-            "id": "legacy",
-            "title": "Three.js 可选适配器、Shape、旧挤压与集合实验",
-            "status": "done",
-            "evidence": [
-                "src/three.ts",
-                "src/alg/extrude.ts",
-                "tests/extrusion-three.test.cjs",
-                "docs/guide/meshes.md"
-            ]
-        },
-        {
-            "id": "shaders",
-            "title": "GLSL 距离、SDF、噪声与材质编译和资源发布",
-            "status": "done",
-            "evidence": [
-                "src/shader/index.ts",
-                "examples/modules.ts",
-                "scripts/browser-check.mjs",
-                "docs/guide/meshes.md"
+                "scripts/deploy-docs.mjs",
+                "scripts/docs-manifest.mjs",
+                ".github/workflows/docs-deploy.yml"
             ]
         },
         {
             "id": "verification",
-            "title": "全部模块类型检查、测试、文档与发行格式验证",
+            "title": "本地全部案例、旧链接、交互、GPU、移动布局回归；发布后另记线上回执",
             "status": "done",
             "evidence": [
-                "scripts/source-check.mjs",
-                "scripts/package-check.mjs",
                 "scripts/browser-check.mjs",
-                ".github/workflows/ci.yml",
-                "tests/coverage-matrix.test.cjs"
+                "scripts/gallery-check.mjs",
+                "tests/native-kernels.test.cjs"
+            ]
+        },
+        {
+            "id": "upgrades",
+            "title": "所有依赖、TypeScript、Vue 类型工具及 CI 版本升级和兼容回归",
+            "status": "done",
+            "evidence": [
+                "package.json",
+                "package-lock.json",
+                "docs/guide/upgrades-0.1.2.md",
+                ".github/workflows/ci.yml"
+            ]
+        },
+        {
+            "id": "native-kernels",
+            "status": "done",
+            "title": "自有 TypeScript 三角剖分与多边形裁剪、偏移，边界与随机差分验证",
+            "evidence": [
+                "src/alg/ear-triangulation.ts",
+                "src/alg/polygon-kernel.ts",
+                "tests/native-kernels.test.cjs",
+                "tests/fixtures/polygon-reference.json"
             ]
         }
     ],
-    "validation": {
-        "unitTests": 71,
-        "geometryKinds": 15,
-        "orderedPairs": 225,
-        "sourceFiles": 126,
-        "shaderCompilations": 15,
-        "browser": "Edge headless; CI Chromium",
-        "package": "isolated ESM/CJS, TypeScript, namespaces, shaders, optional Three.js"
-    },
-    "publication": {
-        "version": "0.1.1",
-        "latest": "0.1.1",
-        "registry": "https://registry.npmjs.org/",
-        "publisher": "xort",
-        "sourceCommit": "02536789ca5173ad01783990b3ed4787322e488c",
-        "tag": "v0.1.1",
-        "shasum": "8024316106f6c0687622551a779ba7ea1d04866c",
-        "date": "2026-12-02",
-        "verification": "Official registry isolated install: ESM/CJS, domain modules and shaders passed",
-        "ci": "https://github.com/yszhao91/cga.js/actions/runs/46862149022"
+    "verification": {
+        "unitTests": 80,
+        "demoCases": 88,
+        "publicEntries": 183,
+        "geometryCombinations": 225,
+        "referenceClippingOperations": 1200,
+        "publication": "pending commit, CI, public deployment and npm verification"
     }
 }

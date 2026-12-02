@@ -1,4 +1,4 @@
-# 几何查询 API（0.1.1）
+# 几何查询 API（0.1.2）
 
 ## 基础结构
 
@@ -85,7 +85,7 @@ const signed = plane.signedDistanceToPoint(v3(0, 0, 5)); // 3
 
 `offsetPaths(rings, delta, normal?, join = JoinType.Miter, end = EndType.etClosedPolygon, miterLimit = 2, scale = 1e6)` 返回全部偏移轮廓。闭合多边形正偏移向外，负偏移向内；开放折线偏移返回描边轮廓。`Polygon.offset` / `Polyline.offset` 仅接受单轮廓结果，出现多轮廓时抛错，避免丢失几何。
 
-Clipper 使用整数坐标，默认量化步长约为 `1e-6`；投影坐标相对首点缩放，超过安全范围会拒绝。需要更高精度时显式调整 `scale`，并注意坐标范围。
+自有 TypeScript 内核使用局部量化坐标，默认量化步长约为 `1e-6`；投影坐标相对首点缩放，超过安全范围会拒绝。需要更高精度时显式调整 `scale`，并注意坐标范围。
 
 ## 点集、剖分与图
 
@@ -107,3 +107,5 @@ Clipper 使用整数坐标，默认量化步长约为 `1e-6`；投影坐标相�
 ## 领域与网格接口
 
 高精度、实体布尔、IK、GIS 的 API 和输入范围见[模块指南](./experimental.md)；路径、Shape、挤压、网格、Three.js 和着色器见[网格指南](./meshes.md)。版本和验收见[发布指南](./releasing.md)与[缺口清单](./gaps.md)。
+
+全部可操作案例见[算法交互示例](./playground.md)和[公开入口覆盖表](./demo-coverage.md)。本轮内核范围与复杂度见[自有多边形内核](./polygon-kernels.md)。

@@ -9,8 +9,8 @@ hero:
           text: 快速开始
           link: /guide/
         - theme: alt
-          text: 算法与接口
-          link: /guide/api
+          text: 交互算法示例
+          link: /guide/playground
 features:
     - title: 一致的几何查询
       details: 点、线、平面、三角形和包围体使用相同结果结构，提供最近点与参数。

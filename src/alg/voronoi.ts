@@ -50,6 +50,9 @@ export class Voronoi {
             vectors,
         } = this;
 
+        // Each Delaunay triangle needs one XY circumcenter, not each input site.
+        const required = (triangles.length / 3) * 2;
+        if (this._circumcenters.length < required) this._circumcenters = new Float64Array(required);
         // Compute circumcenters.
         const circumcenters = (this.circumcenters = this._circumcenters.subarray(
             0,

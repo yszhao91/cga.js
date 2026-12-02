@@ -3,6 +3,7 @@ import { preview } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkGallery } from './gallery-check.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const servers = [];
 let browser;
@@ -46,16 +47,39 @@ try {
     await page.locator('#height').dispatchEvent('input');
     if (!(await page.locator('#result').innerText()).includes('"distance": 4'))
         throw new Error('Demo did not recalculate');
-    await page.goto(
-        `http://127.0.0.1:${docs.httpServer.address().port}/cga.js/guide/distPointAll.html`,
+    const docsURL = `http://127.0.0.1:${docs.httpServer.address().port}/cga.js`;
+    const gallery = await checkGallery(page, docsURL);
+    if (gallery.failures.length)
+        throw new Error('Gallery failed: ' + JSON.stringify(gallery.failures));
+    for (const kind of ['Point', 'Line', 'Ray', 'Segment']) {
+        await page.goto(`${docsURL}/guide/dist${kind}All.html`);
+        await page.waitForFunction(() => {
+            const e = document.querySelector('.algorithm-playground');
+            return e && Number(e.dataset.revision) > 0 && e.dataset.busy === 'false';
+        });
+        if (await page.locator('.algorithm-playground').getAttribute('data-error'))
+            throw new Error('Legacy demo failed ' + kind);
+        if ((await page.locator('[data-control=a]').inputValue()) !== kind)
+            throw new Error('Legacy geometry mismatch ' + kind);
+    }
+    await page.goto(docsURL + '/guide/cy/trianglution.html');
+    await page.waitForFunction(
+        () => document.querySelector('.algorithm-playground')?.dataset.case === 'triangulation',
     );
-    await page.locator('.geometry-demo input').first().fill('3');
-    await page.locator('.geometry-demo input').first().dispatchEvent('input');
-    if (!(await page.locator('.geometry-demo pre').first().innerText()).includes('distance'))
-        throw new Error('Docs demo failed');
+    await page.goto(docsURL + '/guide/point.html');
+    await page.waitForFunction(
+        () => document.querySelector('.algorithm-playground')?.dataset.busy === 'false',
+    );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(docsURL + '/guide/playground.html#triangulation');
+    await page.waitForFunction(
+        () => document.querySelector('.algorithm-playground')?.dataset.case === 'triangulation',
+    );
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
+        throw new Error('Mobile layout overflows');
     if (errors.length) throw new Error(errors.join('\n'));
     console.log(
-        'Browser checks passed: viewer lifecycle, material, 15 GLSL compilations, GPU distance, demos and docs hydration',
+        `Browser checks passed: ${gallery.total} cases with actual canvas changes, 225 geometry combinations, legacy routes, mobile layout, viewer lifecycle, 15 GLSL compilations and GPU distance`,
     );
 } finally {
     await browser?.close();

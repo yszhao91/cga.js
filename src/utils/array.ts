@@ -53,15 +53,11 @@ export function classify(
     array: Array<any>,
     classifyMethod: (arg0: any, arg1: any, arg2: any[]) => any,
 ) {
-    var result: any = [];
-    for (let i = 0; i < array.length; i++) {
-        for (let j = 0; j < result.length; j++) {
-            if (classifyMethod(array[i], result[j][0], result[j])) {
-                result[j].push(array[i]);
-            } else {
-                result.push([array[i]]);
-            }
-        }
+    const result: any[][] = [];
+    for (const value of array) {
+        const group = result.find((group) => classifyMethod(value, group[0], group));
+        if (group) group.push(value);
+        else result.push([value]);
     }
     return result;
 }

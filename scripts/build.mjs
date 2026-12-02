@@ -11,7 +11,7 @@ const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const entry = path.join(root, 'src/index.ts');
 const declaration = spawnSync(
     process.execPath,
-    [path.join(root, 'node_modules/typescript/bin/tsc')],
+    [path.join(root, 'node_modules/@typescript/native/bin/tsc')],
     { cwd: root, stdio: 'inherit' },
 );
 if (declaration.status !== 0) process.exit(declaration.status || 1);

@@ -1,0 +1,761 @@
+{
+    "version": "0.1.2",
+    "cases": 88,
+    "exports": 183,
+    "geometryCombinations": 225,
+    "coverage": [
+        {
+            "api": "ArrayObject",
+            "cases": ["array-utilities"]
+        },
+        {
+            "api": "BSP",
+            "cases": ["tree-bsp"]
+        },
+        {
+            "api": "BTree",
+            "cases": ["tree-btree"]
+        },
+        {
+            "api": "Box",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "BufferGeometry",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Capsule",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "Circle",
+            "cases": ["geometry-distance", "circle-arc", "circle-construction"]
+        },
+        {
+            "api": "Color",
+            "cases": ["color"]
+        },
+        {
+            "api": "ConvexHull",
+            "cases": ["convex-hull"]
+        },
+        {
+            "api": "Curve",
+            "cases": ["curve-catmull"]
+        },
+        {
+            "api": "Delaunator",
+            "cases": ["delaunay-delaunator"]
+        },
+        {
+            "api": "Delaunay",
+            "cases": ["delaunay-delaunay", "voronoi"]
+        },
+        {
+            "api": "DelaunaySlow",
+            "cases": ["delaunay-delaunayslow"]
+        },
+        {
+            "api": "Disk",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "Distance",
+            "cases": ["numeric-distance"]
+        },
+        {
+            "api": "Euler",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "EventHandler",
+            "cases": ["events-layers"]
+        },
+        {
+            "api": "Extrude",
+            "cases": ["extrude-miter", "extrude-round", "extrude-square", "legacy-extrusion"]
+        },
+        {
+            "api": "Float32BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Float64BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Frustum",
+            "cases": ["frustum"]
+        },
+        {
+            "api": "HVec3",
+            "cases": ["csg-union", "csg-intersect", "csg-subtract", "precision-projection"]
+        },
+        {
+            "api": "Int16BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Int32BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Int8BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "KdTree",
+            "cases": ["tree-kdtree"]
+        },
+        {
+            "api": "Line",
+            "cases": ["geometry-distance", "intersect-line-plane"]
+        },
+        {
+            "api": "Mat3",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "Mat4",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "MeshTool",
+            "cases": ["triangulation", "buffer-geometry"]
+        },
+        {
+            "api": "Path",
+            "cases": ["path-mileage"]
+        },
+        {
+            "api": "Plane",
+            "cases": [
+                "geometry-distance",
+                "intersect-line-plane",
+                "intersect-ray-plane",
+                "intersect-segment-plane",
+                "mesh-split",
+                "plane-polygon-split"
+            ]
+        },
+        {
+            "api": "Point",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "PolyTree",
+            "cases": ["tree-polytree"]
+        },
+        {
+            "api": "Polygon",
+            "cases": [
+                "geometry-distance",
+                "offset-miter",
+                "offset-round",
+                "offset-square",
+                "polygon-containment"
+            ]
+        },
+        {
+            "api": "Polyline",
+            "cases": [
+                "geometry-distance",
+                "offset-miter",
+                "offset-round",
+                "offset-square",
+                "polyline-offset",
+                "polygon-clean",
+                "polygon-simplify"
+            ]
+        },
+        {
+            "api": "QuadTree",
+            "cases": ["tree-quadtree"]
+        },
+        {
+            "api": "Quat",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "QuatTree",
+            "cases": ["tree-quadtree"]
+        },
+        {
+            "api": "Ray",
+            "cases": ["geometry-distance", "intersect-ray-plane"]
+        },
+        {
+            "api": "Rectangle",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "Segment",
+            "cases": ["geometry-distance", "intersect-segment-plane", "segment-intersection"]
+        },
+        {
+            "api": "Shape",
+            "cases": ["geometry-distance", "polygon-containment"]
+        },
+        {
+            "api": "Sphere",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "ToDegrees",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "Tree",
+            "cases": ["tree-btree"]
+        },
+        {
+            "api": "Triangle",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "Uint16BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Uint32BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Uint8BufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Uint8ClampedBufferAttribute",
+            "cases": ["buffer-geometry"]
+        },
+        {
+            "api": "Vec2",
+            "cases": ["vector-operations"]
+        },
+        {
+            "api": "Vec3",
+            "cases": ["geometry-distance", "vector-operations"]
+        },
+        {
+            "api": "Vec4",
+            "cases": ["vector-operations"]
+        },
+        {
+            "api": "Voronoi",
+            "cases": ["voronoi"]
+        },
+        {
+            "api": "angle",
+            "cases": ["vector-operations"]
+        },
+        {
+            "api": "applyMatrix4",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "applyQuat",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "approximateEqual",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "boundingBox",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "calcCircleFromThreePoint",
+            "cases": ["circle-arc", "circle-construction"]
+        },
+        {
+            "api": "calculateVolume",
+            "cases": ["link-profiles"]
+        },
+        {
+            "api": "ceilPowerOfTwo",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "circle",
+            "cases": ["geometry-distance", "circle-construction"]
+        },
+        {
+            "api": "circleDistance",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "clamp",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "classify",
+            "cases": ["array-utilities"]
+        },
+        {
+            "api": "cleanPolygon",
+            "cases": ["polygon-clean"]
+        },
+        {
+            "api": "clipPolygons",
+            "cases": ["polygon-intersection", "polygon-union", "polygon-difference", "polygon-xor"]
+        },
+        {
+            "api": "clone",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "closestPair",
+            "cases": ["closest-pair"]
+        },
+        {
+            "api": "compose",
+            "cases": ["segment-compose"]
+        },
+        {
+            "api": "convexHull",
+            "cases": ["convex-hull"]
+        },
+        {
+            "api": "convexHull3D",
+            "cases": ["convex-hull-3d"]
+        },
+        {
+            "api": "disk",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "diskDistance",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "distance",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "euler",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "extrude",
+            "cases": ["extrude-miter", "extrude-round", "extrude-square", "extrude-holes-closed"]
+        },
+        {
+            "api": "extrudeNext",
+            "cases": ["extrude-miter", "extrude-round", "extrude-square"]
+        },
+        {
+            "api": "extrudeToGeometryBuffer",
+            "cases": ["legacy-extrusion"]
+        },
+        {
+            "api": "extrude_obsolete",
+            "cases": ["legacy-extrusion"]
+        },
+        {
+            "api": "flat",
+            "cases": ["array-utilities"]
+        },
+        {
+            "api": "floorPowerOfTwo",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "forall",
+            "cases": ["array-utilities"]
+        },
+        {
+            "api": "geometryFromJSON",
+            "cases": ["geometry-serialization"]
+        },
+        {
+            "api": "intersects",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "isInOnePlane",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "isPowerOfTwo",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "lerp",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "line",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "linkSide",
+            "cases": ["link-profiles"]
+        },
+        {
+            "api": "linkSides",
+            "cases": ["link-profiles"]
+        },
+        {
+            "api": "linkToGeometry",
+            "cases": ["link-profiles"]
+        },
+        {
+            "api": "linksToGeometry",
+            "cases": ["link-profiles"]
+        },
+        {
+            "api": "m3",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "m4",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "offsetPaths",
+            "cases": ["offset-miter", "offset-round", "offset-square"]
+        },
+        {
+            "api": "pointsCollinear",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "projectOnPlane",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "quat",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "randFloat",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "randInt",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "recognitionPlane",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "reverseOnPlane",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "rotate",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "rotateByUnitVectors",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "scale",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "segment",
+            "cases": ["geometry-distance"]
+        },
+        {
+            "api": "sign",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "simplifyPointList",
+            "cases": ["polygon-clean"]
+        },
+        {
+            "api": "simplifyPolygon",
+            "cases": ["polygon-simplify"]
+        },
+        {
+            "api": "smootherstep",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "smoothstep",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "splitPlaneGeometry",
+            "cases": ["mesh-split"]
+        },
+        {
+            "api": "toFixed",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "toFixedAry",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "toGeometryBuffer",
+            "cases": ["link-profiles"]
+        },
+        {
+            "api": "toRadians",
+            "cases": ["scalar-functions"]
+        },
+        {
+            "api": "translate",
+            "cases": ["matrix-transform"]
+        },
+        {
+            "api": "triangulation",
+            "cases": ["triangulation"]
+        },
+        {
+            "api": "unique",
+            "cases": ["array-utilities"]
+        },
+        {
+            "api": "v2",
+            "cases": ["vector-operations"]
+        },
+        {
+            "api": "v3",
+            "cases": ["vector-operations"]
+        },
+        {
+            "api": "v4",
+            "cases": ["vector-operations"]
+        },
+        {
+            "api": "vecs",
+            "cases": ["packed-vectors"]
+        },
+        {
+            "api": "vectorCompare",
+            "cases": ["pointset-projection"]
+        },
+        {
+            "api": "GIS.Cartographic",
+            "cases": ["gis-coordinates"]
+        },
+        {
+            "api": "GIS.DcImageryProvider",
+            "cases": ["events-layers", "gis-imagery"]
+        },
+        {
+            "api": "GIS.DcTerrainProvider",
+            "cases": ["gis-terrain-provider"]
+        },
+        {
+            "api": "GIS.Ellipsoid",
+            "cases": ["gis-coordinates"]
+        },
+        {
+            "api": "GIS.EllipsoidGeodesic",
+            "cases": ["gis-geodesic"]
+        },
+        {
+            "api": "GIS.EllipsoidTerrainProvider",
+            "cases": ["gis-heightmap"]
+        },
+        {
+            "api": "GIS.GVec3",
+            "cases": ["gis-coordinates"]
+        },
+        {
+            "api": "GIS.GeographicTilingScheme",
+            "cases": ["gis-tiling"]
+        },
+        {
+            "api": "GIS.Globe",
+            "cases": ["gis-globe"]
+        },
+        {
+            "api": "GIS.GlobeSurfaceShaderSet",
+            "cases": ["gis-globe"]
+        },
+        {
+            "api": "GIS.GlobeSurfaceTileProvider",
+            "cases": ["gis-globe"]
+        },
+        {
+            "api": "GIS.HeightmapTerrainData",
+            "cases": ["gis-heightmap"]
+        },
+        {
+            "api": "GIS.ImageryLayer",
+            "cases": ["events-layers"]
+        },
+        {
+            "api": "GIS.ImageryLayerCollection",
+            "cases": ["events-layers"]
+        },
+        {
+            "api": "GIS.ImageryProvider",
+            "cases": ["events-layers", "gis-imagery"]
+        },
+        {
+            "api": "GIS.QuadtreePrimitive",
+            "cases": ["gis-globe"]
+        },
+        {
+            "api": "GIS.QuadtreeTile",
+            "cases": ["gis-tiling"]
+        },
+        {
+            "api": "GIS.Rectangle",
+            "cases": ["gis-tiling"]
+        },
+        {
+            "api": "GIS.TaskProcessor",
+            "cases": ["task-processor", "task-worker"]
+        },
+        {
+            "api": "GIS.TerrainProvider",
+            "cases": ["gis-heightmap"]
+        },
+        {
+            "api": "GIS.UrlTemplateImageryProvider",
+            "cases": ["gis-imagery"]
+        },
+        {
+            "api": "IK.Bone",
+            "cases": ["ik-free", "ik-hinge", "ik-slider"]
+        },
+        {
+            "api": "IK.CCDSolver",
+            "cases": ["ik-free", "ik-hinge", "ik-slider"]
+        },
+        {
+            "api": "IK.HingeConstraint",
+            "cases": ["ik-hinge"]
+        },
+        {
+            "api": "IK.HingeContraint",
+            "cases": ["ik-hinge"]
+        },
+        {
+            "api": "IK.Joint",
+            "cases": ["ik-free", "ik-hinge", "ik-slider"]
+        },
+        {
+            "api": "IK.Skeleton",
+            "cases": ["ik-free", "ik-hinge", "ik-slider"]
+        },
+        {
+            "api": "IK.SliderConstraint",
+            "cases": ["ik-slider"]
+        },
+        {
+            "api": "IK.TypedConstraint",
+            "cases": ["ik-free", "ik-hinge", "ik-slider"]
+        },
+        {
+            "api": "CSG.BSP",
+            "cases": ["csg-union", "csg-intersect", "csg-subtract"]
+        },
+        {
+            "api": "CSG.CSG",
+            "cases": ["csg-union", "csg-intersect", "csg-subtract"]
+        },
+        {
+            "api": "CSG.CSGPolygon",
+            "cases": ["csg-union", "csg-intersect", "csg-subtract"]
+        },
+        {
+            "api": "CSG.Node",
+            "cases": ["csg-union", "csg-intersect", "csg-subtract"]
+        },
+        {
+            "api": "CSG.Polygon",
+            "cases": ["csg-union", "csg-intersect", "csg-subtract"]
+        },
+        {
+            "api": "Robust.HVec3",
+            "cases": ["precision-projection"]
+        },
+        {
+            "api": "Robust.Plane",
+            "cases": ["precision-projection"]
+        },
+        {
+            "api": "Robust.Vec",
+            "cases": ["precision-projection"]
+        },
+        {
+            "api": "BreathLight",
+            "cases": ["breath-light"]
+        },
+        {
+            "api": "DiamondShader",
+            "cases": ["diamond-shader"]
+        },
+        {
+            "api": "GLView",
+            "cases": ["glview"]
+        },
+        {
+            "api": "ThreeBSP",
+            "cases": ["three-bsp"]
+        },
+        {
+            "api": "shaders.noise.cellular2D",
+            "cases": ["shader-cellular2d"]
+        },
+        {
+            "api": "shaders.noise.cellular2x2",
+            "cases": ["shader-cellular2x2"]
+        },
+        {
+            "api": "shaders.noise.cellular2x2x2",
+            "cases": ["shader-cellular2x2x2"]
+        },
+        {
+            "api": "shaders.noise.cellular3D",
+            "cases": ["shader-cellular3d"]
+        },
+        {
+            "api": "shaders.noise.classicnoise2D",
+            "cases": ["shader-classicnoise2d"]
+        },
+        {
+            "api": "shaders.noise.classicnoise3D",
+            "cases": ["shader-classicnoise3d"]
+        },
+        {
+            "api": "shaders.noise.classicnoise4D",
+            "cases": ["shader-classicnoise4d"]
+        },
+        {
+            "api": "shaders.noise.noise2D",
+            "cases": ["shader-noise2d"]
+        },
+        {
+            "api": "shaders.noise.noise3D",
+            "cases": ["shader-noise3d"]
+        },
+        {
+            "api": "shaders.noise.noise3Dgrad",
+            "cases": ["shader-noise3dgrad"]
+        },
+        {
+            "api": "shaders.noise.noise4D",
+            "cases": ["shader-noise4d"]
+        },
+        {
+            "api": "shaders.noise.psrdnoise2D",
+            "cases": ["shader-psrdnoise2d"]
+        },
+        {
+            "api": "shaders.cga",
+            "cases": ["shader-cga"]
+        },
+        {
+            "api": "shaders.common",
+            "cases": ["shader-distance"]
+        }
+    ]
+}

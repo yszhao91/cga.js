@@ -38,7 +38,7 @@ export class Color {
     }
 
     get b() {
-        return this._g;
+        return this._b;
     }
 
     set b(value) {
@@ -133,6 +133,22 @@ export class Color {
         return new (this.constructor as any)(this.r, this.g, this.b, this.a);
     }
 
+    lerp(other: Color, t: number): this {
+        this.r += (other.r - this.r) * t;
+        this.g += (other.g - this.g) * t;
+        this.b += (other.b - this.b) * t;
+        this.a += (other.a - this.a) * t;
+        return this;
+    }
+
+    getHex(): number {
+        return (
+            (this.floatToByte(this.r) << 16) |
+            (this.floatToByte(this.g) << 8) |
+            this.floatToByte(this.b)
+        );
+    }
+
     copy(color: this) {
         this._r = color.r;
         this._g = color.g;
@@ -170,7 +186,7 @@ export class Color {
     }
 
     private floatToByte(val: number) {
-        return val === 1.0 ? 255.0 : (val * 256.0) | 0;
+        return Math.round(Math.max(0, Math.min(1, val)) * 255);
     }
 
     getHexCssString() {

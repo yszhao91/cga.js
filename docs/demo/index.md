@@ -1,9 +1,8 @@
 ---
-title: 概要
+aside: false
 ---
+# 综合算法演示
 
-# 概要
+所有计算与图形效果都在[算法示例库](../guide/playground.md)中运行。选择分类即可访问 GIS、IK、CSG、GLSL 与几何算法。
 
-:::tip 提示
-测试的 demo 都在指南对应的条目下，这里以后可能会实现一些综合案例
-:::
+<ClientOnly><AlgorithmPlayground /></ClientOnly>

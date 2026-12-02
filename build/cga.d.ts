@@ -572,9 +572,6 @@ declare class Segment extends FixedVertices implements GeometryQuery<Segment> {
     distanceSegment(segment: Segment): DistanceResult;
     distancePlane(plane: Plane$1): DistanceResult;
     intersectSegment(segment: Segment, tolerance?: number): {
-        colinear: boolean;
-        intersected: boolean;
-        points: Vec3[];
         errorBound?: number;
         iterations?: number;
         rayParameter?: number;
@@ -591,6 +588,9 @@ declare class Segment extends FixedVertices implements GeometryQuery<Segment> {
         signedDistance?: number;
         segmentIndex?: number;
         diskClosest?: Vec3;
+        colinear: boolean;
+        intersected: boolean;
+        points: Vec3[];
     };
     distancePoint(point: Vec3): DistanceResult;
     distanceLine(line: Line): DistanceResult;
@@ -924,11 +924,11 @@ declare class Plane$1 implements GeometryQuery<Plane$1> {
     intersectLine(line: Line, result?: Vec3): Vec3 | undefined;
     intersectRay(ray: Ray, result?: Vec3): Vec3 | undefined;
     splitSegment(segment: Segment | Vec3[]): {
-        intersectPoint: Vec3 | undefined;
         negative: Vec3[];
         positive: Vec3[];
         common: Vec3[];
         orientation: Orientation;
+        intersectPoint: Vec3 | undefined;
     };
     splitTriangle(triangle: Triangle | Vec3[], tolerance?: number): ISplitResult;
     /** Ordered polygons on either side; cut vertices are included in both. */
@@ -1278,7 +1278,7 @@ declare class Vec3 implements IVec3 {
     distanceCapsule(capsule: Capsule): DistanceResult;
     distanceSphere(sphere: Sphere): DistanceResult;
     distanceBox(box: Box): DistanceResult;
-    readonly kind: "Point";
+    readonly kind: 'Point';
     toJSON(): GeometryData;
 }
 declare function v3(x?: number, y?: number, z?: number): Vec3;
@@ -1501,7 +1501,7 @@ declare const DEGREES_PER_RADIAN: number;
  * @constant
  */
 declare const RADIANS_PER_ARCSECOND: number;
-declare function sign(value: number): 1 | -1;
+declare function sign(value: number): -1 | 1;
 declare function approximateEqual(v1: number, v2: number, precision?: number): boolean;
 declare function clamp(value: number, min: number, max: number): number;
 declare function lerp(x: number, y: number, t: number): number;
@@ -1524,23 +1524,19 @@ declare function ToDegrees(radians: number): number;
  * @param {Object} obj 数字或者向量
  * @param {*} fractionDigits
  */
-declare function toFixed(obj: {
-    toFixed: (arg0: any) => string;
-    x: number | undefined;
-    y: number | undefined;
-    z: number | undefined;
-}, fractionDigits: number | undefined): number | {
-    toFixed: (arg0: any) => string;
-    x: number | undefined;
-    y: number | undefined;
-    z: number | undefined;
-};
+declare function toFixed(obj: number, fractionDigits?: number): number;
+declare function toFixed<T extends {
+    x?: number;
+    y?: number;
+    z?: number;
+    w?: number;
+}>(obj: T, fractionDigits?: number): T;
 /**
  * 数组中所有数字或者向量固定位数
  * @param {Array} array
  * @param {Number} precision
  */
-declare function toFixedAry(array: Array<any>, precision?: number): void;
+declare function toFixedAry(array: Array<any>, precision?: number): any[];
 
 /**
  * 遍历多级数组中所有对象
@@ -1558,7 +1554,7 @@ declare function flat(array: any[]): any[];
  * @param {Array} array
  * @param {Function} classifyMethod  分类方法
  */
-declare function classify(array: Array<any>, classifyMethod: (arg0: any, arg1: any, arg2: any[]) => any): any;
+declare function classify(array: Array<any>, classifyMethod: (arg0: any, arg1: any, arg2: any[]) => any): any[][];
 /**
  * 去掉重复元素
  * @param {Array} array
@@ -1587,6 +1583,8 @@ declare class Color {
     setHexCssString(style: string): this | undefined;
     setRGB(r: number, g: number, b: number, a?: number): this;
     clone(): any;
+    lerp(other: Color, t: number): this;
+    getHex(): number;
     copy(color: this): this;
     equals(c: this): boolean;
     toArray(array?: number[], offset?: number): number[];
@@ -1715,7 +1713,7 @@ declare class vecs {
      * @returns {Array<Number>} 数字数组
      */
     static verctorToNumbers(vectors: Array<Vec4 | Vec3 | Vec2 | any> | any, comSort?: string): number[];
-    static vec(component?: number): Vec3 | Vec2 | Vec4;
+    static vec(component?: number): Vec2 | Vec3 | Vec4;
     /**
      * 数字数组 转 适量数组
      * @param vss  数字数组
@@ -1958,7 +1956,7 @@ interface ITriangulationOption {
     normal?: Vec3;
 }
 /**
- * 三角剖分  earcut.js
+ * 自有 TypeScript 三角剖分：耳切法与可见桥孔洞连接。
  * @param {Array} boundary 边界
  * @param {Array<Array>} holes 洞的数组
  * @param {options:{feature,dim,normal}} feature 选择平平面
@@ -2131,12 +2129,14 @@ declare class Frustum {
      */
     setFromProjectionMatrix(m: Mat4): this;
     static fromProjectionMatrix(m: Mat4): Frustum;
-    setFromPerspective(position: Vec3, target: Vec3, up: Vec3, fov: number, aspect: number, near: number, far: number): void;
+    /** fov is the vertical field of view in radians. OpenGL depth range [-1, 1]. */
+    setFromPerspective(position: Vec3, target: Vec3, up: Vec3, fov: number, aspect: number, near: number, far: number): this;
     intersectsObject(geometry: BufferGeometry, mat: Mat4): boolean;
     intersectsSphere(sphere: Sphere): boolean;
     intersectsSphereComponents(cx: number, cy: number, cz: number, radius: number): boolean;
     containsPoint(point: Vec3): boolean;
-    intersectSegment(segment: Segment | Vec3[]): Vec3 | Vec3[] | null;
+    /** Clip a segment against all six half spaces. Returns independent endpoints, or null. */
+    intersectSegment(segment: Segment | Vec3[]): Vec3[] | null;
     simpleIntersectVS(vs: Vec3[]): Vec3[];
     copy(frustum: Frustum): this;
     clone(): any;
@@ -2272,7 +2272,10 @@ declare class QuadTree extends Tree<Vec3> {
     nearest(point: Vec3, count?: number): Vec3[];
 }
 
+/** Even-odd Boolean clipping, including self intersections, holes and shared edges.
+ * Project-owned TypeScript arrangement, O(E²) edge intersection phase. */
 declare function clipPolygons(subject: Vec3[][], clip: Vec3[][], operation?: 'intersection' | 'union' | 'difference' | 'xor', normal?: Vec3, scale?: number): Vec3[][];
+/** Offset with miter/square/round joins. Round arcs use at most 7.5° steps. */
 declare function offsetPaths(rings: Vec3[][], delta: number, normal?: Vec3, join?: number, end?: number, miterLimit?: number, scale?: number): Vec3[][];
 declare function cleanPolygon(points: Vec3[], tolerance?: number, normal?: Vec3): Vec3[];
 declare function simplifyPolygon(points: Vec3[], normal?: Vec3): Vec3[][];
@@ -2844,10 +2847,10 @@ interface LayerEvents {
 }
 declare class ImageryLayerCollection extends EventHandler<LayerEvents> {
     static readonly EventType: {
-        readonly layerAdded: "layerAdded";
-        readonly layerRemoved: "layerRemoved";
-        readonly layerMoved: "layerMoved";
-        readonly layerShownOrHidden: "layerShownOrHidden";
+        readonly layerAdded: 'layerAdded';
+        readonly layerRemoved: 'layerRemoved';
+        readonly layerMoved: 'layerMoved';
+        readonly layerShownOrHidden: 'layerShownOrHidden';
     };
     private layers;
     revision: number;
