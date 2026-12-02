@@ -34,3 +34,5 @@
 源代码 master 的 CI 成功后，Deploy documentation 流水线在 Node 26 构建站点，并更新既有 gh-pages 分支。部署脚本拒绝源码 SHA 与产物或远端 master 不一致的过期构建；GitHub Pages 继续使用当前 gh-pages 来源。`npm run docs:deploy` 只检查产物，追加 `-- --push` 才推送。
 
 每个站点产物提供 `/cga.js/deployment.json`，记录包版本、源码 SHA、案例及覆盖数量。提交后重建站点以写入新 SHA，上线后实际打开 guide、playground、旧距离页面和旧三角剖分地址，核对清单并跑浏览器回归；不能用本地构建成功代替线上核验。
+
+自动部署遇到已过期的 CI 源码时正常跳过；本地手动部署仍拒绝过期产物。工作流推送 gh-pages 后使用 Pages write 权限显式请求并等待 Pages 构建，避免 GITHUB_TOKEN 推送不触发站点重建的问题。依据 [GitHub Token 说明](https://docs.github.com/en/actions/concepts/security/github_token)与[Pages 构建 API](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build)。

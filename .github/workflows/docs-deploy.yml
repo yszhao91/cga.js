@@ -7,6 +7,7 @@ on:
     workflow_dispatch:
 permissions:
     contents: write
+    pages: write
 concurrency:
     group: github-pages
     cancel-in-progress: false
@@ -29,3 +30,5 @@ jobs:
             - run: npm run docs:typecheck
             - run: npm run docs:build
             - run: npm run docs:deploy -- --push
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
