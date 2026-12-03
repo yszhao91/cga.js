@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from './i18n';
+const { t } = useI18n();
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -180,7 +182,7 @@ function update() {
             }
             if (d.kind === 'image' && d.image) {
                 const texture = new THREE.TextureLoader().load(d.image, render, undefined, () =>
-                    emit('error', '图像解码失败'),
+                    emit('error', t('Image decoding failed')),
                 );
                 texture.colorSpace = THREE.SRGBColorSpace;
                 object = new THREE.Mesh(
@@ -212,7 +214,7 @@ onMounted(() => {
         renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         host.value!.append(renderer.domElement);
-        renderer.domElement.setAttribute('aria-label', '算法三维交互画布');
+        renderer.domElement.setAttribute('aria-label', t('Interactive 3D algorithm canvas'));
         renderer.domElement.setAttribute('role', 'img');
         group = new THREE.Group();
         world.add(group, new THREE.HemisphereLight(0xffffff, 0x64748b, 2.6));
@@ -246,7 +248,7 @@ onMounted(() => {
         observer.observe(host.value!);
         update();
     } catch (error) {
-        emit('error', 'WebGL 初始化失败：' + String(error));
+        emit('error', t('WebGL initialization failed: ') + String(error));
     }
 });
 watch(() => props.revision, update);
@@ -270,11 +272,16 @@ defineExpose({ fit });
     <div class="scene-shell">
         <div ref="host" class="scene-host" :data-render-revision="revision"></div>
         <div class="camera-buttons">
-            <button type="button" @click="fit('top')">俯视</button
-            ><button type="button" @click="fit('3d')">三维</button
-            ><button type="button" @click="fit()">适应画面</button>
+            <button type="button" @click="fit('top')">{{ t('Top') }}</button><button
+                type="button"
+                @click="fit('3d')"
+            >
+                {{ t('3D') }}</button
+            ><button type="button" @click="fit()">{{ t('Fit') }}</button>
         </div>
-        <span class="scene-tip">拖动旋转 · 滚轮缩放 · 右键平移</span>
+        <span class="scene-tip">{{
+            t('Drag to rotate · Scroll to zoom · Right-drag to pan')
+        }}</span>
     </div>
 </template>
 <style scoped>

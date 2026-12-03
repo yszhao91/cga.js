@@ -1,0 +1,14 @@
+{
+    "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies.",
+    "homepage": "https://yszhao91.github.io/cga.js/",
+    "topics": [
+        "computational-geometry",
+        "typescript",
+        "web3d",
+        "geometry",
+        "triangulation",
+        "mesh",
+        "threejs"
+    ],
+    "note": "Desired repository About metadata; remote application is verified separately."
+}

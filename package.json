@@ -1,7 +1,7 @@
 {
     "name": "@xort/cga",
-    "version": "0.1.3",
-    "description": "Computational geometry algorithms for JavaScript and TypeScript",
+    "version": "0.1.4",
+    "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies.",
     "main": "./dist/index.cjs",
     "types": "./dist/index.d.ts",
     "scripts": {
@@ -18,7 +18,7 @@
         "format:check": "node scripts/format.mjs",
         "prepublishOnly": "npm run release:check -- --complete && npm run verify",
         "release:check": "node scripts/release-check.mjs",
-        "verify": "npm run release:check && npm run source:check && npm run algorithms:check && npm run typecheck && npm run docs:typecheck && npm run format:check && npm test && npm run readme:check && npm run demos:check && npm run api:check && npm run media:check && npm run docs:build && npm run build:demo && npm run browser:check && npm audit && npm pack --dry-run && npm run package:check",
+        "verify": "npm run release:check && npm run source:check && npm run algorithms:check && npm run typecheck && npm run docs:typecheck && npm run format:check && npm test && npm run readme:check && npm run demos:check && npm run api:check && npm run docs:check && npm run media:check && npm run docs:build && npm run build:demo && npm run browser:check && npm audit && npm pack --dry-run && npm run package:check",
         "source:check": "node scripts/source-check.mjs",
         "browser:check": "node scripts/browser-check.mjs",
         "package:check": "node scripts/package-check.mjs",
@@ -29,7 +29,8 @@
         "media:check": "node scripts/media-check.mjs",
         "api:check": "node scripts/api-methods.mjs",
         "readme:check": "node scripts/readme-check.mjs",
-        "algorithms:check": "node scripts/algorithm-check.mjs"
+        "algorithms:check": "node scripts/algorithm-check.mjs",
+        "docs:check": "node scripts/docs-check.mjs"
     },
     "private": false,
     "repository": {
@@ -38,16 +39,16 @@
     },
     "author": "Zhao YS",
     "keywords": [
-        "cga",
-        "cgajs",
-        "cga.js",
-        "计算几何库",
-        "webgl",
-        "threejs",
-        "compute geometry algorithm",
-        "MIT",
-        "开源",
-        "gis"
+        "computational-geometry",
+        "typescript",
+        "web3d",
+        "geometry",
+        "distance",
+        "intersection",
+        "triangulation",
+        "polygon-clipping",
+        "mesh",
+        "threejs"
     ],
     "license": "MIT",
     "devDependencies": {
@@ -71,6 +72,7 @@
         "dist",
         "build",
         "readme.md",
+        "readme.zh-CN.md",
         "LICENSE",
         "THIRD_PARTY_NOTICES.md"
     ],

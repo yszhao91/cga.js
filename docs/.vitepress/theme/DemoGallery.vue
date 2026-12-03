@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from './i18n';
+const { t, link } = useI18n();
 import { withBase } from 'vitepress';
 import { previews } from './demos/previews';
 import { demoHash } from './demos/state';
 const props = defineProps<{ limit?: number }>();
 const items = computed(() => (props.limit ? previews.slice(0, props.limit) : previews));
 const target = (p: (typeof previews)[number]) =>
-    withBase('/guide/playground.html') + demoHash(p.id, p.parameters);
+    link('/guide/playground.html') + demoHash(p.id, p.parameters);
 </script>
 <template>
     <div class="preview-grid">
@@ -14,22 +16,21 @@ const target = (p: (typeof previews)[number]) =>
             <a :href="target(item)"
                 ><img
                     :src="withBase('/images/demos/' + item.id + '.jpg')"
-                    :alt="item.title + '真实运行截图'"
+                    :alt="t(item.title) + ' — ' + t('Live screenshot')"
                     loading="lazy"
                     decoding="async"
                     width="960"
                     height="420"
                 />
-                <h3>{{ item.title }}</h3></a
+                <h3>{{ t(item.title) }}</h3></a
             >
-            <p>{{ item.caption }}</p>
+            <p>{{ t(item.caption) }}</p>
             <div class="preview-links">
-                <a :href="target(item)">操作同一场景 →</a
-                ><a
+                <a :href="target(item)">{{ t('Run this scene →') }}</a><a
                     :href="withBase('/images/demos/' + item.id + '-context.jpg')"
                     target="_blank"
                     rel="noopener"
-                    >完整截图</a
+                    >{{ t('Full screenshot') }}</a
                 >
             </div>
         </article>

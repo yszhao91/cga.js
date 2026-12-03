@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import SceneView from './SceneView.vue';
+import { useI18n } from './i18n';
+import { useRoute } from 'vitepress';
+const { t } = useI18n();
+const route = useRoute();
 import { demos, categories } from './demos/catalog';
 import { defaults, serializable, type DemoScene, type Parameters } from './demos/model';
 import { execute, exampleCode, releaseUnusedState } from './demos/runtime';
@@ -11,14 +15,14 @@ const props = withDefaults(
 );
 const id = ref(props.initial),
     search = ref(''),
-    category = ref('全部'),
+    category = ref('All'),
     parameters = ref<Parameters>({});
 const definition = computed(() => demos.find((d) => d.id === id.value) ?? demos[0]);
 const filtered = computed(() =>
     demos.filter(
         (d) =>
-            (category.value === '全部' || d.category === category.value) &&
-            [d.title, d.category, ...d.apis]
+            (category.value === 'All' || d.category === category.value) &&
+            [d.title, t(d.title), d.category, t(d.category), ...d.apis]
                 .join(' ')
                 .toLowerCase()
                 .includes(search.value.toLowerCase()),
@@ -75,8 +79,11 @@ async function run() {
             unknown
         >;
         revision.value++;
-        if (!props.compact)
-            history.replaceState(null, '', demoHash(definition.value.id, parameters.value));
+        if (!props.compact) {
+            const hash = demoHash(definition.value.id, parameters.value);
+            history.replaceState(null, '', hash);
+            route.hash = hash;
+        }
     } catch (e) {
         if (current === ticket) {
             error.value = String(e);
@@ -99,7 +106,7 @@ function fromHash() {
     if (!state) return;
     stop();
     search.value = '';
-    category.value = '全部';
+    category.value = 'All';
     id.value = state.definition.id;
     parameters.value = state.parameters;
     notice.value = state.invalid ? '部分链接参数无效，已使用对应默认值。' : '';
@@ -147,9 +154,9 @@ async function share() {
     shareUrl.value = url.href;
     try {
         await navigator.clipboard.writeText(url.href);
-        notice.value = '已复制包含当前参数的链接。';
+        notice.value = t('Copied a link with the current parameters.');
     } catch {
-        notice.value = '请选中下方链接复制。';
+        notice.value = t('Select the link below to copy it.');
     }
 }
 watch(filtered, (list) => {
@@ -193,47 +200,51 @@ defineExpose({ run });
     >
         <div v-if="!compact" class="gallery-filter">
             <label
-                >搜索算法<input
+                >{{ t('Search algorithms')
+                }}<input
                     v-model="search"
                     type="search"
-                    placeholder="名称、API 或模块" /></label
+                    :placeholder="t('Name, API or module')" /></label
             ><label
-                >分类<select v-model="category">
-                    <option>全部</option>
-                    <option v-for="item in categories" :key="item">{{ item }}</option>
+                >{{ t('Category')
+                }}<select v-model="category">
+                    <option value="All">{{ t('All') }}</option>
+                    <option v-for="item in categories" :key="item">{{ t(item) }}</option>
                 </select></label
-            ><span>{{ filtered.length }} / {{ demos.length }} 个示例</span>
+            ><span>{{ filtered.length }} / {{ demos.length }} {{ t('examples') }}</span>
         </div>
         <p v-if="!compact && !filtered.length" class="empty-filter">
-            没有匹配的示例。<button
+            {{ t('No matching examples.')
+            }}<button
                 type="button"
                 @click="
                     search = '';
-                    category = '全部';
+                    category = 'All';
                 "
             >
-                清空筛选
+                {{ t('Clear filters') }}
             </button>
         </p>
         <label v-if="!compact && filtered.length" class="case-picker"
-            >选择示例<select v-model="id" data-testid="case-select" @change="choose">
-                <optgroup v-for="group in categories" :key="group" :label="group">
+            >{{ t('Choose an example')
+            }}<select v-model="id" data-testid="case-select" @change="choose">
+                <optgroup v-for="group in categories" :key="group" :label="t(group)">
                     <option
                         v-for="demo in filtered.filter((d) => d.category === group)"
                         :key="demo.id"
                         :value="demo.id"
                     >
-                        {{ demo.title }}
+                        {{ t(demo.title) }}
                     </option>
                 </optgroup>
             </select></label
         >
         <div class="demo-stage">
-            <h3 class="demo-title">{{ definition.title }}</h3>
-            <p class="demo-description">{{ definition.description }}</p>
+            <h3 class="demo-title">{{ t(definition.title) }}</h3>
+            <p class="demo-description">{{ t(definition.description) }}</p>
             <div class="parameter-grid">
                 <label v-for="control in definition.controls" :key="control.key" class="parameter"
-                    ><span>{{ control.label }}</span
+                    ><span>{{ t(control.label) }}</span
                     ><select
                         v-if="control.options"
                         v-model="parameters[control.key]"
@@ -244,7 +255,7 @@ defineExpose({ run });
                             :key="option.value"
                             :value="option.value"
                         >
-                            {{ option.label }}
+                            {{ t(option.label) }}
                         </option></select
                     ><template v-else
                         ><input
@@ -257,7 +268,7 @@ defineExpose({ run });
                             v-model.number="parameters[control.key]"
                             class="number-input"
                             type="number"
-                            :aria-label="control.label"
+                            :aria-label="t(control.label)"
                             :min="control.min"
                             :max="control.max"
                             :step="control.step"
@@ -279,13 +290,12 @@ defineExpose({ run });
                         reset();
                     "
                 >
-                    重置参数</button
-                ><button type="button" @click="animate">
-                    {{ playing ? '停止变化' : '自动变化' }}</button
+                    {{ t('Reset') }}</button><button type="button" @click="animate">
+                    {{ playing ? t('Stop') : t('Animate') }}</button
                 ><button v-if="!compact" type="button" data-testid="share" @click="share">
-                    分享当前参数</button
+                    {{ t('Share parameters') }}</button
                 ><span aria-live="polite">{{
-                    busy ? '计算中…' : error ? '运行失败' : '已计算'
+                    busy ? t('Computing…') : error ? t('Failed') : t('Ready')
                 }}</span>
             </div>
             <p v-if="notice" role="status" class="demo-notice">{{ notice }}</p>
@@ -295,7 +305,7 @@ defineExpose({ run });
                 data-testid="share-url"
                 :value="shareUrl"
                 readonly
-                aria-label="当前参数链接"
+                :aria-label="t('Parameter link')"
                 @focus="($event.target as HTMLInputElement).select()"
             />
             <p v-if="error" role="alert" class="demo-error">{{ error }}</p>
@@ -308,13 +318,13 @@ defineExpose({ run });
             />
             <div class="demo-legend">
                 <span v-for="label in labels" :key="String(label.color) + label.label"
-                    ><i :style="{ background: label.color }" />{{ label.label }}</span
+                    ><i :style="{ background: label.color }" />{{ t(label.label!) }}</span
                 >
             </div>
             <dl v-if="Object.keys(metrics).length" class="demo-metrics">
                 <template v-for="(value, key) in metrics" :key="key"
                     ><div>
-                        <dt>{{ key }}</dt>
+                        <dt>{{ t(String(key)) }}</dt>
                         <dd>
                             {{ typeof value === 'number' ? Number(value.toPrecision(7)) : value }}
                         </dd>
@@ -323,16 +333,16 @@ defineExpose({ run });
             </dl>
         </div>
         <details class="demo-output">
-            <summary>查看完整计算结果</summary>
+            <summary>{{ t('Full result') }}</summary>
             <pre data-testid="result">{{ result }}</pre>
         </details>
         <details class="demo-code">
-            <summary>查看可复制的运行代码</summary>
-            <button type="button" @click="copy">{{ copied ? '已复制' : '复制代码' }}</button>
+            <summary>{{ t('Runnable code') }}</summary>
+            <button type="button" @click="copy">{{ copied ? t('Copied') : t('Copy code') }}</button>
             <pre data-testid="code"><code>{{code}}</code></pre>
         </details>
         <p class="api-tags">
-            使用 API：<code v-for="api in definition.apis" :key="api">{{ api }}</code>
+            {{ t('APIs') }}:<code v-for="api in definition.apis" :key="api">{{ api }}</code>
         </p>
     </section>
 </template>

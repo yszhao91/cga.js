@@ -1,41 +1,33 @@
-# 变更记录
+# Changelog
 
-## 0.1.3（2026-12-02）
+## 0.1.4 (2026-12-03, planned)
 
-- 移除 decimal.js / geographiclib-geodesic；内部 BigInt 十进制与严格类型 Karney 测地线，核心零运行时依赖。
-- 新增源码导入与核心构建依赖图门禁、零依赖真实安装检查；93 项测试包括 20 组测地线参考值和精度/对跖/极区回归。
+- Full English README and project description, with an equivalent Chinese README.
+- English-default VitePress guides and Chinese counterparts; focused navigation and separate maintenance records.
+- Localized playground and gallery, parameter-preserving language switches and compatibility for old Chinese option values.
+- Bilingual documentation checks, runnable README samples and refreshed real screenshots.
 
-- 重写 README：真实截图、场景导览、ESM/CJS 示例、接口、资源所有权和算法边界。
-- 新增 6 个边界示例，合计 94 个；14 组/28 张真实浏览器截图，附参数、哈希、尺寸和源码指纹。
-- 修复方端盖共享端点导致的过度延伸、小尺度剖分空结果、自接触轮廓漏校验。
-- 支持分享并恢复演示参数，修复筛选选择和剪贴板错误提示，改善自动取景。
-- 增加方法级登记，区分 184 个入口映射与独立方法示例，并记录后续能力。
-- README 运行示例、链接参数、截图和算法边界纳入验证。
+## 0.1.3 (2026-12-02)
 
-## 0.1.2（2026-12-02）
+- Internal BigInt Decimal and typed Karney geodesics replace external algorithm packages; core runtime dependencies reduced to zero.
+- Rich README, 94 interactive cases, 14 scenes / 28 browser screenshots and method-level inventories.
+- Fix diagonal square caps, tiny-scale triangulation and repeated-vertex validation; improve parameter sharing, filtering and framing.
 
-- 移除 Earcut 和旧 Clipper JavaScript，使用自有 TypeScript 带孔三角剖分、裁剪、偏移和清理内核；保留公共入口。
-- 新增 88 个交互案例、183 个公开入口覆盖表和自动门禁；页面展示与执行相同代码，验证参数改变后的实际画布像素。
-- 重做旧距离页面，支持全部 15×15 几何组合，绘制真实输入与最近点；补齐 GIS、IK、CSG、空间树、网格、数值和 GLSL 示例。
-- 修复视锥体透视构造/半空间提取/线段裁剪、Voronoi 外心缓冲区、凹多边形与 Box 的参数转换。
-- 修复数组分类、扁平向量运算/维度/索引、颜色蓝通道与克隆、普通数字和嵌套数组舍入；修复 DiamondShader 缺失逆矩阵。
-- TypeScript 升至 7.0.2，升级 Node 类型与 Rollup，移除废弃依赖，增加 Vue 类型检查和 Node 26 CI。
-- 新增 Pages 部署流水线、版本/源码清单和旧链接转发；上线后核对公共地址内容。
-- 自有内核包含 1,200 个独立参考面积对照，解析面积、多孔/共边/自交、端盖、收缩、倾斜平面及输入不变性验证。
+## 0.1.2 (2026-12-02)
 
-## 0.1.1（2026-12-02，已发布）
+- Internal TS hole triangulation, polygon clipping, offsets and cleanup replace Earcut and legacy Clipper.
+- 88 interactive cases and 225 ordered geometry pairs, expanded domain/rendering examples and reference checks.
+- Fix frustum, Voronoi, array, vector, color and shader behavior; upgrade the toolchain and add verified Pages deployment.
 
-- 统一 queryDistance、15 种几何类型的全部 225 组组合和 Shape 孔洞序列化。
-- 补齐圆弧/圆盘、三维凸包、分治最近点对、网格封口、Catmull–Rom、路径缓存、BSP/PolyTree。
-- 修复高精度向量/平面，完成 CSG 并交差、IK 骨链约束与共线停滞处理。
-- 接入 GIS ECEF、椭球、测地线、瓦片、真实影像/地形请求、任务和资源生命周期。
-- 统一挤压分支、孔洞/端盖/属性；升级可选 Three.js 和着色器入口，修复 GLSL 编译及越界问题。
-- 全部 TypeScript 源码纳入检查；71 项测试、独立包安装、GPU 距离与浏览器验证；版本/文档/发布门禁。
-- 完整迁移与适用范围见 docs/guide/migration-0.1.1.md 和缺口验收表。
+## 0.1.1 (2026-12-02)
 
-## 0.1.0（2026-12-02）
+- Unified queries for 15 geometry kinds, hole serialization, arc/disk queries, 3D hulls, closest pairs and mesh caps.
+- Complete high-precision CSG, IK constraints, GIS math/providers/tasks and rendering lifecycle checks.
+- Consolidate sweep branches and package exports, with migration and release gates.
 
-- 统一几何查询和固定顶点结构、数据序列化。
-- 补齐核心线性及面体距离、平面切割、多边形运算、点集和空间索引。
-- 升级 ESM/CJS、TypeScript、Vite、Vue 3 文档工具链。
-- 引入 47 项测试及 Linux/Windows、Node.js 22/24 CI。
+## 0.1.0 (2026-12-02)
+
+- Unified owned geometry structures, serialization, core queries, planar operations, point sets and spatial indexes.
+- Modern ESM/CJS, TypeScript, Vite and Vue documentation; Linux/Windows CI.
+
+Detailed historical implementation records are retained in [version history](docs/maintainers/history.md).

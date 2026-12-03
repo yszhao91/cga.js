@@ -42,10 +42,10 @@ export const geometryDemos: DemoDefinition[] = [
     {
         id: 'geometry-distance',
         frameKey: (p) => `${p.a}/${p.b}`,
-        title: '全部几何体距离与求交',
-        category: '几何查询',
+        title: 'Geometry distance and intersection',
+        category: 'Geometry queries',
         description:
-            '独立选择两侧几何体并移动 A。紫色与橙色为真实输入，绿色连接两侧最近点；无限直线、射线和平面以有限显示范围呈现。支持全部 15×15 组合。',
+            'Choose any pair of 15 geometry types. Green connects the closest points; infinite objects use a finite display extent.',
         apis: [
             'distance',
             'intersects',
@@ -74,44 +74,44 @@ export const geometryDemos: DemoDefinition[] = [
             'disk',
         ],
         controls: [
-            select('a', '几何体 A', 'Point', geometryKinds),
-            select('b', '几何体 B', 'Segment', geometryKinds),
-            numeric('ay', 'A 的 Y', 2, -5, 5),
-            numeric('ax', 'A 的 X', 1, -5, 5),
-            numeric('az', 'A 的 Z', 1, -5, 5),
-            numeric('by', 'B 的 Y', 0, -3, 3),
+            select('a', 'Geometry A', 'Point', geometryKinds),
+            select('b', 'Geometry B', 'Segment', geometryKinds),
+            numeric('ay', 'A Y', 2, -5, 5),
+            numeric('ax', 'A X', 1, -5, 5),
+            numeric('az', 'A Z', 1, -5, 5),
+            numeric('by', 'B Y', 0, -3, 3),
         ],
         code: (p) =>
             `${geometryFactory}\nconst a=makeGeometry(${JSON.stringify(p.a)},${n(p, 'ax')},${n(p, 'ay')},${n(p, 'az')});\nconst b=makeGeometry(${JSON.stringify(p.b)},0,${n(p, 'by')},0);\nconst d=cga.distance(a,b);\nconst result={...d, intersects:cga.intersects(a,b), sharedMethodDistance:a.queryDistance(b).distance};`,
         expose: ['a', 'b'],
         scene: (s) => ({
             drawings: [
-                ...shapeDrawing(s.a, colors.a, '几何体 A'),
-                ...shapeDrawing(s.b, colors.b, '几何体 B'),
+                ...shapeDrawing(s.a, colors.a, 'Geometry A'),
+                ...shapeDrawing(s.b, colors.b, 'Geometry B'),
                 ...witnesses(s.result),
             ],
         }),
         metrics: (s) => ({
-            距离: s.result.distance,
-            平方距离: s.result.distanceSqr,
-            相交: s.result.intersects,
-            参数: s.result.parameters,
+            Distance: s.result.distance,
+            'Squared distance': s.result.distanceSqr,
+            Intersecting: s.result.intersects,
+            Parameters: s.result.parameters,
         }),
     },
     ...(['Line', 'Ray', 'Segment'] as const).map(
         (kind) =>
             ({
                 id: `intersect-${kind.toLowerCase()}-plane`,
-                title: `${{ Line: '直线', Ray: '射线', Segment: '线段' }[kind]}与平面交点`,
-                category: '几何查询',
-                description: '移动平面，观察无限直线、前向射线和有限线段的交点范围差别。',
+                title: `${{ Line: 'Line', Ray: 'Ray', Segment: 'Segment' }[kind]}–plane intersection`,
+                category: 'Geometry queries',
+                description: 'Move the plane and compare the domains of a line, ray and segment.',
                 apis: [
                     `${kind}.intersectPlane`,
                     'Plane.intersectLine',
                     'Plane.intersectRay',
                     'Plane.intersectSegmentLw',
                 ],
-                controls: [numeric('height', '平面 Z', 0, -4, 4)],
+                controls: [numeric('height', 'Plane Z', 0, -4, 4)],
                 code: (p) =>
                     `const {v3}=cga;\nconst a=${kind === 'Line' ? 'new cga.Line(v3(-1,-1,2),v3(1,1,-1))' : kind === 'Ray' ? 'new cga.Ray(v3(-1,-1,2),v3(1,1,-1))' : 'new cga.Segment(v3(-1,-1,2),v3(1,1,-1))'};\nconst plane=new cga.Plane(v3(0,0,1),${-n(p, 'height')});\nconst result=a.intersectPlane(plane);`,
                 expose: ['a', 'plane'],
@@ -124,47 +124,50 @@ export const geometryDemos: DemoDefinition[] = [
                                   cloud(
                                       Array.isArray(s.result) ? s.result : [s.result],
                                       colors.result,
-                                      '交点',
+                                      'Intersection',
                                   ),
                               ]
                             : []),
                     ],
                 }),
-                metrics: (s) => ({ 存在交点: s.result !== undefined && s.result !== null }),
+                metrics: (s) => ({
+                    'Has intersection': s.result !== undefined && s.result !== null,
+                }),
             }) as DemoDefinition,
     ),
     {
         id: 'segment-intersection',
-        title: '线段相交与共线重叠',
-        category: '几何查询',
-        description: '移动第二条线段，观察单点相交、重叠端点或没有交点。',
+        title: 'Segment intersection and overlap',
+        category: 'Geometry queries',
+        description:
+            'Move the second segment to inspect point intersections and collinear overlap.',
         apis: ['Segment.intersectSegment'],
         controls: [
-            numeric('shift', '第二线段平移', 0, -3, 3),
-            select('mode', '配置', '交叉', ['交叉', '共线']),
+            numeric('shift', 'Segment B offset', 0, -3, 3),
+            select('mode', 'Configuration', 'Crossing', ['Crossing', 'Collinear']),
         ],
         code: (p) =>
-            `const {v3}=cga;\nconst a=new cga.Segment(v3(-2,0,0),v3(2,0,0));\nconst b=${p.mode === '共线' ? `new cga.Segment(v3(${n(p, 'shift')},0,0),v3(${n(p, 'shift') + 2},0,0))` : `new cga.Segment(v3(${n(p, 'shift')},-2,0),v3(${n(p, 'shift')},2,0))`};\nconst result=a.intersectSegment(b);`,
+            `const {v3}=cga;\nconst a=new cga.Segment(v3(-2,0,0),v3(2,0,0));\nconst b=${p.mode === 'Collinear' ? `new cga.Segment(v3(${n(p, 'shift')},0,0),v3(${n(p, 'shift') + 2},0,0))` : `new cga.Segment(v3(${n(p, 'shift')},-2,0),v3(${n(p, 'shift')},2,0))`};\nconst result=a.intersectSegment(b);`,
         expose: ['a', 'b'],
         scene: (s) => ({
             planar: true,
             drawings: [
                 ...shapeDrawing(s.a, colors.a),
                 ...shapeDrawing(s.b, colors.b),
-                cloud(s.result.points, colors.result, '交点'),
+                cloud(s.result.points, colors.result, 'Intersection'),
             ],
         }),
         metrics: (s) => ({
-            相交: s.result.intersected,
-            共线: s.result.colinear,
-            交点数量: s.result.points.length,
+            Intersecting: s.result.intersected,
+            Collinear: s.result.colinear,
+            'Intersection count': s.result.points.length,
         }),
     },
     {
         id: 'circle-arc',
-        title: '圆弧范围、构造与最近点',
-        category: '几何查询',
-        description: '改变圆弧长度和查询点角度。点落在弧段范围外时，最近点会落在弧端点。',
+        title: 'Arc bounds and closest points',
+        category: 'Geometry queries',
+        description: 'Points outside the angular range project to an arc endpoint.',
         apis: [
             'Circle.pointAt',
             'Circle.closestPoint',
@@ -177,8 +180,8 @@ export const geometryDemos: DemoDefinition[] = [
             'Circle.area',
         ],
         controls: [
-            numeric('sweep', '有向弧长（度）', 140, -360, 360, 1),
-            numeric('angle', '查询点角度（度）', 230, -180, 360, 1),
+            numeric('sweep', 'Signed arc length (deg)', 140, -360, 360, 1),
+            numeric('angle', 'Query angle (deg)', 230, -180, 360, 1),
         ],
         code: (p) =>
             `const {v3}=cga;\nconst arc=new cga.Circle(v3(),2,Math.PI/6,cga.toRadians(${n(p, 'sweep')}),v3(0,0,1));\nconst angle=cga.toRadians(${n(p, 'angle')});\nconst point=v3(3*Math.cos(angle),3*Math.sin(angle),0.5);\nconst sampled=cga.Circle.toVecs(arc.center,arc.radius,arc.startAngle,arc.lengthAngle,arc.normal,64);\nconst result={...arc.queryDistance(point),angleInside:arc.containsAngle(angle),area:arc.area(),sampled};`,
@@ -186,36 +189,36 @@ export const geometryDemos: DemoDefinition[] = [
         scene: (s) => ({
             drawings: [
                 ...shapeDrawing(s.arc),
-                cloud([s.point], colors.b, '查询点'),
+                cloud([s.point], colors.b, 'Query point'),
                 ...witnesses(s.result),
             ],
         }),
         metrics: (s) => ({
-            距离: s.result.distance,
-            角度在弧内: s.result.angleInside,
-            采样点数: s.result.sampled.length,
+            Distance: s.result.distance,
+            'Angle in arc': s.result.angleInside,
+            'Sample count': s.result.sampled.length,
         }),
     },
     {
         id: 'geometry-serialization',
-        title: '几何数据序列化与独立克隆',
-        category: '几何查询',
-        description: '移动原对象，反序列化得到的绿色对象保持原数据；原对象与副本相互独立。',
+        title: 'Serialization and independent copies',
+        category: 'Geometry queries',
+        description: 'Move the original shape; the restored copy keeps its own coordinates.',
         apis: [
             'geometryFromJSON',
             'GeometryQuery.toJSON',
             'GeometryQuery.clone',
             'GeometryQuery.copy',
         ],
-        controls: [numeric('shift', '原对象平移', 2, -3, 3)],
+        controls: [numeric('shift', 'Original offset', 2, -3, 3)],
         code: (p) =>
             `const {v3}=cga;\nconst original=new cga.Triangle(v3(-1,0,0),v3(1,0,0),v3(0,2,0));\nconst cloned=original.clone();const copied=cloned.clone().copy(original);\nconst serialized=JSON.stringify(original);\nconst restored=cga.geometryFromJSON(JSON.parse(serialized));\noriginal[0].x+=${n(p, 'shift')};\nconst result={serialized,original:original.toJSON(),restored:restored.toJSON(),cloned:cloned.toJSON(),copied:copied.toJSON()};`,
         expose: ['original', 'restored'],
         scene: (s) => ({
             planar: true,
             drawings: [
-                ...shapeDrawing(s.original, colors.a, '原对象'),
-                ...shapeDrawing(s.restored, colors.result, '恢复对象'),
+                ...shapeDrawing(s.original, colors.a, 'Original'),
+                ...shapeDrawing(s.restored, colors.result, 'Restored'),
             ],
         }),
     },

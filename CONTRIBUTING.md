@@ -1,17 +1,19 @@
-# 代码与文档管理
+# Contributing
 
-本轮已规划：**0.1.3**；当前 npm 已发布版本见[发布记录](docs/release-status.md)，见 [缺口清单](docs/guide/gaps.md)。主库和实验模块都需要实现、类型检查与测试。
+Current release plan: **0.1.4**. Read [AGENTS.md](AGENTS.md), `.release/plan.json` and the [release workflow](docs/guide/releasing.md) before editing.
 
-工作顺序：规划版本和文档 → 补实现及测试 → 更新完成状态与迁移说明 → 全量验证 → 提交推送 → 发布 → 从 registry 安装验证。
+1. Plan the release version and synchronize package metadata and documentation.
+2. Implement changes with input, ownership, numerical limits and meaningful checks.
+3. Update examples and evidence; mark the scoped checklist ready.
+4. Run `npm run verify` and `npm run release:check -- --complete`.
+5. Check the repository Git identity, commit, push and verify CI before publishing.
 
-版本采用百进制递增，详见 [发布指南](docs/guide/releasing.md)。一次发布只升一次版本；修复、重试、补文档都沿用同一计划版本。失败的发布不能消耗新版本。
+Core algorithms must be internal TypeScript, with zero runtime dependencies. Preserve licenses for ports. Rendering adapters and development tools remain separate.
 
-新增或更改算法时，同步 API 约定、边界条件、数值容差、示例和测试。最近点必须属于对应几何体，距离平方与实际最近点一致；查询不得修改输入。
+Keep the **full README** in English and Chinese. Keep VitePress usage guides focused and paired under `/guide/` and `/zh/guide/`; maintenance histories and generated inventories stay out of primary navigation. Demo copy is English-first with Chinese translations; URLs retain stable scene IDs.
 
-所有已知缺口必须在 `.release/plan.json` 和清单中追踪。标记完成需要具体实现、验证用例和文档依据。发布前执行 `npm run verify`，并确认 Git 作者身份。
+Add a runnable case for each public entry. The displayed code must execute the same calculation. Regenerate coverage using `demos:check -- --write` and `api:check -- --write`; method tags do not prove complete execution coverage.
 
-新增公开算法入口必须在 docs/.vitepress/theme/demos 中提供真实可操作示例，并运行 `npm run demos:check -- --write` 同步覆盖表。所有页面示例展示与执行同一段代码，浏览器检查要求参数变化确实改变画布。旧 Clipper 与 Earcut 不再参与构建，三角剖分及平面布尔改动需通过自有内核的解析和独立参考数据测试。
+After changing computation or demo sources, run `npm run docs:screenshots`. `media:check` verifies real image hashes and source fingerprints. `docs:check` checks bilingual content, complete README media and navigation. Browser checks exercise language switching, parameters and legacy URLs.
 
-README 场景图片由 `npm run docs:screenshots` 从实际构建生成。修改计算或演示源码后需要刷新截图；`media:check` 验证来源指纹、图片和链接。`api:check` 记录类自身方法的独立示例标签与共享查询，不能把入口覆盖当成全部方法都已逐项演示。
-
-算法必须由内部 TypeScript 实现，禁止增加外部算法运行时依赖。保留移植来源与许可证；新增实现必须提供独立参考或解析校验。运行 `npm run algorithms:check`，核心打包的依赖图与 tarball 零依赖安装同样是门禁。
+Versions increment once per release with base-100 minor/patch carry. Authentication retries and record-only commits do not consume versions. Publish receipts belong in `.release/history`.

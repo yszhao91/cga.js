@@ -28,6 +28,7 @@ jobs:
             - run: npm run build
             - run: npm run demos:check
             - run: npm run api:check
+            - run: npm run docs:check
             - run: npm run media:check
             - run: npm run docs:typecheck
             - run: npm run docs:build

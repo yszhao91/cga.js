@@ -1,15 +1,11 @@
----
-title: 捐赠
----
+# Support cga.js
 
-# 捐赠
+If CGA helps your work, you can support its maintenance.
 
-:::tip 提示
-如果对你有帮助，为了持续发展，可以给作者点鼓励
-:::
- 
-## 支付宝
-![](/sponsor/alipay.jpg)
+## Alipay
 
-## 微信
-![](/sponsor/wechat.png)
+![Alipay](/sponsor/alipay.jpg)
+
+## WeChat Pay
+
+![WeChat Pay](/sponsor/wechat.png)

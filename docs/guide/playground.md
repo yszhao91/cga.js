@@ -1,13 +1,9 @@
 ---
-title: 算法交互示例
+title: Playground
 aside: false
 ---
-# 算法交互示例
+# Playground
 
-[先看真实图册](./gallery.md)，或直接选择算法，修改参数，直接检查几何输入、计算结果与可复制代码。紫色为输入 A，橙色为输入 B，绿色为结果；部分示例按图例区分。三维画布支持旋转、平移和缩放。
+Select an example and change its inputs. Purple/orange show operands; green shows the result. Use **Share parameters** to copy a reproducible link.
 
 <ClientOnly><AlgorithmPlayground /></ClientOnly>
-
-所有示例使用当前仓库源码。GIS 资源示例使用明确注入的本地数据，可脱离外部瓦片服务运行。
-
-“分享当前参数”可复制当前配置，刷新或重新打开链接即可复现。无匹配搜索会显示清空入口；尺度归一化案例会明确说明保持不变的几何量。

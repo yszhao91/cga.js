@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkGallery } from './gallery-check.mjs';
+import { checkLocales } from './locale-browser-check.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const servers = [];
 let browser;
@@ -88,6 +89,7 @@ try {
     await page.waitForFunction(
         () => document.querySelector('[data-control=a]')?.value === 'Capsule',
     );
+    await checkLocales(page, docsURL);
     for (const kind of ['Point', 'Line', 'Ray', 'Segment']) {
         await page.goto(`${docsURL}/guide/dist${kind}All.html`);
         await page.waitForFunction(() => {

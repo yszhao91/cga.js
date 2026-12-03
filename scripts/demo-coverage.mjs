@@ -45,19 +45,18 @@ try {
         geometryCombinations: 225,
         coverage: mapped.map(({ api, cases }) => ({ api, cases: cases.map((d) => d.id) })),
     };
-    const markdown =
-        `# 算法示例覆盖清单（${report.version}）\n\n由 \`npm run demos:check\` 从实际包导出和示例目录生成。${demos.length} 个可交互案例覆盖 ${inventory.length} 个公开计算入口、类/命名空间及 GLSL 模块。常量、类型声明、简单属性访问和每个类的重载不单独计数；几何距离案例另覆盖全部 **15 × 15 = 225** 种有序组合。这里表示入口有示例，数值正确性仍由解析、随机与退化测试验证。\n\n新增公开入口却没有示例时，检查会失败。浏览器检查会逐例运行、修改数值参数并重置，同时验证全部几何组合。\n\n| 公开入口 | 可操作示例 |\n| --- | --- |\n` +
-        mapped
-            .map(
-                ({ api, cases }) =>
-                    `| \`${api}\` | ${cases.map((d) => `[${d.title}](./playground.html#${d.id})`).join(' · ')} |`,
-            )
-            .join('\n') +
-        '\n';
+    const markdown = `# Example coverage (${report.version})\n\n${demos.length} interactive cases map ${inventory.length} public entries. Geometry queries additionally cover 225 ordered pairs. Entry mapping is not proof of numerical correctness; analytical and reference tests check behavior.\n\n[Full JSON inventory](https://github.com/yszhao91/cga.js/blob/master/.release/demo-coverage.json) · [Playground](./playground.md) · [Gallery](./gallery.md)\n\nRegenerate with npm run demos:check -- --write.\n`;
+    const chineseMarkdown = `# 示例覆盖（${report.version}）\n\n${demos.length} 个可操作案例映射 ${inventory.length} 个公开入口，几何查询另覆盖 225 种有序组合。入口映射不代表数值正确性，解析与参考测试另行校验。\n\n[完整 JSON 清单](https://github.com/yszhao91/cga.js/blob/master/.release/demo-coverage.json) · [演示](./playground.md) · [图册](./gallery.md)\n\n通过 npm run demos:check -- --write 更新。\n`;
     if (process.argv.includes('--write')) {
         fs.writeFileSync('docs/guide/demo-coverage.md', markdown);
+        fs.writeFileSync('docs/zh/guide/demo-coverage.md', chineseMarkdown);
         fs.writeFileSync('.release/demo-coverage.json', JSON.stringify(report, null, 4) + '\n');
     } else {
+        if (
+            fs.readFileSync('docs/zh/guide/demo-coverage.md', 'utf8').replaceAll('\r\n', '\n') !==
+            chineseMarkdown
+        )
+            throw Error('Chinese coverage summary is stale');
         if (
             fs.readFileSync('docs/guide/demo-coverage.md', 'utf8').replaceAll('\r\n', '\n') !==
             markdown

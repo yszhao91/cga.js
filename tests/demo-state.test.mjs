@@ -39,6 +39,10 @@ test('demo links preserve parameters and reject unknown, non-finite or out-of-ra
         assert.equal(readDemoState('#unknown', definitions), undefined);
         assert.equal(readDemoState('#%broken', definitions), undefined);
         assert.ok(readDemoState('#demo?mode=unexpected', definitions).invalid);
+        const { demos } = await server.ssrLoadModule('/docs/.vitepress/theme/demos/catalog.ts');
+        const restored = readDemoState('#mesh-split-volume?cap=%E6%98%AF&z=1.5', demos);
+        assert.equal(restored.invalid, false);
+        assert.equal(restored.parameters.cap, 'Yes');
     } finally {
         await server.close();
     }

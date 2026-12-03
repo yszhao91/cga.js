@@ -24,6 +24,7 @@ try {
     const { readDemoState } = await server.ssrLoadModule('/docs/.vitepress/theme/demos/state.ts');
     for (const [link] of fs
         .readFileSync('readme.md', 'utf8')
+        .concat(fs.readFileSync('readme.zh-CN.md', 'utf8'))
         .matchAll(/https:\/\/yszhao91\.github\.io\/cga\.js\/[^\s)"<>]+/g)) {
         const url = new URL(link);
         if (url.pathname.includes('/images/demos/'))

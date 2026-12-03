@@ -4,7 +4,11 @@ export const xyz = (point: any): V =>
     Array.isArray(point)
         ? [Number(point[0]), Number(point[1]), Number(point[2] ?? 0)]
         : [Number(point.x), Number(point.y), Number(point.z ?? 0)];
-export const cloud = (points: readonly any[], color = colors.a, label = '输入点'): Drawing => ({
+export const cloud = (
+    points: readonly any[],
+    color = colors.a,
+    label = 'Input point',
+): Drawing => ({
     kind: 'points',
     points: points.map(xyz),
     color,
@@ -15,12 +19,12 @@ export const path = (
     points: readonly any[],
     color = colors.result,
     closed = false,
-    label = '结果',
+    label = 'Result',
 ): Drawing => ({ kind: 'line', points: points.map(xyz), color, closed, label });
 export const mesh = (
     geometry: any,
     color = colors.result,
-    label = '结果网格',
+    label = 'Result mesh',
     opacity = 0.7,
 ): Drawing => ({
     kind: 'mesh',
@@ -42,17 +46,17 @@ export function faceMesh(
     vertices: readonly any[],
     faces: readonly (readonly number[])[],
     color = colors.result,
-    label = '结果',
+    label = 'Result',
 ): Drawing {
     const indices: number[] = [];
     for (const face of faces)
         for (let j = 1; j + 1 < face.length; j++) indices.push(face[0], face[j], face[j + 1]);
     return { kind: 'mesh', points: vertices.map(xyz), indices, color, label, opacity: 0.6 };
 }
-export function ring(points: readonly any[], color = colors.result, label = '轮廓'): Drawing[] {
-    return [path(points, color, true, label), cloud(points, color, '顶点')];
+export function ring(points: readonly any[], color = colors.result, label = 'Contour'): Drawing[] {
+    return [path(points, color, true, label), cloud(points, color, 'Vertices')];
 }
-export function shapeDrawing(shape: any, color = colors.a, label = '几何体'): Drawing[] {
+export function shapeDrawing(shape: any, color = colors.a, label = 'Geometry'): Drawing[] {
     const { v3 } = cga;
     const kind = shape.kind;
     if (kind === 'Point') return [cloud([shape], color, label)];
@@ -70,7 +74,7 @@ export function shapeDrawing(shape: any, color = colors.a, label = '几何体'):
                   : [shape.p0, shape.p1];
         const result: Drawing[] = [
             path(points, color, false, label),
-            cloud([origin], color, '起点'),
+            cloud([origin], color, 'Start'),
         ];
         if (kind === 'Ray')
             result.push({ kind: 'arrow', points: [xyz(origin), xyz(points[1])], color, label });
@@ -146,7 +150,7 @@ export function shapeDrawing(shape: any, color = colors.a, label = '几何体'):
         if (kind === 'Circle')
             return [
                 path(points, color, false, label),
-                cloud([points[0], points.at(-1)], color, '圆弧端点'),
+                cloud([points[0], points.at(-1)], color, 'Arc endpoints'),
             ];
         return [
             faceMesh(
@@ -179,7 +183,7 @@ export function shapeDrawing(shape: any, color = colors.a, label = '几何体'):
                 kind: 'arrow',
                 points: [xyz(center), xyz(center.clone().add(shape.normal.clone().normalize()))],
                 color,
-                label: '法线',
+                label: 'Normal',
             },
         ];
     }
@@ -209,12 +213,12 @@ export function shapeDrawing(shape: any, color = colors.a, label = '几何体'):
     }
     const points = (shape.array ?? shape.toArray?.() ?? []) as any[];
     if (kind === 'Polyline')
-        return [path(points, color, false, label), cloud(points, color, '节点')];
+        return [path(points, color, false, label), cloud(points, color, 'Node')];
     if (kind === 'Shape')
         return [
             mesh(shape.toGeometry(), color, label),
             ...ring(points, color, label),
-            ...shape.holes.flatMap((hole: any[]) => ring(hole, color, '孔洞')),
+            ...shape.holes.flatMap((hole: any[]) => ring(hole, color, 'Hole')),
         ];
     if (kind === 'Polygon') {
         const indices = cga.triangulation(points);
@@ -245,8 +249,8 @@ export function shapeDrawing(shape: any, color = colors.a, label = '几何体'):
 export function witnesses(result: any): Drawing[] {
     return result?.closests
         ? [
-              path(result.closests, colors.result, false, '最近距离'),
-              { ...cloud(result.closests, colors.result, '最近点'), size: 4 },
+              path(result.closests, colors.result, false, 'Nearest distance'),
+              { ...cloud(result.closests, colors.result, 'Closest point'), size: 4 },
           ]
         : [];
 }
@@ -259,5 +263,5 @@ export function solidDrawing(solid: any, color = colors.result): Drawing[] {
         vertices.push(...face.vertices);
         faces.push(face.vertices.map((_: any, i: number) => start + i));
     }
-    return [faceMesh(vertices, faces, color, '实体布尔结果')];
+    return [faceMesh(vertices, faces, color, 'CSG result')];
 }

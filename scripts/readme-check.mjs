@@ -2,19 +2,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 const root = process.cwd(),
-    text = fs.readFileSync('readme.md', 'utf8').replaceAll('\r\n', '\n'),
     directory = fs.mkdtempSync(path.join(root, '.build/readme-'));
 let count = 0;
 try {
-    for (const match of text.matchAll(/```js\n\/\/ example:([\w-]+)\n([\s\S]*?)```/g)) {
-        const [, name, code] = match;
-        if (name === 'browser') continue;
-        const file = path.join(directory, name + (name === 'commonjs' ? '.cjs' : '.mjs'));
-        fs.writeFileSync(file, code);
-        execFileSync(process.execPath, [file], { cwd: root, stdio: 'pipe' });
-        count++;
+    for (const locale of ['en', 'zh']) {
+        const text = fs
+            .readFileSync(locale === 'en' ? 'readme.md' : 'readme.zh-CN.md', 'utf8')
+            .replaceAll('\r\n', '\n');
+        const names = [];
+        for (const match of text.matchAll(/```js\n\/\/ example:([\w-]+)\n([\s\S]*?)```/g)) {
+            const [, name, code] = match;
+            if (name === 'browser') continue;
+            names.push(name);
+            const file = path.join(
+                directory,
+                locale + '-' + name + (name === 'commonjs' ? '.cjs' : '.mjs'),
+            );
+            fs.writeFileSync(file, code);
+            execFileSync(process.execPath, [file], { cwd: root, stdio: 'pipe' });
+            count++;
+        }
+        if (names.join(',') !== 'distance,commonjs,serialization,polygon,domains,decimal')
+            throw new Error('Both README languages must retain all six runnable examples');
     }
-    if (count < 6) throw new Error('Expected all runnable README examples');
     console.log(
         `README examples: ${count} Node.js ESM/CJS snippets executed against package exports`,
     );

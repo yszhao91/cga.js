@@ -1,4 +1,5 @@
 import { defaults, type DemoDefinition, type Parameters } from './model';
+import { legacyOptionValues } from '../translations';
 export function demoHash(id: string, parameters: Parameters) {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(parameters)) query.set(key, String(value));
@@ -21,8 +22,11 @@ export function readDemoState(hash: string, definitions: readonly DemoDefinition
         const raw = input.get(control.key);
         if (raw === null) continue;
         if (control.options) {
-            if (control.options.some((option) => option.value === raw))
-                parameters[control.key] = raw;
+            const value = control.options.some((option) => option.value === raw)
+                ? raw
+                : legacyOptionValues[raw];
+            if (control.options.some((option) => option.value === value))
+                parameters[control.key] = value;
             else invalid = true;
         } else {
             const value = Number(raw);
