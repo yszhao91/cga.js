@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.4 (2026-12-03, planned)
+## 0.1.5 (2026-12-03, planned)
+
+- Ensure npm selects the complete English README; preserve all Chinese content in `README_zh-CN.md`.
+- Validate npm-prepared README metadata before publishing and verify the public registry introduction.
+- Correct legacy triangulation redirects and record the verified 0.1.4 release.
+
+## 0.1.4 (2026-12-03)
 
 - Full English README and project description, with an equivalent Chinese README.
 - English-default VitePress guides and Chinese counterparts; focused navigation and separate maintenance records.

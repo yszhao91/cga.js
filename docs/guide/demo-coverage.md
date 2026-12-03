@@ -1,4 +1,4 @@
-# Example coverage (0.1.4)
+# Example coverage (0.1.5)
 
 94 interactive cases map 184 public entries. Geometry queries additionally cover 225 ordered pairs. Entry mapping is not proof of numerical correctness; analytical and reference tests check behavior.
 

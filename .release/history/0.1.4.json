@@ -1,0 +1,99 @@
+{
+    "previousVersion": "0.1.3",
+    "version": "0.1.4",
+    "status": "ready",
+    "date": "2026-12-03",
+    "scope": "Full English/Chinese README and project presentation; concise bilingual VitePress guides, localized demos and preserved legacy links",
+    "gaps": [
+        {
+            "id": "presentation",
+            "title": "Complete English README with equivalent Chinese copy and project metadata",
+            "status": "done",
+            "evidence": [
+                "readme.md",
+                "readme.zh-CN.md",
+                "package.json",
+                ".github/project-description.json"
+            ]
+        },
+        {
+            "id": "docs",
+            "title": "English/Chinese guides with focused navigation and archived maintenance records",
+            "status": "done",
+            "evidence": [
+                "docs/.vitepress/config.mts",
+                "docs/guide/index.md",
+                "docs/zh/guide/index.md"
+            ]
+        },
+        {
+            "id": "i18n",
+            "title": "Localized demo labels, gallery, locale links and language checks",
+            "status": "done",
+            "evidence": ["scripts/docs-check.mjs", "docs/.vitepress/theme/i18n.ts"]
+        },
+        {
+            "id": "verification",
+            "title": "Both locales, samples, media, legacy routes and release gates",
+            "status": "done",
+            "evidence": ["scripts/browser-check.mjs", "scripts/readme-check.mjs"]
+        }
+    ],
+    "verification": {
+        "unitTests": 93,
+        "demoCases": 94,
+        "publicEntries": 184,
+        "geometryCombinations": 225,
+        "readmeExamples": 12,
+        "readmePreviewImagesPerLocale": 6,
+        "screenshotScenes": 14,
+        "screenshotImages": 28,
+        "locales": ["en", "zh-Hans"],
+        "primaryGuidesPerLocale": 8,
+        "legacyChineseParameterAliases": true,
+        "remoteDescription": "GitHub plugin installed and enabled; About update awaiting official CLI authorization",
+        "publication": "Official registry install and both complete README files passed; npm selected Chinese as its default presentation. Follow-up: 0.1.5."
+    },
+    "publication": {
+        "version": "0.1.4",
+        "latest": "0.1.4",
+        "publisher": "xort",
+        "gitHead": "ce34c53b258cc28e97aefc425681dbec83cda59d",
+        "shasum": "3d43ff37743bce9587ee4ee39dc4ffdfba6fb82f",
+        "runtimeDependencies": 0,
+        "bilingualReadme": true,
+        "install": "official registry zero-dependency install, ESM/CJS, native Decimal and antipodal geodesic, polygon kernels, frustum, domains and shaders passed",
+        "registry": "https://registry.npmjs.org/",
+        "tag": "v0.1.4",
+        "ciRunId": 47016810536,
+        "verifiedAt": "2026-12-03T02:19:33.302Z",
+        "tagCiRunId": 47018499055,
+        "defaultReadme": {
+            "filename": "readme.zh-CN.md",
+            "english": false,
+            "followUp": "0.1.5 corrects npm default README selection; both full language files were shipped in 0.1.4."
+        }
+    },
+    "deployment": {
+        "manifest": {
+            "version": "0.1.4",
+            "source": "ce34c53b258cc28e97aefc425681dbec83cda59d",
+            "cases": 94,
+            "exports": 184,
+            "geometryCombinations": 225
+        },
+        "locales": ["en", "zh-Hans"],
+        "languageSwitch": "retains edited parameters",
+        "legacyChineseOptions": "passed",
+        "galleryCases": 94,
+        "passed": 94,
+        "images": 14,
+        "photoUrls": 28,
+        "legacyRoutes": 6,
+        "mobile": "passed",
+        "consoleErrors": [],
+        "workflowRunId": 47017183962,
+        "pagesRunId": 47017257250,
+        "verifiedAt": "2026-12-03T02:19:33.303Z"
+    }
+}

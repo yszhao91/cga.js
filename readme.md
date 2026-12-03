@@ -1,7 +1,7 @@
 @@file readme.md
 # cga.js
 
-[English](readme.md) · [简体中文](readme.zh-CN.md)
+[English](readme.md) · [简体中文](README_zh-CN.md)
 
 **Computational geometry for JavaScript and TypeScript.** Unified data structures for distances, closest points, intersections, polygon booleans, triangulation, point clouds and path meshes, plus decimal CSG, IK, GIS and optional Three.js / GLSL adapters.
 
@@ -10,7 +10,7 @@
 [Quick start](#installation-and-quick-start) · [Playground](https://yszhao91.github.io/cga.js/guide/playground.html) · [Gallery](https://yszhao91.github.io/cga.js/guide/gallery.html) · [API](https://yszhao91.github.io/cga.js/guide/api.html) · [Roadmap](docs/guide/architecture.md) · [Contributing](CONTRIBUTING.md)
 
 <!-- release-status:start -->
-**0.1.4** introduces English-first project presentation and bilingual documentation. All computation kernels are internal TypeScript with zero core runtime dependencies. The [release status](https://yszhao91.github.io/cga.js/release-status.html) records published versions, tags and deployment receipts.
+**0.1.5** ensures npm uses the full English README, alongside complete Chinese documentation. All computation kernels are internal TypeScript with zero core runtime dependencies. The [release status](https://yszhao91.github.io/cga.js/release-status.html) records published versions, tags and deployment receipts.
 <!-- release-status:end -->
 
 ## See it in action
@@ -235,7 +235,7 @@ See [architecture](docs/guide/architecture.md) for module boundaries and `.relea
 
 Plan the version and documentation before implementation, verification, commits, deployment and npm publication. Increment once per release, carrying at 100: `0.1.99 → 0.2.0`, `0.99.99 → 1.0.0`. Commits and authentication retries keep the same planned version.
 
-[0.1.4 release notes](docs/guide/migration-0.1.4.md) · [Delivery checklist](docs/guide/gaps.md) · [Contributing](CONTRIBUTING.md) · [Release status](docs/release-status.md)
+[0.1.5 release notes](docs/guide/migration-0.1.5.md) · [Delivery checklist](docs/guide/gaps.md) · [Contributing](CONTRIBUTING.md) · [Release status](docs/release-status.md)
 
 ## License
 

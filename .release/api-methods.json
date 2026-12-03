@@ -1,5 +1,5 @@
 {
-    "version": "0.1.4",
+    "version": "0.1.5",
     "scope": "Own declared public methods; excludes constructors, accessors, private/protected methods and inherited duplication. An absent dedicated demo is not proof of a missing implementation or test.",
     "classCount": 92,
     "methodCount": 897,

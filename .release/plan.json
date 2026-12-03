@@ -1,57 +1,47 @@
 {
-    "previousVersion": "0.1.3",
-    "version": "0.1.4",
+    "previousVersion": "0.1.4",
+    "version": "0.1.5",
     "status": "ready",
     "date": "2026-12-03",
-    "scope": "Full English/Chinese README and project presentation; concise bilingual VitePress guides, localized demos and preserved legacy links",
+    "scope": "Ensure npm selects the full English README; preserve the full Chinese README, verify public presentation, synchronize project description and release records",
     "gaps": [
         {
-            "id": "presentation",
-            "title": "Complete English README with equivalent Chinese copy and project metadata",
+            "id": "readme-selection",
+            "title": "Unambiguous English npm README with complete Chinese counterpart",
             "status": "done",
-            "evidence": [
-                "readme.md",
-                "readme.zh-CN.md",
-                "package.json",
-                ".github/project-description.json"
-            ]
-        },
-        {
-            "id": "docs",
-            "title": "English/Chinese guides with focused navigation and archived maintenance records",
-            "status": "done",
-            "evidence": [
-                "docs/.vitepress/config.mts",
-                "docs/guide/index.md",
-                "docs/zh/guide/index.md"
-            ]
-        },
-        {
-            "id": "i18n",
-            "title": "Localized demo labels, gallery, locale links and language checks",
-            "status": "done",
-            "evidence": ["scripts/docs-check.mjs", "docs/.vitepress/theme/i18n.ts"]
+            "evidence": ["readme.md", "README_zh-CN.md", "scripts/package-check.mjs"]
         },
         {
             "id": "verification",
-            "title": "Both locales, samples, media, legacy routes and release gates",
+            "title": "Prepared npm metadata, bilingual examples, official registry and documentation checks",
             "status": "done",
-            "evidence": ["scripts/browser-check.mjs", "scripts/readme-check.mjs"]
+            "evidence": [
+                "scripts/package-check.mjs",
+                "scripts/docs-check.mjs",
+                "scripts/readme-check.mjs"
+            ]
+        },
+        {
+            "id": "records",
+            "title": "Bilingual release notes, legacy redirects and accurate publication records",
+            "status": "done",
+            "evidence": [
+                "docs/guide/migration-0.1.5.md",
+                "docs/zh/guide/migration-0.1.5.md",
+                ".release/history/0.1.4.json"
+            ]
         }
     ],
     "verification": {
-        "unitTests": 93,
+        "readmeExamples": 12,
+        "readmePreviewImagesPerLocale": 6,
         "demoCases": 94,
         "publicEntries": 184,
         "geometryCombinations": 225,
-        "readmeExamples": 12,
-        "readmePreviewImagesPerLocale": 6,
         "screenshotScenes": 14,
         "screenshotImages": 28,
         "locales": ["en", "zh-Hans"],
-        "primaryGuidesPerLocale": 8,
-        "legacyChineseParameterAliases": true,
-        "remoteDescription": "pending GitHub plugin installation/authorization",
-        "publication": "pending final verification, commit, CI, deployment and npm publication"
+        "preparedEnglishReadme": "passed",
+        "remoteDescription": "GitHub plugin account verified as yszhao91; CLI authorization pending"
     }
 }

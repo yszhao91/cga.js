@@ -1,5 +1,5 @@
-# 0.1.4 delivery checklist
+# 0.1.5 delivery checklist
 
-Scope: complete bilingual README, English project metadata, concise bilingual guides and localized demos. Implementation and focused checks are complete; full release validation and publication receipts follow.
+Scope: deterministic English npm introduction, full Chinese README, metadata regression checks and accurate release records. Implementation and local metadata checks are complete; full verification and publication receipts follow.
 
 [Release status](../release-status.md) · [Machine-readable plan](https://github.com/yszhao91/cga.js/blob/master/.release/plan.json)

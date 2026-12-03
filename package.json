@@ -1,6 +1,6 @@
 {
     "name": "@xort/cga",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies.",
     "main": "./dist/index.cjs",
     "types": "./dist/index.d.ts",
@@ -30,7 +30,8 @@
         "api:check": "node scripts/api-methods.mjs",
         "readme:check": "node scripts/readme-check.mjs",
         "algorithms:check": "node scripts/algorithm-check.mjs",
-        "docs:check": "node scripts/docs-check.mjs"
+        "docs:check": "node scripts/docs-check.mjs",
+        "release:verify": "node scripts/registry-check.mjs"
     },
     "private": false,
     "repository": {
@@ -72,7 +73,7 @@
         "dist",
         "build",
         "readme.md",
-        "readme.zh-CN.md",
+        "README_zh-CN.md",
         "LICENSE",
         "THIRD_PARTY_NOTICES.md"
     ],

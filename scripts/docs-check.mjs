@@ -28,7 +28,7 @@ for (const page of pages) {
     );
 }
 const englishReadme = fs.readFileSync('readme.md', 'utf8'),
-    chineseReadme = fs.readFileSync('readme.zh-CN.md', 'utf8');
+    chineseReadme = fs.readFileSync('README_zh-CN.md', 'utf8');
 const images = (text) => [...text.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((m) => m[1]);
 assert.equal(
     images(englishReadme).filter((s) => s.includes('/images/demos/')).length,

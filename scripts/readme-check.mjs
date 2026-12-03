@@ -7,7 +7,7 @@ let count = 0;
 try {
     for (const locale of ['en', 'zh']) {
         const text = fs
-            .readFileSync(locale === 'en' ? 'readme.md' : 'readme.zh-CN.md', 'utf8')
+            .readFileSync(locale === 'en' ? 'readme.md' : 'README_zh-CN.md', 'utf8')
             .replaceAll('\r\n', '\n');
         const names = [];
         for (const match of text.matchAll(/```js\n\/\/ example:([\w-]+)\n([\s\S]*?)```/g)) {

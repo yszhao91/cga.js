@@ -3,10 +3,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
 const root = fileURLToPath(new URL('..', import.meta.url)),
     pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error('Run through npm run package:check');
+// Use the publishing CLI's own preparation logic: multiple README.* files can
+// cause npm to publish a locale copy as the default introduction.
+const PackageJson = createRequire(npm)('@npmcli/package-json');
+const prepared = (await PackageJson.prepare(root)).content;
+assert.equal(prepared.readmeFilename, 'readme.md', 'npm must select the English README');
+assert.equal(prepared.readme, fs.readFileSync(path.join(root, 'readme.md'), 'utf8'));
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cga-consumer-'));
 const run = (args, cwd = directory) =>
     execFileSync(process.execPath, [npm, ...args], { cwd, encoding: 'utf8', stdio: 'pipe' });
@@ -22,6 +30,8 @@ try {
         'dist/three.d.ts',
         'dist/shaders.js',
         'build/shaders/noise/LICENSE',
+        'readme.md',
+        'README_zh-CN.md',
     ])
         if (!pack.files.some((entry) => entry.path === file))
             throw new Error('Missing package file: ' + file);

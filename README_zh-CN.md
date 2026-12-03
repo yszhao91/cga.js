@@ -1,6 +1,6 @@
 # cga.js
 
-[English](readme.md) · [简体中文](readme.zh-CN.md)
+[English](readme.md) · [简体中文](README_zh-CN.md)
 
 **JavaScript / TypeScript 计算几何库。** 用统一数据结构计算距离、最近点、相交、多边形布尔、剖分、点云和路径网格，并提供高精度 CSG、IK、GIS 与可选 Three.js / GLSL 适配。
 
@@ -9,7 +9,7 @@
 [快速开始](#安装与快速开始) · [在线演示](https://yszhao91.github.io/cga.js/zh/guide/playground.html) · [真实图册](https://yszhao91.github.io/cga.js/zh/guide/gallery.html) · [API](https://yszhao91.github.io/cga.js/zh/guide/api.html) · [复审与路线图](docs/zh/guide/review-0.1.3.md) · [贡献](CONTRIBUTING.md)
 
 <!-- release-status:start -->
-本轮发行版本 **0.1.4**：英文为默认介绍与文档语言，同时提供独立中文版本；全部计算算法使用内部 TypeScript、核心零运行时依赖；丰富 README、真实截图和演示；修复方端盖、微小尺度剖分与非法轮廓校验。npm latest、发布标签和线上部署的实际状态见[发布记录](https://yszhao91.github.io/cga.js/zh/release-status.html)。版本按发布递增，提交和授权重试不重复升版。
+本轮发行版本 **0.1.5**：修正 npm 默认 README 的选择，英文为默认介绍与文档语言，同时提供独立中文版本；全部计算算法使用内部 TypeScript、核心零运行时依赖；丰富 README、真实截图和演示；修复方端盖、微小尺度剖分与非法轮廓校验。npm latest、发布标签和线上部署的实际状态见[发布记录](https://yszhao91.github.io/cga.js/zh/release-status.html)。版本按发布递增，提交和授权重试不重复升版。
 <!-- release-status:end -->
 
 ## 看看实际效果
@@ -234,7 +234,7 @@ npm run release:check -- --complete
 
 每轮发布先规划版本并同步文档，再实现与验收，最后提交、推送、部署和发布 npm。版本末位每次加 1，满 100 进位：`0.1.99 → 0.2.0`、`0.99.99 → 1.0.0`。同一轮提交和授权重试保持相同版本。
 
-[0.1.4 说明](docs/zh/guide/migration-0.1.4.md) · [缺口清单](docs/zh/guide/gaps.md) · [贡献约定](CONTRIBUTING.md) · [发布记录](docs/zh/release-status.md)
+[0.1.5 说明](docs/zh/guide/migration-0.1.5.md) · [缺口清单](docs/zh/guide/gaps.md) · [贡献约定](CONTRIBUTING.md) · [发布记录](docs/zh/release-status.md)
 
 ## 许可证
 
