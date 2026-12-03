@@ -1,5 +1,5 @@
 {
-    "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies.",
+    "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies. | 面向 Web3D 编辑器的 TypeScript 计算几何库。统一查询、网格工具，核心零运行时依赖。",
     "homepage": "https://yszhao91.github.io/cga.js/",
     "topics": [
         "computational-geometry",
@@ -11,6 +11,6 @@
         "threejs"
     ],
     "note": "Remote About description verified; homepage and topics are suggested metadata.",
-    "descriptionVerifiedAt": "2026-12-03T02:35:40.0985899Z",
+    "descriptionVerifiedAt": "2026-12-03T02:54:48.075Z",
     "descriptionVerifiedAccount": "yszhao91"
 }

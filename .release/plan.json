@@ -42,16 +42,16 @@
         "screenshotImages": 28,
         "locales": ["en", "zh-Hans"],
         "preparedEnglishReadme": "passed",
-        "remoteDescription": "Verified English GitHub About via authenticated account yszhao91",
+        "remoteDescription": "Verified English/Chinese GitHub About via authenticated account yszhao91",
         "unitTests": 93,
         "local": "npm run verify and npm run release:check -- --complete passed",
         "publication": "Official registry fresh install, full English default README, complete Chinese README and native computation smoke checks passed"
     },
     "projectDescription": {
         "repository": "yszhao91/cga.js",
-        "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies.",
+        "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies. | 面向 Web3D 编辑器的 TypeScript 计算几何库。统一查询、网格工具，核心零运行时依赖。",
         "account": "yszhao91",
-        "verifiedAt": "2026-12-03T02:35:40.0985899Z"
+        "verifiedAt": "2026-12-03T02:54:48.075Z"
     },
     "deployment": {
         "manifest": {
