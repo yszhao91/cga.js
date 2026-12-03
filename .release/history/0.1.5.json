@@ -1,0 +1,95 @@
+{
+    "previousVersion": "0.1.4",
+    "version": "0.1.5",
+    "status": "ready",
+    "date": "2026-12-03",
+    "scope": "Ensure npm selects the full English README; preserve the full Chinese README, verify public presentation, synchronize project description and release records",
+    "gaps": [
+        {
+            "id": "readme-selection",
+            "title": "Unambiguous English npm README with complete Chinese counterpart",
+            "status": "done",
+            "evidence": ["readme.md", "README_zh-CN.md", "scripts/package-check.mjs"]
+        },
+        {
+            "id": "verification",
+            "title": "Prepared npm metadata, bilingual examples, official registry and documentation checks",
+            "status": "done",
+            "evidence": [
+                "scripts/package-check.mjs",
+                "scripts/docs-check.mjs",
+                "scripts/readme-check.mjs"
+            ]
+        },
+        {
+            "id": "records",
+            "title": "Bilingual release notes, legacy redirects and accurate publication records",
+            "status": "done",
+            "evidence": [
+                "docs/guide/migration-0.1.5.md",
+                "docs/zh/guide/migration-0.1.5.md",
+                ".release/history/0.1.4.json"
+            ]
+        }
+    ],
+    "verification": {
+        "readmeExamples": 12,
+        "readmePreviewImagesPerLocale": 6,
+        "demoCases": 94,
+        "publicEntries": 184,
+        "geometryCombinations": 225,
+        "screenshotScenes": 14,
+        "screenshotImages": 28,
+        "locales": ["en", "zh-Hans"],
+        "preparedEnglishReadme": "passed",
+        "remoteDescription": "Verified English GitHub About via authenticated account yszhao91",
+        "unitTests": 93,
+        "local": "npm run verify and npm run release:check -- --complete passed",
+        "publication": "Official registry fresh install, full English default README, complete Chinese README and native computation smoke checks passed"
+    },
+    "projectDescription": {
+        "repository": "yszhao91/cga.js",
+        "description": "TypeScript computational geometry for Web3D editors. Unified queries, mesh tools, and zero runtime dependencies.",
+        "account": "yszhao91",
+        "verifiedAt": "2026-12-03T02:35:40.0985899Z"
+    },
+    "deployment": {
+        "manifest": {
+            "version": "0.1.5",
+            "source": "32c2eff39e6abbbb643d4d9b2f94e7869ef717bd",
+            "cases": 94,
+            "exports": 184,
+            "geometryCombinations": 225
+        },
+        "locales": ["en", "zh-Hans"],
+        "languageSwitch": "retains edited parameters",
+        "legacyChineseOptions": "passed",
+        "galleryCases": 94,
+        "passed": 94,
+        "images": 14,
+        "photoUrls": 28,
+        "legacyRoutes": 6,
+        "mobile": "passed",
+        "consoleErrors": [],
+        "workflowRunId": 47020594443,
+        "verifiedAt": "2026-12-03T02:35:54.911Z"
+    },
+    "publication": {
+        "version": "0.1.5",
+        "latest": "0.1.5",
+        "publisher": "xort",
+        "gitHead": "32c2eff39e6abbbb643d4d9b2f94e7869ef717bd",
+        "shasum": "f053cf39fd4c1d6ebf709098698f7315a814073d",
+        "runtimeDependencies": 0,
+        "bilingualReadme": true,
+        "defaultReadme": {
+            "filename": "readme.md",
+            "english": true
+        },
+        "install": "official registry zero-dependency install, ESM/CJS, native Decimal and antipodal geodesic, polygon kernels, frustum, domains and shaders passed",
+        "registry": "https://registry.npmjs.org/",
+        "tag": "v0.1.5",
+        "ciRunId": 47020284885,
+        "verifiedAt": "2026-12-03T02:44:13.202Z"
+    }
+}

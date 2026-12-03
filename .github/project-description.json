@@ -10,5 +10,7 @@
         "mesh",
         "threejs"
     ],
-    "note": "Desired repository About metadata; remote application is verified separately."
+    "note": "Remote About description verified; homepage and topics are suggested metadata.",
+    "descriptionVerifiedAt": "2026-12-03T02:35:40.0985899Z",
+    "descriptionVerifiedAccount": "yszhao91"
 }

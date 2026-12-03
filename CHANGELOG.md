@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.5 (2026-12-03, planned)
+## 0.1.5 (2026-12-03)
 
 - Ensure npm selects the complete English README; preserve all Chinese content in `README_zh-CN.md`.
 - Validate npm-prepared README metadata before publishing and verify the public registry introduction.
